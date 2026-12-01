@@ -62,7 +62,7 @@ export default async function AdminHome() {
     <>
       <TopBar profile={profile} active="/admin" />
       <main className="wrap">
-        <section className="hero">
+        <section className="hero adm">
           <div className="hero-txt">
             <h1>আসসালামু আলাইকুম, {profile.full_name || 'অ্যাডমিন'}</h1>
             <p>{date}</p>
