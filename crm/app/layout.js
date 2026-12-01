@@ -1,4 +1,5 @@
 import './globals.css';
+import Splash, { splashScript } from '../components/Splash';
 
 export const metadata = {
   title: 'Mufti Abdus Sabur CRM',
@@ -13,8 +14,12 @@ export default function RootLayout({ children }) {
     <html lang="bn" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: splashScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Splash />
+        {children}
+      </body>
     </html>
   );
 }
