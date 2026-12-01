@@ -618,3 +618,31 @@ html.splash-off #mas-splash { display: none; }
   .au-top { padding: 10px 14px; } .au-brand b { font-size: .9rem; } .au-site { padding: 6px 10px; font-size: .8rem; }
   .au-brand svg { width: 34px; height: 34px; }
 }
+
+/* ===== Order cards on phones: use the full width, tidy action buttons ===== */
+.oc-page { max-width: 100%; overflow: hidden; }
+.oc-page span, .oc-page { text-overflow: ellipsis; white-space: nowrap; }
+.oc-btn { min-width: 0; white-space: nowrap; }
+@media (max-width: 640px) {
+  .wrap { padding-left: 10px; padding-right: 10px; }
+  .panel { background: transparent; border: 0; padding: 4px 0 0; border-radius: 0; }
+  .panel-h { padding: 0 4px; margin-bottom: 12px; }
+  .oc-grid { gap: 14px; }
+  .oc { padding: 14px 14px 14px 12px; border-left-width: 4px; border-radius: 18px; background: var(--card); }
+  .oc-head { gap: 12px; }
+  .oc-thumb { width: 76px; height: 76px; border-radius: 12px; }
+  .oc-who b { font-size: 1.08rem; line-height: 1.3; }
+  .oc-who small { font-size: .88rem; }
+  .oc-ic.round { width: 42px; height: 42px; }
+  .oc-steps { margin: 14px 0 4px; }
+  .oc-steps span { font-size: .82rem; }
+  .oc-time { font-size: .92rem; }
+  .oc-money { margin-top: 12px; padding-top: 12px; }
+  .oc-money b { font-size: 1.3rem; }
+  .oc-actions { gap: 8px; margin-top: 14px; }
+  .oc-btn { height: 46px; font-size: .95rem; gap: 6px; padding: 0 8px; border-radius: 12px; }
+  .oc-btn svg { width: 18px; height: 18px; flex: none; }
+  .oc-actions .oc-ic { width: 46px; height: 46px; border-radius: 12px; }
+}
+.oc-page { display: inline-flex; }
+.oc-page > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
