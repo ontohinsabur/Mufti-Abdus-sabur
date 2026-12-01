@@ -550,3 +550,14 @@ html.splash-off #mas-splash { display: none; }
 
 /* Google Identity Services button */
 .gsi-box { display: flex; justify-content: center; min-height: 44px; margin-top: 10px; }
+
+/* Welcome card (hero) in light mode: light card with dark text instead of the dark-blue block */
+:root:not([data-theme="dark"]) .hero { color: var(--text); background: linear-gradient(120deg, #ffffff, #eef4ff 60%, #dde9ff);
+  border: 1px solid #d6e2fb; box-shadow: 0 6px 24px rgba(37,73,201,.08); }
+:root:not([data-theme="dark"]) .hero p { color: var(--muted); opacity: 1; }
+:root:not([data-theme="dark"]) .hero-chips a { color: var(--text); background: #ffffff; border-color: #d6e2fb; backdrop-filter: none; }
+:root:not([data-theme="dark"]) .hero-chips a:hover { background: #f3f7ff; }
+:root:not([data-theme="dark"]) .hero-chips a.warn { background: #fff7e6; border-color: #f5c46b; }
+:root:not([data-theme="dark"]) .hero-chips span { color: var(--muted); opacity: 1; }
+:root:not([data-theme="dark"]) .hero-chips b { color: #1d4ed8; }
+:root:not([data-theme="dark"]) .hero-chips a.warn b { color: var(--warn); }
