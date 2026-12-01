@@ -89,6 +89,7 @@ export default async function AdminHome() {
           <Link href="/admin/reports" className="stat"><span>এ মাসে আদায়</span><b className="ok">{tk(got)}</b></Link>
         </div>
 
+        <h3 className="sec-h">দ্রুত কাজ</h3>
         <div className="tiles">
           {TILES.map(([href, label, icon, tone, solid]) => <Tile key={href} href={href} label={label} icon={icon} tone={tone} solid={solid} count={counts[href]} />)}
         </div>
