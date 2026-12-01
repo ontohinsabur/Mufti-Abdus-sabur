@@ -13,11 +13,10 @@ export default function Splash() {
           <rect className="sp-box" x="0" y="0" width="180" height="180" rx="42" />
           <g transform="translate(90 90) scale(.66) translate(-90 -90)">
             <g transform="translate(-7 0) scale(.82 1)">
-              <path
-                className="sp-m"
-                pathLength="1"
-                d="M45 119V53h24v9c8-9 18-13 31-13 14 0 24 5 30 15 9-10 21-15 36-15 25 0 39 15 39 42v28h-25V92c0-15-6-22-18-22-13 0-21 9-21 24v25h-25V92c0-15-6-22-18-22-13 0-21 9-21 24v25z"
-              />
+              {/* filled m, exactly like the phone's launch screen: its fill melts into an outline (never blank) */}
+              <path className="sp-m" d="M45 119V53h24v9c8-9 18-13 31-13 14 0 24 5 30 15 9-10 21-15 36-15 25 0 39 15 39 42v28h-25V92c0-15-6-22-18-22-13 0-21 9-21 24v25h-25V92c0-15-6-22-18-22-13 0-21 9-21 24v25z" />
+              {/* bright line that draws the m again over the outline, then the fill comes back */}
+              <path className="sp-trace" pathLength="1" d="M45 119V53h24v9c8-9 18-13 31-13 14 0 24 5 30 15 9-10 21-15 36-15 25 0 39 15 39 42v28h-25V92c0-15-6-22-18-22-13 0-21 9-21 24v25h-25V92c0-15-6-22-18-22-13 0-21 9-21 24v25z" />
             </g>
             <rect className="sp-bar" x="42" y="133" width="96" height="10" rx="5" />
           </g>
@@ -27,7 +26,7 @@ export default function Splash() {
             ch === ' ' ? (
               <span key={k} className="sp-gap" />
             ) : (
-              <span key={k} className="sp-ch" style={{ animationDelay: `${0.95 + 0.055 * i++}s` }}>
+              <span key={k} className="sp-ch" style={{ animationDelay: `${1.2 + 0.055 * i++}s` }}>
                 {ch}
               </span>
             )
