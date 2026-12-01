@@ -11,7 +11,7 @@ self.addEventListener('push', (e) => {
     list.forEach((c) => c.postMessage({ type: 'push', n: { id: d.id || (d.tag && d.tag.length >= 36 ? d.tag.slice(-36) : d.tag) || String(Date.now()), title, body: d.body || '', url: d.url || '/' } }));
     // system notification: makes the phone's notification sound and shows the heads-up pop-up
     await self.registration.showNotification(title, {
-      body: d.body || '', icon: '/icon.svg', badge: '/icon.svg', tag: d.tag || d.id || undefined, renotify: true,
+      body: d.body || '', icon: '/icon-192.png', badge: '/icon-maskable-192.png', tag: d.tag || d.id || undefined, renotify: true,
       silent: false, requireInteraction: false, vibrate: [200, 100, 200], timestamp: Date.now(),
       data: { url: d.url || '/' }, lang: 'bn',
     });

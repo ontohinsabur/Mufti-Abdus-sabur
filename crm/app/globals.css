@@ -537,7 +537,7 @@ html.splash-off #mas-splash { display: none; }
 .sp-ch { display: inline-block; opacity: 0; transform: translateY(110%);
   animation: sp-rise .42s cubic-bezier(.2,.9,.3,1.2) forwards; }
 .sp-gap { display: inline-block; width: .45em; }
-@keyframes sp-pop { from { transform: scale(.4) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sp-pop { from { transform: scale(.82); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes sp-draw { to { stroke-dashoffset: 0; } }
 @keyframes sp-fill { to { fill-opacity: 1; stroke-width: 0; } }
 @keyframes sp-bar { to { transform: scaleX(1); } }
