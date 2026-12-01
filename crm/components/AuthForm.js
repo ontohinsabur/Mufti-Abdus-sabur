@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import GoogleButton from '@/components/GoogleButton';
 
 const MSG = {
   'Invalid login credentials': 'ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।',
@@ -71,7 +72,8 @@ export default function AuthForm({ mode }) {
         <label>ইমেইল</label><input type="email" value={f.email} onChange={set('email')} autoComplete="email" required />
         <label>পাসওয়ার্ড</label><input type="password" value={f.password} onChange={set('password')} autoComplete={reg ? 'new-password' : 'current-password'} required minLength={6} />
         <button className="btn block" disabled={busy}>{busy ? 'অপেক্ষা করুন…' : reg ? 'রেজিস্ট্রেশন করুন' : 'লগইন'}</button>
-        <button type="button" className="btn block ghost" onClick={google}>Google দিয়ে {reg ? 'রেজিস্ট্রেশন' : 'লগইন'}</button>
+        <GoogleButton register={reg} onError={setErr}
+          fallback={<button type="button" className="btn block ghost" onClick={google}>Google দিয়ে {reg ? 'রেজিস্ট্রেশন' : 'লগইন'}</button>} />
         <p className="center muted" style={{ marginTop: 16 }}>
           {reg ? <>আগেই অ্যাকাউন্ট আছে? <Link href="/login">লগইন করুন</Link></>
                : <>নতুন গ্রাহক? <Link href="/register">অ্যাকাউন্ট খুলুন</Link> · <a href="#" onClick={(e) => { e.preventDefault(); reset(); }}>পাসওয়ার্ড ভুলে গেছেন?</a></>}

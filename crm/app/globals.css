@@ -547,3 +547,6 @@ html.splash-off #mas-splash { display: none; }
   #mas-splash { animation-delay: 1s; }
   .sp-box, .sp-m, .sp-bar, .sp-ch { animation-duration: .01s !important; animation-delay: 0s !important; }
 }
+
+/* Google Identity Services button */
+.gsi-box { display: flex; justify-content: center; min-height: 44px; margin-top: 10px; }
