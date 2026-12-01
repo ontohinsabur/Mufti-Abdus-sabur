@@ -3,26 +3,44 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-// Live notifications while the app is open: a short "ting" + a pop-up at the top of the screen.
-let ctx;
+// Live notifications while the app is open: a loud bell "টুং" + a pop-up at the top of the screen.
+// Phones only allow sound after the user has touched the page once, so the sound is "unlocked" on taps.
+let ctx, bell, unlocked = false;
+function getBell() {
+  if (!bell && typeof Audio !== 'undefined') { bell = new Audio('/ting.wav'); bell.preload = 'auto'; bell.volume = 1; }
+  return bell;
+}
 function unlockAudio() {
   try {
     ctx ||= new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
   } catch {}
+  if (unlocked) return;
+  const b = getBell(); if (!b) return;
+  b.muted = true;
+  b.play().then(() => { b.pause(); b.currentTime = 0; b.muted = false; unlocked = true; }).catch(() => { b.muted = false; });
+}
+function synthTing() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
+  [[1046.5, 1, 1.1], [2093, .55, .8], [2888, .35, .6], [4259, .18, .4]].forEach(([f, a, len]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(comp); o.start(t); o.stop(t + len + 0.05);
+  });
 }
 export function ting() {
   try {
-    unlockAudio(); if (!ctx) return;
-    const t = ctx.currentTime;
-    [[1318.5, 0], [1760, 0.09]].forEach(([f, d]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.35, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.45);
-      o.connect(g).connect(ctx.destination); o.start(t + d); o.stop(t + d + 0.5);
-    });
+    unlockAudio();
+    const b = getBell();
+    if (b) {
+      b.muted = false; b.volume = 1; b.currentTime = 0;
+      b.play().catch(() => { try { synthTing(); } catch {} });
+    } else synthTing();
   } catch {}
-  try { navigator.vibrate?.([120, 60, 120]); } catch {}
+  try { navigator.vibrate?.([180, 80, 180]); } catch {}
 }
 
 export default function NotifyLive({ userId }) {
@@ -31,10 +49,13 @@ export default function NotifyLive({ userId }) {
   const seen = useRef(new Set());
 
   useEffect(() => {
+    getBell();
     const u = () => unlockAudio();
-    window.addEventListener('pointerdown', u, { once: true });
-    window.addEventListener('keydown', u, { once: true });
-    return () => { window.removeEventListener('pointerdown', u); window.removeEventListener('keydown', u); };
+    const vis = () => { if (document.visibilityState === 'visible') try { ctx?.resume(); } catch {} };
+    window.addEventListener('pointerdown', u);
+    window.addEventListener('keydown', u);
+    document.addEventListener('visibilitychange', vis);
+    return () => { window.removeEventListener('pointerdown', u); window.removeEventListener('keydown', u); document.removeEventListener('visibilitychange', vis); };
   }, []);
 
   useEffect(() => {
