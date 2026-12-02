@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 
-export const METHOD = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট', bank: 'ব্যাংক', cash: 'ক্যাশ', wallet: 'ওয়ালেট' };
+import { METHOD } from '@/lib/methods';
+export { METHOD };
 
 export function enabledMethods(pay) {
   const m = [];

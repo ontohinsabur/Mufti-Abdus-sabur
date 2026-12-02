@@ -7,7 +7,8 @@ import WaButton from '@/components/WaButton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import RunBar from '@/components/RunBar';
 import { CopyText, ShareLink, PostPreview } from '@/components/OrderBits';
-import { METHOD } from '@/components/PayMethod';
+import { METHOD } from '@/lib/methods';
+import OrderPayments, { PAY_SELECT } from '@/components/OrderPayments';
 import { StatusPanel, UnusedPanel, FullEdit } from './controls';
 import { STATUS, bnNum } from '@/lib/format';
 
@@ -26,9 +27,10 @@ export default async function AdminOrder({ params, searchParams }) {
   const { id } = await params; const sp = await searchParams;
   const { data: o } = await supabase.from('orders').select('*, profiles!orders_customer_id_fkey(id, full_name, email, phone, whatsapp, status, role)').eq('id', id).maybeSingle();
   if (!o) notFound();
-  const [{ data: events }, { data: allocs }] = await Promise.all([
+  const [{ data: events }, { data: allocs }, { data: payRows }] = await Promise.all([
     supabase.from('order_events').select('*').eq('order_id', id).order('created_at'),
     supabase.from('payment_allocations').select('amount, payments!inner(method, status, created_at)').eq('order_id', id).eq('payments.status', 'verified'),
+    supabase.from('payment_allocations').select(PAY_SELECT).eq('order_id', id),
   ]);
   const c = o.profiles || {};
   const phone = c.whatsapp || c.phone;
@@ -101,6 +103,7 @@ export default async function AdminOrder({ params, searchParams }) {
               : <><span className="chip on">পরিশোধিত</span><span className="chip dim">বকেয়া</span></>}
           </div>
           {due > 0.009 && <p className="od-help">পেমেন্ট পেয়ে থাকলে "পরিশোধিত" চাপুন, পেমেন্ট রেকর্ড করার পেজ খুলবে।</p>}
+          <OrderPayments rows={payRows} admin />
         </section>
 
         {o.pricing_type === 'per_usd' && <UnusedPanel o={o} />}

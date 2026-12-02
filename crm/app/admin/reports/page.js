@@ -1,6 +1,6 @@
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
-import { METHOD } from '@/components/PayMethod';
+import { METHOD } from '@/lib/methods';
 import { dueOrders } from '@/lib/money';
 import { bnNum, STATUS } from '@/lib/format';
 

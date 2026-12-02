@@ -5,7 +5,8 @@ import TopBar from '@/components/TopBar';
 import Icon from '@/components/Icon';
 import RunBar from '@/components/RunBar';
 import { CopyText, ShareLink, PostPreview } from '@/components/OrderBits';
-import { METHOD } from '@/components/PayMethod';
+import { METHOD } from '@/lib/methods';
+import OrderPayments, { PAY_SELECT } from '@/components/OrderPayments';
 import { WHATSAPP } from '@/lib/config';
 import { PayTogether, WalletPay } from '@/components/PayForms';
 import { dueOrders } from '@/lib/money';
@@ -24,12 +25,13 @@ export default async function OrderPage({ params, searchParams }) {
   if (profile.role === 'admin') redirect(`/admin/orders/${id}`);
   const { data: o } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
   if (!o) notFound();
-  const [{ data: events }, due, { data: pay }, { data: sum }, { data: allocs }] = await Promise.all([
+  const [{ data: events }, due, { data: pay }, { data: sum }, { data: allocs }, { data: payRows }] = await Promise.all([
     supabase.from('order_events').select('*').eq('order_id', id).order('created_at'),
     dueOrders(supabase, user.id),
     supabase.from('settings').select('value').eq('key', 'payment').maybeSingle(),
     supabase.rpc('customer_summary').single(),
     supabase.from('payment_allocations').select('amount, payments!inner(method, status, created_at)').eq('order_id', id),
+    supabase.from('payment_allocations').select(PAY_SELECT).eq('order_id', id),
   ]);
   const mine = due.filter((d) => d.id === o.id);
   const total = Number(o.total_bdt || 0), paid = Number(o.paid_amount || 0);
@@ -91,6 +93,7 @@ export default async function OrderPage({ params, searchParams }) {
             <dt>মাধ্যম</dt><dd>{lastPay ? METHOD[lastPay.method] || lastPay.method : o.pay_later ? 'বাকি (Pay Later)' : '—'}</dd>
             {o.pay_later && o.due_date && <><dt>পরিশোধের শেষ তারিখ</dt><dd>{day(o.due_date)}</dd></>}
           </dl>
+          <OrderPayments rows={payRows} />
           {mine.length > 0 && (
             <div style={{ marginTop: 16 }}>
               <PayTogether orders={mine} pay={pay?.value} single />

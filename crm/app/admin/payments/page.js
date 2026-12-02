@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import { ReviewButtons } from '@/components/AdminMoney';
 import { PayTogether } from '@/components/PayForms';
-import { METHOD } from '@/components/PayMethod';
+import { METHOD } from '@/lib/methods';
 import { dueOrders } from '@/lib/money';
 import { bnNum, bnDate } from '@/lib/format';
 import Pager, { paginate } from '@/components/Pager';

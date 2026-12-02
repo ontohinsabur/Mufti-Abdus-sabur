@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
 import { PayTogether } from '@/components/PayForms';
-import { METHOD } from '@/components/PayMethod';
+import { METHOD } from '@/lib/methods';
 import { dueOrders } from '@/lib/money';
 import { bnNum, bnDate } from '@/lib/format';
 
