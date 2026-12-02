@@ -4,15 +4,9 @@ import Icon from './Icon';
 import ThemeToggle from './ThemeToggle';
 import NotifyLive from './NotifyLive';
 import InstallApp from './InstallApp';
+import { orderMenu } from '@/lib/adminMenu';
 
 // App shell in the old MAS CRM style: left sidebar, top actions, mobile bottom bar.
-const ADMIN = [
-  ['/admin', 'হোম', 'home'], ['/admin/orders/new', 'নতুন অর্ডার', 'plus'], ['/admin/orders', 'অর্ডার', 'orders'],
-  ['/admin/payments', 'পেমেন্ট', 'pay'], ['/admin/customers', 'কাস্টমার', 'users'], ['/admin/services#access', 'এক্সেস আইডি', 'key'],
-  ['/admin/invoices', 'ইনভয়েস', 'invoice'], ['/admin/pay-later', 'বাকি (Pay Later)', 'clock'], ['/admin/reports', 'রিপোর্ট', 'chart'],
-  ['/admin/wallet', 'ব্যালেন্স ও ফেরত', 'wallet'], ['/admin/support', 'সাপোর্ট', 'chat'], ['/notifications', 'নোটিফিকেশন', 'bell'],
-  ['/admin/services', 'সার্ভিস ও দাম', 'tag'], ['/admin/notices', 'বিজ্ঞপ্তি', 'mega'], ['/admin/settings', 'সেটিংস', 'gear'],
-];
 const CUSTOMER = [
   ['/dashboard', 'হোম', 'home'], ['/orders/new', 'নতুন অর্ডার', 'plus'], ['/orders', 'অর্ডার', 'orders'],
   ['/payments', 'পেমেন্ট', 'pay'], ['/ledger', 'হিসাবের খাতা', 'book'], ['/wallet', 'ব্যালেন্স', 'wallet'],
@@ -21,14 +15,18 @@ const CUSTOMER = [
 
 export default async function TopBar({ profile, active }) {
   const admin = profile?.role === 'admin';
-  const links = admin ? ADMIN : CUSTOMER;
   const base = (h) => h.split(/[?#]/)[0];
   const isOn = (h) => active === h || (active && active === base(h) && h === base(h));
-  let unread = 0;
+  let unread = 0, links = CUSTOMER;
   if (profile?.id) {
     const supabase = await createClient();
-    unread = (await supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', profile.id).is('read_at', null)).count || 0;
-  }
+    const [{ count }, menu] = await Promise.all([
+      supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', profile.id).is('read_at', null),
+      admin ? supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle() : Promise.resolve({ data: null }),
+    ]);
+    unread = count || 0;
+    if (admin) links = orderMenu(menu.data?.value?.order);
+  } else if (admin) links = orderMenu();
   const name = profile?.full_name || profile?.email || '';
   const ini = (name.trim().slice(0, 2) || 'M').toUpperCase();
   const home = admin ? '/admin' : '/dashboard';
@@ -54,7 +52,6 @@ export default async function TopBar({ profile, active }) {
             </Link>
           ))}
         </nav>
-        {admin && <Link href="/admin/more" className={`sb-more ${active === '/admin/more' ? 'on' : ''}`}><Icon name="grid" />সব অপশন (আরও)</Link>}
         <div className="sb-user">
           <span className="sb-av">{ini}</span>
           <span className="sb-who"><b>{name}</b><small>{admin ? 'অ্যাডমিন' : 'কাস্টমার'}</small></span>
