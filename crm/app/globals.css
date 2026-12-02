@@ -921,3 +921,15 @@ html.splash-off #mas-splash { display: none; }
   .tile b { font-size: .8rem; line-height: 1.25; }
   .tile-count { top: 6px; right: 6px; min-width: 20px; height: 20px; font-size: .72rem; line-height: 20px; padding: 0 5px; }
 }
+
+/* menu order list: never wider than the screen */
+.mo-list { grid-template-columns: minmax(0, 1fr); }
+.mo-row { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.mo-label { min-width: 0; }
+.mo-arrows button { padding: 0; display: grid; place-items: center; }
+@media (max-width: 640px) {
+  .card.mo { padding: 14px 12px; }
+  .mo-row { gap: 8px; padding: 6px 8px; }
+  .mo-arrows button { width: 32px; height: 32px; }
+  .mo-label { font-size: .95rem; }
+}
