@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from 'react';
 import Icon from '@/components/Icon';
 import { saveMenuOrder } from './actions';
 
-export default function MenuOrder({ items, defaults }) {
+export default function MenuOrder({ items, defaults, kind = 'admin_menu', title, hint }) {
   const [list, setList] = useState(items);
   const [drag, setDrag] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -26,11 +26,12 @@ export default function MenuOrder({ items, defaults }) {
     if (to !== drag) { move(drag, to); setDrag(to); }
   };
   const onUp = () => setDrag(null);
-  const save = (order) => start(async () => { const r = await saveMenuOrder(order); setMsg(r); });
+  const save = (order) => start(async () => { const r = await saveMenuOrder(order, kind); setMsg(r); });
 
   return (
-    <div className="mo">
-      <p className="muted" style={{ marginTop: 0 }}>বাম পাশের <b>⠿</b> চিহ্ন ধরে ওপরে-নিচে টেনে আনুন, অথবা ▲ ▼ চাপুন। যেগুলো বেশি দরকার সেগুলো ওপরে রাখুন, তারপর সংরক্ষণ করুন।</p>
+    <section className="card mo">
+      {title && <h2 style={{ marginTop: 0 }}>{title}</h2>}
+      <p className="muted" style={{ marginTop: 0 }}>{hint || 'বাম পাশের ⠿ চিহ্ন ধরে ওপরে-নিচে টেনে আনুন, অথবা ▲ ▼ চাপুন। যেগুলো বেশি দরকার সেগুলো ওপরে রাখুন, তারপর সংরক্ষণ করুন।'}</p>
       <div ref={box} className="mo-list" onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         {list.map(([href, label, icon], i) => (
           <div key={href} data-row className={`mo-row ${drag === i ? 'drag' : ''}`}>
@@ -50,6 +51,6 @@ export default function MenuOrder({ items, defaults }) {
         <button type="button" className="btn" disabled={busy || !dirty} onClick={() => save(list.map((x) => x[0]))}>{busy ? 'সংরক্ষণ হচ্ছে…' : 'সংরক্ষণ করুন'}</button>
         <button type="button" className="btn ghost" disabled={busy} onClick={() => { setList(defaults); save(null); }}>আগের মতো করুন</button>
       </div>
-    </div>
+    </section>
   );
 }

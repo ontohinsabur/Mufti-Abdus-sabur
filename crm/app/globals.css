@@ -812,6 +812,7 @@ html.splash-off #mas-splash { display: none; }
 .mo-arrows button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: .8rem; cursor: pointer; }
 .mo-arrows button:disabled { opacity: .35; cursor: default; }
 .mo-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.mo + .mo { margin-top: 16px; }
 .mo-actions .btn { flex: 1; min-width: 140px; }
 
 /* ===== Payment details inside an order ===== */

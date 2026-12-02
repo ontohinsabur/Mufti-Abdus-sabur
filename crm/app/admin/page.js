@@ -47,7 +47,7 @@ export default async function AdminHome() {
     supabase.from('payments').select('amount').eq('status', 'verified').gte('created_at', day),
     supabase.from('profiles').select('*', head).eq('role', 'customer').eq('status', 'approved'),
     supabase.from('support_tickets').select('*', head).eq('status', 'open'),
-    supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle(),
+    supabase.from('settings').select('value').in('key', ['admin_menu', 'admin_tiles']),
   ]);
   const dueCust = new Set((open.data || []).filter((o) => Number(o.total_bdt || 0) - Number(o.paid_amount || 0) > 0.009).map((o) => o.customer_id)).size;
   const soon = (running.data || []).filter((o) => o.run_end && new Date(o.run_end) - Date.now() < 864e5).length;
@@ -57,7 +57,8 @@ export default async function AdminHome() {
   const got = (monthPays.data || []).reduce((s, p) => s + Number(p.amount || 0), 0);
   const date = new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
   const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count, '/admin/wallet': wreq.count, '/admin/support': openTk.count };
-  const tiles = orderMenu(menuSet.data?.value?.order).filter(([h]) => h !== '/admin');
+  const saved = Object.fromEntries((menuSet.data || []).map((r) => [r.key, r.value?.order]));
+  const tiles = orderMenu(saved.admin_tiles || saved.admin_menu).filter(([h]) => h !== '/admin');
 
   return (
     <>

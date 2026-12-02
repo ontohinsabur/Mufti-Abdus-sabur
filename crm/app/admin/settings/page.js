@@ -16,8 +16,18 @@ export default async function Settings({ searchParams }) {
   const tab = TABS.some(([k]) => k === want) ? want : 'general';
   let body;
   if (tab === 'menu') {
-    const { data: m } = await supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle();
-    body = <MenuOrder items={orderMenu(m?.value?.order)} defaults={ADMIN_MENU} />;
+    const [{ data: m }, { data: t }] = await Promise.all([
+      supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle(),
+      supabase.from('settings').select('value').eq('key', 'admin_tiles').maybeSingle(),
+    ]);
+    const tileDefaults = ADMIN_MENU.filter(([h]) => h !== '/admin');
+    const menuNow = orderMenu(m?.value?.order);
+    const tilesNow = orderMenu(t?.value?.order || m?.value?.order).filter(([h]) => h !== '/admin');
+    body = (<>
+      <MenuOrder kind="admin_menu" title="☰ সাইড মেনু" items={menuNow} defaults={ADMIN_MENU} />
+      <MenuOrder kind="admin_tiles" title="⚡ হোমের দ্রুত কাজ" items={tilesNow} defaults={tileDefaults}
+        hint="হোম পেজের দ্রুত কাজের ঘরগুলোর ক্রম। ⠿ ধরে টেনে বা ▲ ▼ চেপে সাজান — ওপরেরটা হোমে প্রথমে (বাম থেকে ডানে, তারপর পরের লাইনে) বসবে।" />
+    </>);
   } else if (tab === 'access') {
     const { data: acc } = await supabase.from('settings').select('value').eq('key', 'access_id').maybeSingle();
     body = <AccessForm v={acc?.value} />;
