@@ -764,3 +764,4 @@ html.splash-off #mas-splash { display: none; }
 .of-preview-embed { display: grid; gap: 8px; }
 .of-preview-embed > b { font-size: .95rem; }
 .of-preview-embed > a { font-weight: 600; font-size: .9rem; }
+.oc-who small.oc-when { display: block; margin-top: 1px; font-size: .84em; opacity: .85; white-space: nowrap; }
