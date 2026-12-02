@@ -165,9 +165,13 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
 
             <div className="of-field full">
               <span className="of-lbl">ফেসবুক পেজ</span>
-              <div className="of-pages">
-                {custPages.map((p) => <button type="button" key={p.id} className={pageId === p.id ? 'on' : ''} onClick={() => setPageId(p.id)}><i>f</i>{p.name}</button>)}
-                <button type="button" className={`add ${pageId === NEW ? 'on' : ''}`} onClick={() => setPageId(NEW)}>+ নতুন পেজ</button>
+              <div className="of-select">
+                <span className="of-select-f" aria-hidden="true">f</span>
+                <select value={pageId || ''} onChange={(e) => setPageId(e.target.value)} aria-label="ফেসবুক পেজ">
+                  <option value="" disabled>— পেজ বেছে নিন{custPages.length ? ` (${custPages.length.toLocaleString('bn-BD')}টি)` : ''} —</option>
+                  {custPages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  <option value={NEW}>➕ নতুন পেজ যোগ করুন</option>
+                </select>
               </div>
               <input type="hidden" name="page_id" value={pageId === NEW ? '' : pageId} />
               {pageId === NEW && <input name="page_name" value={newPage} onChange={(e) => setNewPage(e.target.value)} placeholder="ফেসবুক পেজের নাম লিখুন (পরের বার তালিকায় থাকবে)" style={{ marginTop: 8 }} />}
