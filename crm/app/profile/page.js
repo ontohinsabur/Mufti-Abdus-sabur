@@ -61,12 +61,12 @@ export default async function Profile({ searchParams }) {
           </div>
           {sp.saved === '1' && !edit && <div className="alert ok">✔ প্রোফাইল সংরক্ষণ হয়েছে।</div>}
           {edit ? <ProfileForm profile={profile} /> : (
-            <dl className="pf-info">
-              <div><dt>ইমেইল</dt><dd>{profile.email}</dd></div>
-              <div><dt>মোবাইল</dt><dd>{profile.phone || <span className="muted">যোগ করা হয়নি</span>}</dd></div>
-              <div><dt>হোয়াটসঅ্যাপ</dt><dd>{profile.whatsapp || <span className="muted">যোগ করা হয়নি</span>}</dd></div>
-              {!isAdmin && <div><dt>বাকিতে অর্ডার (Pay Later)</dt><dd>{sum?.pay_later_enabled ? `চালু · লিমিট ${tk(sum.pay_later_limit)}` : 'চালু নেই'}</dd></div>}
-            </dl>
+            <ul className="pf-info">
+              <li><i>✉️</i><span><small>ইমেইল</small>{profile.email}</span></li>
+              <li><i>📱</i><span><small>মোবাইল</small>{profile.phone || <em>যোগ করা হয়নি</em>}</span></li>
+              <li><i>💬</i><span><small>হোয়াটসঅ্যাপ</small>{profile.whatsapp || <em>যোগ করা হয়নি</em>}</span></li>
+              {!isAdmin && <li><i>⏳</i><span><small>বাকিতে অর্ডার (Pay Later)</small>{sum?.pay_later_enabled ? `চালু · লিমিট ${tk(sum.pay_later_limit)}` : 'চালু নেই'}</span></li>}
+            </ul>
           )}
         </section>
 

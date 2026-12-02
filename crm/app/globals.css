@@ -749,3 +749,12 @@ html.splash-off #mas-splash { display: none; }
   .pf-info, .pf-facts { grid-template-columns: 1fr; }
   .pf .card { padding: 16px 14px; }
 }
+
+/* profile info: plain read-only lines (not boxes), so they don't look like input fields */
+.pf-info { list-style: none; padding: 0; margin: 14px 0 0; display: block; }
+.pf-info li { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-top: 1px solid var(--line); }
+.pf-info li:first-child { border-top: 0; }
+.pf-info i { font-style: normal; font-size: 1.05rem; width: 22px; text-align: center; flex: none; }
+.pf-info span { min-width: 0; font-weight: 600; overflow-wrap: anywhere; line-height: 1.35; }
+.pf-info small { display: block; font-size: .76rem; font-weight: 500; color: var(--muted); }
+.pf-info em { font-style: normal; font-weight: 500; color: var(--muted); }
