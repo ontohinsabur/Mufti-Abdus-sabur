@@ -9,6 +9,7 @@ import RunBar from '@/components/RunBar';
 import { CopyText, ShareLink, PostPreview } from '@/components/OrderBits';
 import { METHOD } from '@/lib/methods';
 import OrderPayments, { PAY_SELECT } from '@/components/OrderPayments';
+import { orderText } from '@/lib/orderText';
 import { StatusPanel, UnusedPanel, FullEdit } from './controls';
 import { STATUS, bnNum } from '@/lib/format';
 
@@ -39,7 +40,9 @@ export default async function AdminOrder({ params, searchParams }) {
   const lastPay = [...(allocs || [])].sort((a, b) => (a.payments.created_at < b.payments.created_at ? 1 : -1))[0]?.payments;
   const method = lastPay ? METHOD[lastPay.method] || lastPay.method : o.pay_later ? 'বাকি (Pay Later)' : due > 0 ? 'এখনো পেমেন্ট হয়নি' : '—';
   const running = (o.status === 'running' || o.status === 'off') && o.run_end;
-  const sendText = `আসসালামু আলাইকুম ${c.full_name || ''}\nঅর্ডার #${o.order_no} · ${o.service_name}${o.page_name ? `\nপেজ: ${o.page_name}` : ''}${o.budget_usd ? `\nবাজেট: $${o.budget_usd} · ${o.duration_days || ''} দিন` : ''}\nঅবস্থা: ${STATUS[o.status]?.label}${o.total_bdt != null ? `\nমোট: ${money(total)} · পরিশোধ: ${money(paid)}${due > 0 ? ` · বাকি: ${money(due)}` : ''}` : ''}`;
+  const verifiedPays = (payRows || []).map((r) => r.payments).filter((p) => p?.status === 'verified');
+  const copyText = orderText(o, c, { pays: verifiedPays });
+  const sendText = orderText(o, c, { pays: verifiedPays, greet: true });
   const invUrl = `/invoice/${o.id}`;
 
   return (
@@ -72,7 +75,7 @@ export default async function AdminOrder({ params, searchParams }) {
         <section className="od-card od-send">
           <div><h2>অর্ডারটি পাঠান</h2><p>টেক্সট কপি করে যেকোনো মেসেজে দিন, বা সরাসরি WhatsApp-এ পাঠান।</p></div>
           <div className="od-btnrow">
-            <CopyText text={sendText} label="টেক্সট কপি" />
+            <CopyText text={copyText} label="বিস্তারিত কপি" />
             {phone && <WaButton number={phone} text={sendText} className="od-btn wa" title="WhatsApp"><Icon name="bubble" size={18} />WhatsApp</WaButton>}
           </div>
         </section>

@@ -6,6 +6,7 @@ import WaButton from './WaButton';
 import RunBar from './RunBar';
 import VerifiedBadge from './VerifiedBadge';
 import { bnNum } from '@/lib/format';
+import { orderText } from '@/lib/orderText';
 
 const STEPS = ['গ্রহণ', 'গৃহীত', 'এড রানিং', 'সম্পন্ন'];
 const STEP = { pending: 0, accepted: 1, running: 2, off: 2, completed: 3 };
@@ -65,10 +66,10 @@ export default function OrderCard({ o, admin = true }) {
       <div className="oc-actions">
         <Link href={`${base}/${o.id}`} className="oc-btn pri"><Icon name="eye" size={20} />বিস্তারিত</Link>
         <Link href={`/invoice/${o.id}`} className="oc-btn"><Icon name="invoice" size={20} />ইনভয়েস</Link>
-        {o.post_url && <CopyButton text={o.post_url} />}
+        <CopyButton text={orderText(o, admin ? c : {})} title="অর্ডারের বিস্তারিত কপি" />
         {admin && (c.whatsapp || c.phone) && (
           <WaButton number={c.whatsapp || c.phone} className="oc-ic" title="হোয়াটসঅ্যাপ"
-            text={`আসসালামু আলাইকুম ${c.full_name || ''}\nঅর্ডার #${o.order_no} (${o.service_name}${o.page_name ? ' · ' + o.page_name : ''})`}>
+            text={orderText(o, c, { greet: true })}>
             <Icon name="bubble" size={20} />
           </WaButton>
         )}
