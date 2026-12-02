@@ -16,7 +16,7 @@ const ADMIN = [
 const CUSTOMER = [
   ['/dashboard', 'হোম', 'home'], ['/orders/new', 'নতুন অর্ডার', 'plus'], ['/orders', 'অর্ডার', 'orders'],
   ['/payments', 'পেমেন্ট', 'pay'], ['/ledger', 'হিসাবের খাতা', 'book'], ['/wallet', 'ব্যালেন্স', 'wallet'],
-  ['/support', 'সাপোর্ট', 'chat'], ['/notifications', 'নোটিফিকেশন', 'bell'], ['/profile', 'প্রোফাইল', 'user'],
+  ['/support', 'সাপোর্ট', 'chat'], ['/notifications', 'নোটিফিকেশন', 'bell'], ['/notices', 'বিজ্ঞপ্তি', 'mega'], ['/profile', 'প্রোফাইল', 'user'],
 ];
 
 export default async function TopBar({ profile, active }) {

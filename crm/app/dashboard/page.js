@@ -19,7 +19,7 @@ export default async function Dashboard() {
     supabase.from('facebook_pages').select('*', { count: 'exact', head: true }).eq('archived', false),
     supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'running'),
     supabase.rpc('customer_summary').single(),
-    supabase.from('notices').select('*').eq('active', true).order('created_at', { ascending: false }).limit(3),
+    supabase.from('notices').select('*').eq('active', true).order('created_at', { ascending: false }).limit(10),
     supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(4),
   ]);
   const due = Number(sum?.due || 0); const wallet = Number(sum?.wallet || 0);
@@ -53,7 +53,21 @@ export default async function Dashboard() {
           </div>
         </section>
 
-        {(notices || []).map((x) => <div key={x.id} className="card notice"><b>📢 {x.title}</b><p style={{ whiteSpace: 'pre-line', margin: '6px 0 0' }}>{x.body}</p></div>)}
+        {notices?.length > 0 && (
+          <Link href="/notices" className="ntc" aria-label="বিজ্ঞপ্তি দেখুন">
+            <span className="ntc-tag">📢 বিজ্ঞপ্তি</span>
+            <span className="ntc-track">
+              <span className="ntc-run" style={{ animationDuration: `${Math.max(12, notices.reduce((n, x) => n + x.title.length, 0) * 0.32)}s` }}>
+                {[0, 1].map((k) => (
+                  <span key={k} className="ntc-set" aria-hidden={k === 1}>
+                    {notices.map((x) => <span key={x.id} className="ntc-item">{x.title}</span>)}
+                  </span>
+                ))}
+              </span>
+            </span>
+            <span className="ntc-more">সব দেখুন ›</span>
+          </Link>
+        )}
         {due > 0 && <div className="alert warn">আপনার {tk(due)} বকেয়া আছে। <Link href="/payments">এখনই পরিশোধ করুন →</Link></div>}
 
         <h3 className="sec-h">দ্রুত কাজ</h3>
