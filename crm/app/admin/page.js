@@ -22,7 +22,7 @@ const TILES = [
   ['/admin/payments', 'পেমেন্ট যাচাই', 'check', 'green'],
   ['/admin/customers', 'কাস্টমার', 'users', 'violet'],
   ['/admin/invoices', 'ইনভয়েস', 'invoice', 'amber'],
-  ['/admin/payments?tab=due', 'বাকি (Pay Later)', 'clock', 'rose'],
+  ['/admin/pay-later', 'বাকি (Pay Later)', 'clock', 'rose'],
   ['/admin/reports', 'রিপোর্ট', 'chart', 'teal'],
   ['/admin/more', 'আরও', 'grid', 'slate'],
 ];
@@ -84,7 +84,7 @@ export default async function AdminHome() {
           <Link href="/admin/orders" className="stat"><span>আজকের অর্ডার</span><b>{n(today.count)}</b></Link>
           <Link href="/admin/orders?status=pending" className="stat"><span>অপেক্ষমাণ অর্ডার</span><b className={waiting.count ? 'warn' : ''}>{n(waiting.count)}</b></Link>
           <Link href="/admin/payments" className="stat"><span>যাচাই বাকি</span><b className={verify.count ? 'warn' : ''}>{n(verify.count)}</b></Link>
-          <Link href="/admin/payments?tab=due" className="stat"><span>মোট বকেয়া</span><b>{tk(due)}</b></Link>
+          <Link href="/admin/payments" className="stat"><span>মোট বকেয়া</span><b>{tk(due)}</b></Link>
           <Link href="/admin/reports" className="stat"><span>এ মাসের বিক্রি</span><b>{tk(sales)}</b><small>{n((monthOrders.data || []).length)}টি অর্ডার</small></Link>
           <Link href="/admin/reports" className="stat"><span>এ মাসে আদায়</span><b className="ok">{tk(got)}</b></Link>
         </div>

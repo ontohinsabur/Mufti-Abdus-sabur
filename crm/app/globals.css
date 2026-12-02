@@ -765,3 +765,27 @@ html.splash-off #mas-splash { display: none; }
 .of-preview-embed > b { font-size: .95rem; }
 .of-preview-embed > a { font-weight: 600; font-size: .9rem; }
 .oc-who small.oc-when { display: block; margin-top: 1px; font-size: .84em; opacity: .85; white-space: nowrap; }
+
+/* ===== Pay Later page ===== */
+.pl-list { display: grid; gap: 8px; }
+.pl-item { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 11px 12px; border-radius: 12px;
+  border: 1px solid var(--line); border-left: 4px solid var(--line); background: var(--card); color: var(--text); }
+.pl-item.late { border-left-color: #dc2626; } .pl-item.today, .pl-item.soon { border-left-color: #f59e0b; } .pl-item.ok { border-left-color: #16a34a; }
+.pl-main, .pl-side { min-width: 0; }
+.pl-main b, .pl-main small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-main small, .pl-side em { color: var(--muted); font-size: .8rem; font-style: normal; }
+.pl-side { text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.pl-item.late .pl-side em { color: #dc2626; font-weight: 700; } .pl-item.today .pl-side em, .pl-item.soon .pl-side em { color: #d97706; font-weight: 700; }
+.pl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.pl-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card); }
+.pl-card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.pl-card-h span { min-width: 0; } .pl-card-h b { display: block; } .pl-card-h small { color: var(--muted); font-size: .8rem; }
+.pl-meter { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 10px 0 8px; }
+.pl-meter i { display: block; height: 100%; background: #16a34a; border-radius: inherit; }
+.pl-meter i.mid { background: #f59e0b; } .pl-meter i.full { background: #dc2626; }
+.pl-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pl-nums small { display: block; color: var(--muted); font-size: .72rem; } .pl-nums b { font-size: .95rem; }
+.pl-next { margin: 8px 0 0; font-size: .84rem; color: var(--muted); }
+.pl-next.late { color: #dc2626; font-weight: 700; } .pl-next.today, .pl-next.soon { color: #d97706; font-weight: 700; }
+.pl-edit { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.stats .stat b.bad, .pl b.bad { color: var(--bad); } .pl b.ok { color: var(--ok); }

@@ -1,5 +1,6 @@
 import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import { ReviewButtons } from '@/components/AdminMoney';
@@ -15,7 +16,9 @@ const PS = { unpaid: ['অপরিশোধিত', 'bad'], partial: ['আং�
 
 export default async function AdminPayments({ searchParams }) {
   const { supabase, profile } = await requireAdmin();
-  const sp = await searchParams; const tab = sp?.tab === 'due' ? 'overview' : sp?.tab || 'overview';
+  const sp = await searchParams;
+  if (sp?.tab === 'due') redirect('/admin/pay-later'); // Pay Later has its own page now
+  const tab = sp?.tab || 'overview';
   const { data: custRaw } = await supabase.from('profiles').select('id, full_name, email, phone').eq('role', 'customer').order('full_name');
   const customers = await rankByOrders(supabase, custRaw);
   const cname = Object.fromEntries((customers || []).map((c) => [c.id, c.full_name || c.email]));
@@ -40,7 +43,7 @@ export default async function AdminPayments({ searchParams }) {
         .neq('status', 'cancelled').not('total_bdt', 'is', null).order('created_at', { ascending: false }).limit(400),
     ]);
     const by = {};
-    due.forEach((o) => { (by[o.customer_id] ||= { total: 0, n: 0, late: 0 }); by[o.customer_id].total += o.remaining; by[o.customer_id].n++; if (o.pay_later && o.due_date && new Date(o.due_date) < new Date()) by[o.customer_id].late++; });
+    due.forEach((o) => { (by[o.customer_id] ||= { total: 0, n: 0 }); by[o.customer_id].total += o.remaining; by[o.customer_id].n++; });
     const rows = Object.entries(by).sort((a, b) => b[1].total - a[1].total);
     const all = ords || [];
     const cnt = { all: all.length, unpaid: 0, partial: 0, paid: 0 };
@@ -70,7 +73,7 @@ export default async function AdminPayments({ searchParams }) {
           <div className="plist">
             {rows.map(([id, v]) => (
               <Link key={id} href={`/admin/payments?tab=record&customer=${id}`} className="pl-row">
-                <span><b>{cname[id]}</b><small>{bnNum(v.n)}টি অর্ডারে বকেয়া{v.late ? ` · ⚠ ${bnNum(v.late)}টির সময় পার হয়েছে` : ''}</small></span>
+                <span><b>{cname[id]}</b><small>{bnNum(v.n)}টি অর্ডারে বকেয়া</small></span>
                 <b className="t-bad">{money(v.total)}</b>
               </Link>
             ))}
@@ -104,7 +107,7 @@ export default async function AdminPayments({ searchParams }) {
                     <div><small>বকেয়া</small><b className={d > 0.009 ? 't-bad' : ''}>{money(d)}</b></div>
                   </div>
                   <div className="pc-f">
-                    <small>{o.pay_later && o.due_date && d > 0.009 ? `শেষ তারিখ ${new Date(o.due_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' })}` : new Date(o.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' })}</small>
+                    <small>{new Date(o.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' })}</small>
                     <span>
                       <Link href={`/admin/orders/${o.id}`} className="btn sm ghost">অর্ডার</Link>
                       {d > 0.009 && <Link href={`/admin/payments?tab=record&customer=${o.customer_id}`} className="btn sm">পেমেন্ট নিন</Link>}
@@ -118,21 +121,6 @@ export default async function AdminPayments({ searchParams }) {
         <Pager page={pg.page} pages={pg.pages} base="/admin/payments" sp={sp} />
       </section>
     </>);
-  } else if (tab === 'due') {
-    const due = await dueOrders(supabase, null);
-    const by = {};
-    due.forEach((o) => { (by[o.customer_id] ||= { total: 0, n: 0, late: 0 }); by[o.customer_id].total += o.remaining; by[o.customer_id].n++; if (o.pay_later && o.due_date && new Date(o.due_date) < new Date()) by[o.customer_id].late++; });
-    const rows = Object.entries(by).sort((a, b) => b[1].total - a[1].total);
-    body = (
-      <div className="list">
-        <div className="price-box">সব গ্রাহকের মোট বকেয়া: <b>৳{bnNum(rows.reduce((a, [, v]) => a + v.total, 0))}</b></div>
-        {rows.length === 0 && <p className="muted">কোনো বকেয়া নেই।</p>}
-        {rows.map(([id, v]) => (
-          <div className="row" key={id}><div><Link href={`/admin/customers/${id}`}><b>{cname[id]}</b></Link><div className="muted">{bnNum(v.n)}টি অর্ডার{v.late ? ` · ⚠ ${bnNum(v.late)}টির সময় পার হয়েছে` : ''}</div></div>
-            <div className="actions"><b>৳{bnNum(v.total)}</b><Link className="btn sm" href={`/admin/payments?tab=record&customer=${id}`}>পেমেন্ট নিন</Link></div></div>
-        ))}
-      </div>
-    );
   } else {
     const { data: pays } = await supabase.from('payments').select('*, payment_allocations(amount, orders(order_no))').eq('status', tab).order('created_at', { ascending: false }).limit(150);
     body = (

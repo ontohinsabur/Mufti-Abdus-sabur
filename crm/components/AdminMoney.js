@@ -58,6 +58,27 @@ export function PayLaterForm({ c }) {
   );
 }
 
+// give (or change) Pay Later for any customer, picked from a list
+export function GrantPayLaterForm({ customers }) {
+  const [s, act, busy] = useActionState(savePayLater, null);
+  return (
+    <form action={act}>
+      <Msg s={s} />
+      <label>কাস্টমার</label>
+      <select name="customer_id" required defaultValue="">
+        <option value="" disabled>— কাস্টমার বেছে নিন —</option>
+        {customers.map((c) => <option key={c.id} value={c.id}>{c.full_name || c.email}{c.pay_later_enabled ? ' (চালু আছে)' : ''}</option>)}
+      </select>
+      <input type="hidden" name="enabled" value="on" />
+      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+        <div><label>বাকির লিমিট (৳)</label><input name="limit" inputMode="decimal" required placeholder="যেমন: 5000" /></div>
+        <div><label>কতদিনে শোধ করবে</label><input name="days" inputMode="numeric" defaultValue={7} /></div>
+      </div>
+      <button className="btn block" disabled={busy}>{busy ? 'সংরক্ষণ হচ্ছে…' : 'বাকির সুবিধা চালু করুন'}</button>
+    </form>
+  );
+}
+
 export function SettleForm({ o, bare }) {
   const [s, act, busy] = useActionState(settleUnused, null);
   return (

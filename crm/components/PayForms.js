@@ -22,7 +22,7 @@ export function PayTogether({ orders, pay, admin, single }) {
             <label key={o.id} className="row" style={{ cursor: 'pointer', fontWeight: 400 }}>
               <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                 <input type="checkbox" checked={sel.has(o.id)} onChange={() => toggle(o.id)} style={{ width: 'auto' }} />
-                <span><b>#{o.order_no}</b> · {o.service_name}{o.page_name ? ` · ${o.page_name}` : ''}{o.pay_later && o.due_date ? <span className="muted"> · শেষ তারিখ {new Date(o.due_date).toLocaleDateString('bn-BD')}</span> : null}</span>
+                <span><b>#{o.order_no}</b> · {o.service_name}{o.page_name ? ` · ${o.page_name}` : ''}{!admin && o.pay_later && o.due_date ? <span className="muted"> · শেষ তারিখ {new Date(o.due_date).toLocaleDateString('bn-BD')}</span> : null}</span>
               </span>
               <b>৳{bnNum(o.remaining)}</b>
             </label>

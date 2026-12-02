@@ -9,7 +9,7 @@ import InstallApp from './InstallApp';
 const ADMIN = [
   ['/admin', 'হোম', 'home'], ['/admin/orders/new', 'নতুন অর্ডার', 'plus'], ['/admin/orders', 'অর্ডার', 'orders'],
   ['/admin/payments', 'পেমেন্ট', 'pay'], ['/admin/customers', 'কাস্টমার', 'users'], ['/admin/services#access', 'এক্সেস আইডি', 'key'],
-  ['/admin/invoices', 'ইনভয়েস', 'invoice'], ['/admin/payments?tab=due', 'বাকি (Pay Later)', 'clock'], ['/admin/reports', 'রিপোর্ট', 'chart'],
+  ['/admin/invoices', 'ইনভয়েস', 'invoice'], ['/admin/pay-later', 'বাকি (Pay Later)', 'clock'], ['/admin/reports', 'রিপোর্ট', 'chart'],
   ['/admin/wallet', 'ব্যালেন্স ও ফেরত', 'wallet'], ['/admin/support', 'সাপোর্ট', 'chat'], ['/notifications', 'নোটিফিকেশন', 'bell'],
   ['/admin/services', 'সার্ভিস ও দাম', 'tag'], ['/admin/notices', 'বিজ্ঞপ্তি', 'mega'], ['/admin/settings', 'সেটিংস', 'gear'],
 ];
