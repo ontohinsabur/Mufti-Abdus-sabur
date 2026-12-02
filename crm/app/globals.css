@@ -829,3 +829,94 @@ html.splash-off #mas-splash { display: none; }
 .op-trx { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
 .op-trx code { font: 700 .95rem/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .5px; background: rgba(37,99,235,.10); padding: 3px 8px; border-radius: 6px; }
 .op-copy { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 3px 8px; font: inherit; font-size: .8rem; cursor: pointer; }
+
+/* ===== Dashboard tiles: 3 per row, premium look, each with its own animation ===== */
+.tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.tile { --c: #3b82f6; overflow: hidden; isolation: isolate; min-height: 150px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 9%, var(--card)) 0%, var(--card) 55%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 6px 18px rgba(2,6,23,.12);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s;
+  animation: tile-in .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.tile::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: 0; transition: opacity .25s; }
+.tile::after { content: ''; position: absolute; inset: -40% -40% auto auto; width: 120px; height: 120px; border-radius: 50%; background: var(--c); opacity: .07; filter: blur(18px); z-index: -1; transition: opacity .3s, transform .4s; }
+.tile:hover, .tile:focus-visible { transform: translateY(-4px); border-color: color-mix(in srgb, var(--c) 60%, transparent); box-shadow: 0 14px 34px color-mix(in srgb, var(--c) 22%, transparent); }
+.tile:hover::before, .tile:focus-visible::before { opacity: 1; }
+.tile:hover::after { opacity: .16; transform: scale(1.25); }
+.tile:active { transform: scale(.96); transition-duration: .08s; }
+.tile-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.13) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+.tile:hover .tile-shine, .tile:active .tile-shine { transition: transform .8s ease; transform: translateX(120%); }
+.tile-ic { position: relative; box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 22%, transparent); }
+.tile-ic-in { display: grid; place-items: center; }
+.tile b { position: relative; }
+.tile-count { animation: tile-badge 1.6s ease-in-out infinite; box-shadow: 0 0 0 0 rgba(225,29,72,.6); }
+@keyframes tile-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tile-badge { 0%, 100% { box-shadow: 0 0 0 0 rgba(225,29,72,.55); } 60% { box-shadow: 0 0 0 7px rgba(225,29,72,0); } }
+
+/* colours */
+.t-blue { --c: #3b82f6; } .t-navy { --c: #60a5fa; } .t-green { --c: #22c55e; } .t-emerald { --c: #10b981; } .t-violet { --c: #8b5cf6; }
+.t-rose { --c: #e11d48; } .t-amber { --c: #f59e0b; } .t-cyan { --c: #06b6d4; } .t-lime { --c: #84cc16; } .t-sky { --c: #0ea5e9; }
+.t-orange { --c: #f97316; } .t-teal { --c: #14b8a6; } .t-pink { --c: #ec4899; } .t-red { --c: #ef4444; } .t-slate { --c: #94a3b8; }
+.tile-ic.emerald { background: rgba(16,185,129,.16); color: #10b981; } .tile-ic.cyan { background: rgba(6,182,212,.16); color: #06b6d4; }
+.tile-ic.lime { background: rgba(132,204,22,.16); color: #84cc16; } .tile-ic.sky { background: rgba(14,165,233,.16); color: #0ea5e9; }
+.tile-ic.orange { background: rgba(249,115,22,.16); color: #f97316; } .tile-ic.pink { background: rgba(236,72,153,.16); color: #ec4899; }
+.tile-ic.red { background: rgba(239,68,68,.16); color: #ef4444; }
+
+/* each tile's own icon motion: once after it appears, and again on hover / tap */
+.tile .tile-ic-in { animation-duration: .9s; animation-timing-function: cubic-bezier(.3,1.4,.5,1); animation-fill-mode: both; animation-delay: calc(var(--i, 0) * 45ms + .45s); }
+.tile:hover .tile-ic-in, .tile:active .tile-ic-in { animation-delay: 0s; animation-iteration-count: 1; }
+.fx-turn .tile-ic-in { animation-name: fx-turn; } .fx-turn:hover .tile-ic-in, .fx-turn:active .tile-ic-in { animation-name: fx-turn2; }
+.fx-bounce .tile-ic-in { animation-name: fx-bounce; } .fx-bounce:hover .tile-ic-in, .fx-bounce:active .tile-ic-in { animation-name: fx-bounce2; }
+.fx-pulse .tile-ic-in { animation-name: fx-pulse; } .fx-pulse:hover .tile-ic-in, .fx-pulse:active .tile-ic-in { animation-name: fx-pulse2; }
+.fx-slide .tile-ic-in { animation-name: fx-slide; } .fx-slide:hover .tile-ic-in, .fx-slide:active .tile-ic-in { animation-name: fx-slide2; }
+.fx-wave .tile-ic-in { animation-name: fx-wave; } .fx-wave:hover .tile-ic-in, .fx-wave:active .tile-ic-in { animation-name: fx-wave2; }
+.fx-tick .tile-ic-in { animation-name: fx-tick; } .fx-tick:hover .tile-ic-in, .fx-tick:active .tile-ic-in { animation-name: fx-tick2; }
+.fx-flip .tile-ic-in { animation-name: fx-flip; } .fx-flip:hover .tile-ic-in, .fx-flip:active .tile-ic-in { animation-name: fx-flip2; }
+.fx-open .tile-ic-in { animation-name: fx-open; } .fx-open:hover .tile-ic-in, .fx-open:active .tile-ic-in { animation-name: fx-open2; }
+.fx-shake .tile-ic-in { animation-name: fx-shake; } .fx-shake:hover .tile-ic-in, .fx-shake:active .tile-ic-in { animation-name: fx-shake2; }
+.fx-float .tile-ic-in { animation-name: fx-float; } .fx-float:hover .tile-ic-in, .fx-float:active .tile-ic-in { animation-name: fx-float2; }
+.fx-ring .tile-ic-in { animation-name: fx-ring; } .fx-ring:hover .tile-ic-in, .fx-ring:active .tile-ic-in { animation-name: fx-ring2; }
+.fx-rise .tile-ic-in { animation-name: fx-rise; } .fx-rise:hover .tile-ic-in, .fx-rise:active .tile-ic-in { animation-name: fx-rise2; }
+.fx-swing .tile-ic-in { animation-name: fx-swing; } .fx-swing:hover .tile-ic-in, .fx-swing:active .tile-ic-in { animation-name: fx-swing2; }
+.fx-blast .tile-ic-in { animation-name: fx-blast; } .fx-blast:hover .tile-ic-in, .fx-blast:active .tile-ic-in { animation-name: fx-blast2; }
+.fx-spin .tile-ic-in { animation-name: fx-spin; } .fx-spin:hover .tile-ic-in, .fx-spin:active .tile-ic-in { animation-name: fx-spin2; }
+.fx-pop .tile-ic-in { animation-name: fx-pulse; }
+/* (each motion is defined twice so hovering replays it) */
+@keyframes fx-turn { 0% { transform: rotate(-90deg) scale(.6); } 100% { transform: none; } }               @keyframes fx-turn2 { 0% { transform: none; } 50% { transform: rotate(90deg) scale(1.15); } 100% { transform: rotate(180deg); } }
+@keyframes fx-bounce { 0%, 100% { transform: none; } 30% { transform: translateY(-9px); } 55% { transform: translateY(0) scaleY(.9); } 75% { transform: translateY(-3px); } }
+@keyframes fx-bounce2 { 0%, 100% { transform: none; } 30% { transform: translateY(-9px); } 55% { transform: translateY(0) scaleY(.9); } 75% { transform: translateY(-3px); } }
+@keyframes fx-pulse { 0%, 100% { transform: none; } 40% { transform: scale(1.25); } 70% { transform: scale(.95); } }
+@keyframes fx-pulse2 { 0%, 100% { transform: none; } 40% { transform: scale(1.25); } 70% { transform: scale(.95); } }
+@keyframes fx-slide { 0% { transform: translateX(-14px); opacity: .3; } 60% { transform: translateX(4px); opacity: 1; } 100% { transform: none; } }
+@keyframes fx-slide2 { 0% { transform: none; } 45% { transform: translateX(10px); opacity: 0; } 46% { transform: translateX(-10px); } 100% { transform: none; opacity: 1; } }
+@keyframes fx-wave { 0%, 100% { transform: none; } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+@keyframes fx-wave2 { 0%, 100% { transform: none; } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+@keyframes fx-tick { 0% { transform: rotate(-180deg); } 100% { transform: none; } }
+@keyframes fx-tick2 { 0% { transform: none; } 100% { transform: rotate(360deg); } }
+@keyframes fx-flip { 0% { transform: perspective(200px) rotateY(90deg); } 100% { transform: none; } }
+@keyframes fx-flip2 { 0% { transform: none; } 100% { transform: perspective(200px) rotateY(360deg); } }
+@keyframes fx-open { 0% { transform: scaleX(.2); } 60% { transform: scaleX(1.15); } 100% { transform: none; } }
+@keyframes fx-open2 { 0%, 100% { transform: none; } 40% { transform: scaleX(.3); } 70% { transform: scaleX(1.12); } }
+@keyframes fx-shake { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: translateX(-4px) rotate(-4deg); } 30%, 60%, 90% { transform: translateX(4px) rotate(4deg); } }
+@keyframes fx-shake2 { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: translateX(-4px) rotate(-4deg); } 30%, 60%, 90% { transform: translateX(4px) rotate(4deg); } }
+@keyframes fx-float { 0% { transform: translateY(10px) scale(.7); opacity: 0; } 70% { transform: translateY(-4px) scale(1.06); opacity: 1; } 100% { transform: none; } }
+@keyframes fx-float2 { 0%, 100% { transform: none; } 35% { transform: translateY(-7px) scale(1.08); } 65% { transform: translateY(1px) scale(.97); } }
+@keyframes fx-ring { 0%, 100% { transform: none; } 10%, 30%, 50% { transform: rotate(16deg); } 20%, 40%, 60% { transform: rotate(-16deg); } 70% { transform: rotate(6deg); } }
+@keyframes fx-ring2 { 0%, 100% { transform: none; } 10%, 30%, 50% { transform: rotate(16deg); } 20%, 40%, 60% { transform: rotate(-16deg); } 70% { transform: rotate(6deg); } }
+@keyframes fx-rise { 0% { transform: translateY(12px) scaleY(.4); transform-origin: bottom; } 100% { transform: none; } }
+@keyframes fx-rise2 { 0% { transform: none; } 40% { transform: translate(3px, -6px) scale(1.12); } 100% { transform: none; } }
+@keyframes fx-swing { 0%, 100% { transform: none; } 20% { transform: rotate(22deg); } 45% { transform: rotate(-14deg); } 70% { transform: rotate(7deg); } }
+@keyframes fx-swing2 { 0%, 100% { transform: none; } 20% { transform: rotate(22deg); } 45% { transform: rotate(-14deg); } 70% { transform: rotate(7deg); } }
+@keyframes fx-blast { 0%, 100% { transform: none; } 30% { transform: scale(1.3) rotate(-12deg); } 55% { transform: scale(.92) rotate(4deg); } }
+@keyframes fx-blast2 { 0%, 100% { transform: none; } 30% { transform: scale(1.3) rotate(-12deg); } 55% { transform: scale(.92) rotate(4deg); } }
+@keyframes fx-spin { 0% { transform: rotate(-180deg) scale(.7); } 100% { transform: none; } }
+@keyframes fx-spin2 { 0% { transform: none; } 100% { transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { .tile, .tile .tile-ic-in, .tile-count { animation: none !important; } .tile-shine { display: none; } }
+
+@media (max-width: 640px) {
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tile { min-height: 108px; padding: 12px 6px; gap: 8px; border-radius: 16px; }
+  .tile-ic { width: 46px; height: 46px; border-radius: 14px; }
+  .tile-ic svg { width: 22px; height: 22px; }
+  .tile b { font-size: .8rem; line-height: 1.25; }
+  .tile-count { top: 6px; right: 6px; min-width: 20px; height: 20px; font-size: .72rem; line-height: 20px; padding: 0 5px; }
+}

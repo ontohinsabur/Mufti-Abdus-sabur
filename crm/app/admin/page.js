@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import Tile from '@/components/Tile';
+import { orderMenu } from '@/lib/adminMenu';
 import OrderCard, { left } from '@/components/OrderCard';
 import { bnNum } from '@/lib/format';
 
@@ -16,23 +17,21 @@ function dhakaStarts() {
   return { day: day.toISOString(), month: month.toISOString() };
 }
 
-const TILES = [
-  ['/admin/orders/new', 'অর্ডার করুন', 'plus', 'blue', true],
-  ['/admin/orders', 'অর্ডার', 'orders', 'navy'],
-  ['/admin/payments', 'পেমেন্ট যাচাই', 'check', 'green'],
-  ['/admin/customers', 'কাস্টমার', 'users', 'violet'],
-  ['/admin/invoices', 'ইনভয়েস', 'invoice', 'amber'],
-  ['/admin/pay-later', 'বাকি (Pay Later)', 'clock', 'rose'],
-  ['/admin/reports', 'রিপোর্ট', 'chart', 'teal'],
-  ['/admin/more', 'আরও', 'grid', 'slate'],
-];
+// look and animation for each dashboard tile (the list itself comes from the menu, in the saved order)
+const LOOK = {
+  '/admin/orders/new': ['blue', 'turn', true], '/admin/orders': ['navy', 'bounce'], '/admin/payments': ['green', 'pulse'],
+  '/admin/payments?tab=record': ['emerald', 'slide'], '/admin/customers': ['violet', 'wave'], '/admin/pay-later': ['rose', 'tick'],
+  '/admin/invoices': ['amber', 'flip'], '/admin/customers?status=approved': ['cyan', 'open'], '/admin/wallet': ['lime', 'shake'],
+  '/admin/support': ['sky', 'float'], '/notifications': ['orange', 'ring'], '/admin/reports': ['teal', 'rise'],
+  '/admin/services': ['pink', 'swing'], '/admin/notices': ['red', 'blast'], '/admin/settings': ['slate', 'spin'],
+};
 
 export default async function AdminHome() {
   const { supabase, profile } = await requireAdmin();
   const { day, month } = dhakaStarts();
   const head = { count: 'exact', head: true };
   const P = 'profiles!orders_customer_id_fkey(full_name, email, phone, whatsapp, status, role)';
-  const [today, waiting, verify, pendingCust, wreq, open, monthOrders, monthPays, recent, ending, tickets, running, todayPays, custs, openTk] = await Promise.all([
+  const [today, waiting, verify, pendingCust, wreq, open, monthOrders, monthPays, recent, ending, tickets, running, todayPays, custs, openTk, menuSet] = await Promise.all([
     supabase.from('orders').select('*', head).gte('created_at', day),
     supabase.from('orders').select('*', head).eq('status', 'pending'),
     supabase.from('payments').select('*', head).eq('status', 'submitted'),
@@ -48,6 +47,7 @@ export default async function AdminHome() {
     supabase.from('payments').select('amount').eq('status', 'verified').gte('created_at', day),
     supabase.from('profiles').select('*', head).eq('role', 'customer').eq('status', 'approved'),
     supabase.from('support_tickets').select('*', head).eq('status', 'open'),
+    supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle(),
   ]);
   const dueCust = new Set((open.data || []).filter((o) => Number(o.total_bdt || 0) - Number(o.paid_amount || 0) > 0.009).map((o) => o.customer_id)).size;
   const soon = (running.data || []).filter((o) => o.run_end && new Date(o.run_end) - Date.now() < 864e5).length;
@@ -56,7 +56,8 @@ export default async function AdminHome() {
   const sales = (monthOrders.data || []).reduce((s, o) => s + Number(o.total_bdt || 0), 0);
   const got = (monthPays.data || []).reduce((s, p) => s + Number(p.amount || 0), 0);
   const date = new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
-  const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count };
+  const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count, '/admin/wallet': wreq.count, '/admin/support': openTk.count };
+  const tiles = orderMenu(menuSet.data?.value?.order).filter(([h]) => h !== '/admin');
 
   return (
     <>
@@ -91,7 +92,7 @@ export default async function AdminHome() {
 
         <h3 className="sec-h">দ্রুত কাজ</h3>
         <div className="tiles">
-          {TILES.map(([href, label, icon, tone, solid]) => <Tile key={href} href={href} label={label} icon={icon} tone={tone} solid={solid} count={counts[href]} />)}
+          {tiles.map(([href, label, icon], i) => { const [tone, fx, solid] = LOOK[href] || ['slate', 'pop']; return <Tile key={href} href={href} label={label} icon={icon} tone={tone} solid={solid} fx={fx} i={i} count={counts[href]} />; })}
         </div>
 
         <section className="panel">
