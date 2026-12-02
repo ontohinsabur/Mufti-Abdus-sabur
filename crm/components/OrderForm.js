@@ -170,7 +170,8 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
             {!admin && pageId !== NEW && accessFresh && <div className="alert ok full">✔ এই পেজের এক্সেস দেওয়া আছে বলে নিশ্চিত করেছেন।</div>}
             {needAccess && (
               <div className="price-box full">
-                <b style={{ fontSize: '1rem' }}>এই পেজে আমাদের এক্সেস দিয়েছেন?</b>
+                <b style={{ fontSize: '1rem' }}>এই পেজে আমাদের এক্সেস দিয়েছেন? <small className="muted" style={{ fontWeight: 500 }}>(ঐচ্ছিক)</small></b>
+                <small className="muted">উত্তর না দিলেও অর্ডার দেওয়া যাবে। এক্সেস দেওয়া থাকলে এড দ্রুত চালু করা যায়।</small>
                 <div className="choice">
                   <button type="button" className={`btn ok ${accessYes === true ? 'on' : ''}`} onClick={() => setAccessYes(true)}>হ্যাঁ</button>
                   <button type="button" className={`btn ghost ${accessYes === false ? 'on' : ''}`} onClick={() => setAccessYes(false)}>না</button>
@@ -225,8 +226,8 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
       )}
 
       <div className="of-submit">
-        <button className="btn-new" disabled={busy || (needAccess && accessYes !== true) || (admin && !cust)}>
-          {busy ? 'অর্ডার হচ্ছে…' : needAccess && accessYes !== true ? 'আগে এক্সেস নিশ্চিত করুন' : admin && !cust ? 'আগে কাস্টমার বেছে নিন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন'}
+        <button className="btn-new" disabled={busy || (admin && !cust)}>
+          {busy ? 'অর্ডার হচ্ছে…' : admin && !cust ? 'আগে কাস্টমার বেছে নিন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন'}
         </button>
         <a href={admin ? '/admin/orders' : '/orders'} className="oc-btn">বাতিল</a>
       </div>
