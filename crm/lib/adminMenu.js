@@ -13,7 +13,6 @@ export const ADMIN_MENU = [
   ['/admin/support', 'সাপোর্ট', 'chat'],
   ['/notifications', 'নোটিফিকেশন', 'bell'],
   ['/admin/reports', 'রিপোর্ট', 'chart'],
-  ['/admin/settings?tab=access', 'এক্সেস আইডি', 'key'],
   ['/admin/services', 'সার্ভিস ও দাম', 'tag'],
   ['/admin/notices', 'বিজ্ঞপ্তি', 'mega'],
   ['/admin/settings', 'সেটিংস', 'gear'],
