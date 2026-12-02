@@ -1,3 +1,4 @@
+import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
@@ -18,7 +19,8 @@ export default async function Customers({ searchParams }) {
   let query = supabase.from('profiles').select('*, facebook_pages(count)').eq('role', 'customer').order('created_at', { ascending: false });
   if (status !== 'all') query = query.eq('status', status);
   if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
-  const { data: rows } = await query;
+  const { data: raw } = await query;
+  const rows = await rankByOrders(supabase, raw);
   return (
     <>
       <TopBar profile={profile} active="/admin/customers" />
@@ -32,7 +34,7 @@ export default async function Customers({ searchParams }) {
             <Link className="row cust-row" key={c.id} href={`/admin/customers/${c.id}`}>
               <div>
                 <b>{c.full_name || '(নাম নেই)'}</b><VerifiedBadge profile={c} /> <StatusBadge status={c.status} />
-                <div className="muted">{c.email}{c.phone ? ` · ${c.phone}` : ''} · পেজ: {(c.facebook_pages?.[0]?.count || 0).toLocaleString('bn-BD')}</div>
+                <div className="muted">{c.email}{c.phone ? ` · ${c.phone}` : ''} · অর্ডার: {(c.order_count || 0).toLocaleString('bn-BD')} · পেজ: {(c.facebook_pages?.[0]?.count || 0).toLocaleString('bn-BD')}</div>
                 <div className="muted">যোগ দিয়েছেন: {new Date(c.created_at).toLocaleDateString('bn-BD')}</div>
               </div>
               <span className="cust-go" aria-hidden="true">›</span>

@@ -1,3 +1,4 @@
+import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
@@ -6,11 +7,12 @@ import { bnNum, bnDate } from '@/lib/format';
 
 export default async function AdminWallet() {
   const { supabase, profile } = await requireAdmin();
-  const [{ data: reqs }, { data: customers }, { data: tx }] = await Promise.all([
+  const [{ data: reqs }, { data: custRaw }, { data: tx }] = await Promise.all([
     supabase.from('wallet_requests').select('*').order('created_at', { ascending: false }).limit(100),
     supabase.from('profiles').select('id, full_name, email').eq('role', 'customer').order('full_name'),
     supabase.from('wallet_tx').select('customer_id, amount'),
   ]);
+  const customers = await rankByOrders(supabase, custRaw);
   const cname = Object.fromEntries((customers || []).map((c) => [c.id, c.full_name || c.email]));
   const bal = {}; (tx || []).forEach((t) => { bal[t.customer_id] = (bal[t.customer_id] || 0) + Number(t.amount); });
   const pending = (reqs || []).filter((r) => r.status === 'pending');

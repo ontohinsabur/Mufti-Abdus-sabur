@@ -1,3 +1,4 @@
+import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
@@ -15,7 +16,8 @@ const PS = { unpaid: ['অপরিশোধিত', 'bad'], partial: ['আং�
 export default async function AdminPayments({ searchParams }) {
   const { supabase, profile } = await requireAdmin();
   const sp = await searchParams; const tab = sp?.tab === 'due' ? 'overview' : sp?.tab || 'overview';
-  const { data: customers } = await supabase.from('profiles').select('id, full_name, email, phone').eq('role', 'customer').order('full_name');
+  const { data: custRaw } = await supabase.from('profiles').select('id, full_name, email, phone').eq('role', 'customer').order('full_name');
+  const customers = await rankByOrders(supabase, custRaw);
   const cname = Object.fromEntries((customers || []).map((c) => [c.id, c.full_name || c.email]));
   let body;
   if (tab === 'record') {

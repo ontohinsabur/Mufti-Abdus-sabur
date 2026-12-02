@@ -1,3 +1,4 @@
+import { rankByOrders } from '@/lib/rankCustomers';
 // data needed by the order form
 export async function loadOrderFormData(supabase, { admin, userId }) {
   const svcQ = supabase.from('services').select('*').order('sort');
@@ -14,7 +15,7 @@ export async function loadOrderFormData(supabase, { admin, userId }) {
       supabase.from('customer_rates').select('*').eq('active', true),
       supabase.from('profiles').select('id, full_name, email, phone, status, role').eq('role', 'customer').eq('status', 'approved').order('full_name'),
     ]);
-    pages = p || []; customers = c || [];
+    pages = p || []; customers = await rankByOrders(supabase, c);
     const sums = await Promise.all(customers.map((x) => supabase.rpc('customer_summary', { p_customer: x.id }).single()));
     customers.forEach((x, i) => { summaries[x.id] = { ...(sums[i].data || {}), name: x.full_name }; });
     (r || []).forEach((x) => { rates[`${x.customer_id}:${x.service_id}`] = x; });
