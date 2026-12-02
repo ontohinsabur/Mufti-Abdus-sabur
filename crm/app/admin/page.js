@@ -21,7 +21,7 @@ function dhakaStarts() {
 const LOOK = {
   '/admin/orders/new': ['blue', 'turn', true], '/admin/orders': ['navy', 'bounce'], '/admin/payments': ['green', 'pulse'],
   '/admin/payments?tab=record': ['emerald', 'slide'], '/admin/customers': ['violet', 'wave'], '/admin/pay-later': ['rose', 'tick'],
-  '/admin/invoices': ['amber', 'flip'], '/admin/customers?status=approved': ['cyan', 'open'], '/admin/wallet': ['lime', 'shake'],
+  '/admin/invoices': ['amber', 'flip'], '/admin/rates': ['cyan', 'swing'], '/admin/ledger': ['indigo', 'open'], '/admin/wallet': ['lime', 'shake'],
   '/admin/support': ['sky', 'float'], '/notifications': ['orange', 'ring'], '/admin/reports': ['teal', 'rise'],
   '/admin/services': ['pink', 'swing'], '/admin/notices': ['red', 'blast'], '/admin/settings': ['slate', 'spin'],
 };

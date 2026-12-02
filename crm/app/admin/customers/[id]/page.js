@@ -60,8 +60,8 @@ export default async function Customer({ params }) {
         </div>
         <p style={{ marginTop: 12 }}><Link className="btn sm" href={`/admin/payments?tab=record&customer=${c.id}`}>+ পেমেন্ট রেকর্ড</Link></p>
         <div className="card"><h2>Pay Later (বাকি)</h2><PayLaterForm c={c} /></div>
-        <Rates customerId={c.id} services={services || []} rates={rates} />
-        <h2>লেজার</h2>
+        <div id="rates"><Rates customerId={c.id} services={services || []} rates={rates} /></div>
+        <h2 id="ledger">হিসাবের খাতা</h2>
         <LedgerView ledger={ledger} orderBase="/admin/orders" />
         <h2>ওয়ালেট</h2>
         <div className="card"><h2>ওয়ালেট সমন্বয়</h2><AdjustForm customerId={c.id} /></div>

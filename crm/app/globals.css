@@ -933,3 +933,23 @@ html.splash-off #mas-splash { display: none; }
   .mo-arrows button { width: 32px; height: 32px; }
   .mo-label { font-size: .95rem; }
 }
+
+/* ===== Custom rates & ledger lists ===== */
+.cr-search { display: flex; gap: 8px; margin: 10px 0 14px; }
+.cr-search input { flex: 1; min-width: 0; }
+.cr-list, .lg-list { display: grid; gap: 8px; }
+.cr-item, .lg-item { display: block; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); transition: border-color .2s, transform .2s; }
+.cr-item:hover, .lg-item:hover { border-color: var(--brand); transform: translateY(-1px); }
+.cr-item { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.cr-item.slim { align-items: center; }
+.cr-who { min-width: 0; } .cr-who b { display: block; } .cr-who small, .lg-h small { color: var(--muted); font-size: .8rem; }
+.cr-rates { display: grid; gap: 4px; text-align: right; }
+.cr-rates em { font-style: normal; font-weight: 700; font-size: .9rem; }
+.cr-rates em i { font-style: normal; display: block; font-weight: 500; font-size: .76rem; color: var(--muted); }
+.cr-add { color: var(--brand); font-weight: 700; font-size: .85rem; white-space: nowrap; }
+.lg-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.lg-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lg-nums small { display: block; color: var(--muted); font-size: .72rem; }
+.lg-nums b { font-size: .92rem; } .lg-nums b.ok { color: var(--ok); } .lg-nums b.bad { color: var(--bad); }
+@media (max-width: 480px) { .lg-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.t-indigo { --c: #6366f1; } .tile-ic.indigo { background: rgba(99,102,241,.16); color: #6366f1; }

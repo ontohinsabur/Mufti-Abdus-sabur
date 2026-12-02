@@ -10,8 +10,9 @@ const DAILY = [
   ['/admin/settings?tab=access', 'এক্সেস আইডি', 'key', 'green'],
   ['/admin/invoices', 'ইনভয়েস', 'invoice', 'amber'],
   ['/admin/pay-later', 'বাকি (Pay Later)', 'clock', 'rose'],
-  ['/admin/customers?status=approved', 'হিসাবের খাতা', 'book', 'teal'],
   ['/admin/payments?tab=record', 'একসাথে পেমেন্ট', 'check', 'green'],
+  ['/admin/rates', 'কাস্টম রেট', 'tag', 'teal'],
+  ['/admin/ledger', 'হিসাবের খাতা', 'book', 'blue'],
   ['/admin/wallet', 'ব্যালেন্স ও ফেরত', 'pay', 'blue'],
   ['/admin/support', 'সাপোর্ট', 'chat', 'rose'],
   ['/notifications', 'নোটিফিকেশন', 'bell', 'blue'],
@@ -19,7 +20,6 @@ const DAILY = [
 ];
 const SETUP = [
   ['/admin/services', 'সার্ভিস', 'tag', 'green'],
-  ['/admin/customers?status=approved', 'কাস্টম রেট', 'tag', 'violet'],
   ['/admin/notices', 'বিজ্ঞপ্তি', 'mega', 'amber'],
   ['/admin/settings?tab=payment', 'পেমেন্ট সেটিং', 'pay', 'blue'],
   ['/admin/settings', 'সেটিংস', 'gear', 'slate'],
