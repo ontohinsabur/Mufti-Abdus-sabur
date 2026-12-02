@@ -13,7 +13,7 @@ export async function saveService(_, form) {
     active: form.get('active') === 'on',
   }).eq('id', id);
   if (error) return { err: error.message };
-  revalidatePath('/admin/services');
+  revalidatePath('/', 'layout');
   return { ok: 'সংরক্ষণ হয়েছে।' };
 }
 
@@ -23,6 +23,6 @@ export async function saveAccess(_, form) {
     key: 'access_id', value: { link: form.get('link')?.toString().trim() || '', business_portfolio_id: form.get('bpid')?.toString().trim() || '' },
   });
   if (error) return { err: error.message };
-  revalidatePath('/admin/services');
+  revalidatePath('/', 'layout');
   return { ok: 'এক্সেস আইডি সংরক্ষণ হয়েছে।' };
 }

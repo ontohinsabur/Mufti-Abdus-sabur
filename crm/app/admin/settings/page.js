@@ -4,29 +4,37 @@ import TopBar from '@/components/TopBar';
 import { PaymentSettingsForm } from '@/components/AdminMoney';
 import TelegramForm from './telegram';
 import MenuOrder from './MenuOrder';
+import { AccessForm } from '../services/forms';
 import PushToggle from '@/components/PushToggle';
 import { ADMIN_MENU, orderMenu } from '@/lib/adminMenu';
 
-const TABS = [['general', 'সাধারণ'], ['menu', 'মেনু সাজান']];
+const TABS = [['general', 'সাধারণ'], ['payment', 'পেমেন্ট সেটিং'], ['menu', 'মেনু সাজান'], ['access', 'এক্সেস আইডি']];
 
 export default async function Settings({ searchParams }) {
   const { supabase, profile } = await requireAdmin();
-  const tab = (await searchParams)?.tab === 'menu' ? 'menu' : 'general';
+  const want = (await searchParams)?.tab;
+  const tab = TABS.some(([k]) => k === want) ? want : 'general';
   let body;
   if (tab === 'menu') {
     const { data: m } = await supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle();
     body = <MenuOrder items={orderMenu(m?.value?.order)} defaults={ADMIN_MENU} />;
-  } else {
-    const [{ data: pay }, { data: rate }, { data: tg }] = await Promise.all([
+  } else if (tab === 'access') {
+    const { data: acc } = await supabase.from('settings').select('value').eq('key', 'access_id').maybeSingle();
+    body = <AccessForm v={acc?.value} />;
+  } else if (tab === 'payment') {
+    const [{ data: pay }, { data: rate }] = await Promise.all([
       supabase.from('settings').select('value').eq('key', 'payment').maybeSingle(),
       supabase.from('settings').select('value').eq('key', 'usd_bdt_rate').maybeSingle(),
-      supabase.rpc('private_config_status'),
     ]);
+    body = (<>
+      <p className="muted" style={{ marginTop: 0 }}>যেগুলো চালু করবেন, গ্রাহক অর্ডার ও পেমেন্টের সময় শুধু সেগুলোই দেখবে।</p>
+      <PaymentSettingsForm v={pay?.value} rate={rate?.value} />
+    </>);
+  } else {
+    const { data: tg } = await supabase.rpc('private_config_status');
     body = (<>
       <PushToggle />
       <TelegramForm status={tg} />
-      <h2>পেমেন্ট সেটিং</h2><p className="muted">যেগুলো চালু করবেন, গ্রাহক অর্ডার ও পেমেন্টের সময় শুধু সেগুলোই দেখবে।</p>
-      <PaymentSettingsForm v={pay?.value} rate={rate?.value} />
     </>);
   }
   return (

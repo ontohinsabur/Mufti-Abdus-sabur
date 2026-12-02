@@ -7,7 +7,7 @@ export const metadata = { title: 'আরও | MAS CRM' };
 
 const DAILY = [
   ['/admin/customers', 'কাস্টমার', 'users', 'violet'],
-  ['/admin/services#access', 'এক্সেস আইডি', 'key', 'green'],
+  ['/admin/settings?tab=access', 'এক্সেস আইডি', 'key', 'green'],
   ['/admin/invoices', 'ইনভয়েস', 'invoice', 'amber'],
   ['/admin/pay-later', 'বাকি (Pay Later)', 'clock', 'rose'],
   ['/admin/customers?status=approved', 'হিসাবের খাতা', 'book', 'teal'],
@@ -19,9 +19,9 @@ const DAILY = [
 ];
 const SETUP = [
   ['/admin/services', 'সার্ভিস', 'tag', 'green'],
-  ['/admin/services#rates', 'ডিফল্ট দাম', 'pay', 'amber'],
   ['/admin/customers?status=approved', 'কাস্টম রেট', 'tag', 'violet'],
   ['/admin/notices', 'বিজ্ঞপ্তি', 'mega', 'amber'],
+  ['/admin/settings?tab=payment', 'পেমেন্ট সেটিং', 'pay', 'blue'],
   ['/admin/settings', 'সেটিংস', 'gear', 'slate'],
 ];
 
