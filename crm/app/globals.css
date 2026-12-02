@@ -687,3 +687,8 @@ html.splash-off #mas-splash { display: none; }
 .nt-card h2 { margin: 0 0 2px; font-size: 1.15rem; }
 .nt-card p { white-space: pre-line; margin: 10px 0 0; }
 .nt-card:target { box-shadow: 0 0 0 2px var(--brand); }
+
+/* Order form submit button: the top bar's "নতুন অর্ডার" button is hidden on phones with `.btn-new { display:none }`,
+   which also hid this button, so on phones only "বাতিল" was left. Keep it visible, and put it above "বাতিল". */
+.of-submit .btn-new { display: inline-flex; }
+@media (max-width: 640px) { .of-submit { flex-direction: column; } .of-submit .btn-new, .of-submit .oc-btn { flex: none; width: 100%; } }
