@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 
 export async function saveProfile(_, form) {
@@ -18,7 +19,7 @@ export async function saveProfile(_, form) {
     if (e2) return { err: 'পাসওয়ার্ড বদলানো যায়নি: ' + e2.message };
   }
   revalidatePath('/profile');
-  return { ok: pw ? 'প্রোফাইল ও নতুন পাসওয়ার্ড সংরক্ষণ হয়েছে।' : 'প্রোফাইল সংরক্ষণ হয়েছে।' };
+  redirect('/profile?saved=1');
 }
 
 export async function addPage(_, form) {

@@ -692,3 +692,60 @@ html.splash-off #mas-splash { display: none; }
    which also hid this button, so on phones only "বাতিল" was left. Keep it visible, and put it above "বাতিল". */
 .of-submit .btn-new { display: inline-flex; }
 @media (max-width: 640px) { .of-submit { flex-direction: column; } .of-submit .btn-new, .of-submit .oc-btn { flex: none; width: 100%; } }
+
+/* ===== Profile page ===== */
+.pf-head { padding: 20px; }
+.pf-top { display: flex; align-items: flex-start; gap: 14px; }
+.pf-av { width: 64px; height: 64px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 800 1.7rem/1 Arial, sans-serif; color: #fff;
+  background: linear-gradient(135deg, #2867F6, #080F3D); box-shadow: 0 6px 18px rgba(40,103,246,.3); }
+.pf-who { flex: 1; min-width: 0; }
+.pf-who h1 { margin: 0; font-size: 1.3rem; line-height: 1.3; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pf-who small { display: block; color: var(--muted); margin: 2px 0 6px; }
+.pf-edit { flex: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pf-info { margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pf-info div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.pf-info dt { font-size: .78rem; color: var(--muted); }
+.pf-info dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.pf-form { margin-top: 12px; }
+.pf-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.pf-h h2 { margin: 0; }
+.pf-h a { font-weight: 600; font-size: .9rem; }
+.pf-access h2 { margin: 0 0 4px; }
+.pf-copy { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; margin-top: 10px; background: var(--bg); }
+.pf-copy span { flex: 1; min-width: 0; }
+.pf-copy small { display: block; color: var(--muted); font-size: .78rem; }
+.pf-copy b { display: block; overflow-wrap: anywhere; font-size: .92rem; }
+.pf-steps { margin: 12px 0 0; padding-left: 20px; color: var(--muted); font-size: .9rem; }
+.pf-steps li { margin: 3px 0; } .pf-steps b { color: var(--text); }
+.pf-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--line); }
+.pf-bar i { display: block; min-width: 6px; }
+.pf-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 4px; font-size: .86rem; color: var(--muted); }
+.pf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pf-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.pf-legend b { color: var(--text); }
+.pf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.pf-facts div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.pf-facts small { display: block; color: var(--muted); font-size: .76rem; }
+.pf-facts b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-facts em { font-style: normal; color: var(--muted); font-size: .8rem; }
+.pf-orders { display: grid; gap: 8px; }
+.pf-order { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); }
+.pf-order:hover { border-color: var(--brand); }
+.pf-order span { min-width: 0; }
+.pf-order b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-order small { display: block; color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-order-r { text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.pf-order-r em { font-style: normal; }
+.pf-add summary { cursor: pointer; font-weight: 700; color: var(--brand); padding: 6px 0; }
+.pf-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.pf-links a, .pf-links button { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line);
+  color: var(--text); font: inherit; font-weight: 600; cursor: pointer; width: 100%; text-align: left; }
+.pf-links form { display: contents; }
+.pf-links .bad { color: var(--bad); }
+@media (max-width: 640px) {
+  .pf-head { padding: 16px 14px; }
+  .pf-av { width: 54px; height: 54px; font-size: 1.4rem; }
+  .pf-who h1 { font-size: 1.12rem; }
+  .pf-info, .pf-facts { grid-template-columns: 1fr; }
+  .pf .card { padding: 16px 14px; }
+}

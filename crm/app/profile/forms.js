@@ -7,14 +7,15 @@ function Msg({ s }) { return s?.err ? <div className="alert err">{s.err}</div> :
 export function ProfileForm({ profile }) {
   const [s, act, busy] = useActionState(saveProfile, null);
   return (
-    <form action={act} className="card">
-      <h2>আপনার তথ্য</h2><Msg s={s} />
+    <form action={act} className="pf-form">
+      <Msg s={s} />
       <label>নাম</label><input name="full_name" defaultValue={profile.full_name} />
       <label>ইমেইল</label><input defaultValue={profile.email} disabled />
       <label>মোবাইল</label><input name="phone" defaultValue={profile.phone || ''} inputMode="tel" />
       <label>হোয়াটসঅ্যাপ নম্বর</label><input name="whatsapp" defaultValue={profile.whatsapp || ''} inputMode="tel" />
       <label>নতুন পাসওয়ার্ড <span className="muted">(বদলাতে না চাইলে ফাঁকা রাখুন)</span></label><input name="password" type="password" autoComplete="new-password" />
       <button className="btn block" disabled={busy}>{busy ? 'সংরক্ষণ হচ্ছে…' : 'সংরক্ষণ করুন'}</button>
+      <a href="/profile" className="btn block ghost" style={{ marginTop: 8 }}>বাতিল</a>
     </form>
   );
 }
