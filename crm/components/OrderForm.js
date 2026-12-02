@@ -4,6 +4,7 @@ import { placeOrder } from '@/app/orders/actions';
 import { bnNum, usd } from '@/lib/format';
 import PayTiles from '@/components/PayTiles';
 import { CustomerPicker, ServicePicker } from '@/components/OrderPickers';
+import { FbEmbed } from '@/components/OrderBits';
 
 const NEW = '__new__';
 const FRESH_MS = 3 * 86400000;
@@ -81,12 +82,12 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
       try {
         const r = await fetch('/api/link-preview?url=' + encodeURIComponent(post.trim()));
         const d = await r.json();
-        setPreview(d.title || d.image ? d : null);
+        setPreview(d.title || d.image ? d : { embed: true, ...d });
         if (d.page_name) {
           const hit = custPages.find((p) => p.name.trim().toLowerCase() === d.page_name.trim().toLowerCase());
           if (hit) setPageId(hit.id); else { setPageId(NEW); setNewPage(d.page_name); }
         }
-      } catch { setPreview(null); }
+      } catch { setPreview({ embed: true }); }
     }, 600);
   }, [post]); // eslint-disable-line
 
@@ -147,7 +148,13 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
             </div>
             <div className="of-field">
               <span className="of-lbl">লিংকের প্রিভিউ</span>
-              {preview ? (
+              {preview?.embed || (preview && !preview.image) ? (
+                <div className="of-preview-embed">
+                  {preview.title && <b>{preview.title}</b>}
+                  <FbEmbed url={preview.canonical || post.trim()} video={preview.video} small />
+                  <a href={post} target="_blank" rel="noopener noreferrer">পোস্ট খুলুন ↗</a>
+                </div>
+              ) : preview ? (
                 <div className="of-preview">
                   {preview.image && <img src={preview.image} alt="" referrerPolicy="no-referrer" />}
                   <div><b>{preview.title || 'পোস্ট'}</b><small>{(preview.description || '').slice(0, 120)}</small>

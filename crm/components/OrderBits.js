@@ -23,6 +23,19 @@ export function ShareLink({ url, title, className = 'od-btn' }) {
   return <button type="button" className={className} onClick={share}><Icon name={ok ? 'check' : 'link'} size={18} />{ok ? 'লিংক কপি হয়েছে' : 'শেয়ার'}</button>;
 }
 
+// Facebook's own embedded post, loaded in the visitor's browser — used when our server couldn't read the post
+export function FbEmbed({ url, video, small }) {
+  const kind = video ? 'video' : 'post';
+  const h = video ? (small ? 220 : 300) : (small ? 360 : 520);
+  return (
+    <div className="fb-embed" style={{ height: h }}>
+      <iframe title="Facebook post" src={`https://www.facebook.com/plugins/${kind}.php?href=${encodeURIComponent(url)}&show_text=true&width=500`}
+        width="100%" height={h} style={{ border: 0, overflow: 'hidden' }} scrolling="no" loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen />
+    </div>
+  );
+}
+
 // Facebook post preview card (picture, page name, text) from our link-preview route
 export function PostPreview({ url }) {
   const [d, setD] = useState(null);
@@ -35,8 +48,8 @@ export function PostPreview({ url }) {
   return (
     <div className="pp">
       {state === 'loading' && <div className="pp-box empty">প্রিভিউ লোড হচ্ছে…</div>}
-      {state === 'none' && <div className="pp-box empty">এই পোস্টের প্রিভিউ পাওয়া যায়নি (পোস্টটি প্রাইভেট বা মুছে ফেলা হতে পারে)।</div>}
-      {state === 'ok' && (
+      {(state === 'none' || (state === 'ok' && !d.image)) && <FbEmbed url={d?.canonical || url} video={d?.video ?? /\/(reel|videos?|watch|share\/[vr])\//i.test(url)} />}
+      {state === 'ok' && d.image && (
         <a className="pp-box" href={url} target="_blank" rel="noopener noreferrer">
           {d.image && <span className="pp-img"><img src={d.image} alt="" referrerPolicy="no-referrer" /><i className="oc-play" /></span>}
           <span className="pp-t"><small>FACEBOOK</small><b>{d.page_name || d.title}</b>{d.description && <em>{d.description.slice(0, 220)}{d.description.length > 220 ? '…' : ''}</em>}</span>
