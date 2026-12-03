@@ -55,9 +55,9 @@ export default async function OrderPage({ params, searchParams }) {
         <Link href="/orders" className="od-back">‹ আমার অর্ডার</Link>
 
         {sp?.edited && <div className="alert ok">অর্ডারের পরিবর্তন সেভ হয়েছে।</div>}
-        {['pending', 'accepted'].includes(o.status) && !sp?.edited && <div className="alert info">এড রানিং শুরু হওয়ার আগ পর্যন্ত এই অর্ডার <Link href={`/orders/${o.id}/edit`}>এডিট করতে পারবেন</Link>।</div>}
+        {['pending', 'accepted'].includes(o.status) && !sp?.edited && <div className="alert info">এড রানিং শুরু হওয়ার আগ পর্যন্ত এই অর্ডার ও পেমেন্টের তথ্য <Link href={`/orders/${o.id}/edit`}>এডিট করতে পারবেন</Link>।</div>}
         {sp?.new && <div className="alert ok">অর্ডার সফল হয়েছে! অর্ডার নম্বর #{o.order_no}।{o.quote_status === 'pending' ? ' দাম ঠিক করে আমরা জানাব।' : o.pay_later ? ' বাকিতে নেওয়া হয়েছে।' : ' পেমেন্ট যাচাইয়ের পর কাজ শুরু হবে।'}</div>}
-        {waiting && <div className="alert warn">এই অর্ডারের পেমেন্ট যাচাইয়ের অপেক্ষায় আছে।</div>}
+        {waiting && <div className="alert warn">এই অর্ডারের পেমেন্ট যাচাইয়ের অপেক্ষায় আছে।{['pending', 'accepted'].includes(o.status) && <> TrxID বা নম্বর ভুল হলে <Link href={`/orders/${o.id}/edit`}>ঠিক করে দিন</Link>।</>}</div>}
 
         <section className="od-card od-sum">
           <div>

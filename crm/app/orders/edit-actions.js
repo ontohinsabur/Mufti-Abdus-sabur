@@ -30,3 +30,18 @@ export async function editOrder(_, form) {
   revalidatePath(back);
   redirect(back + '?edited=1');
 }
+
+export async function editPayment(_, form) {
+  const { supabase, user } = await getSession();
+  if (!user) return { err: 'আবার লগইন করুন।' };
+  const { data, error } = await supabase.rpc('edit_payment', {
+    p_payment: form.get('id')?.toString(),
+    p_method: form.get('method')?.toString(),
+    p_sender: form.get('sender')?.toString() || null,
+    p_trx: form.get('trx')?.toString() || null,
+  });
+  if (error) return { err: clean(error.message) };
+  const back = form.get('back')?.toString();
+  if (back) revalidatePath(back);
+  return { ok: data?.status === 'verified' ? 'সেভ হয়েছে — SMS-এর সাথে মিলে যাওয়ায় পেমেন্ট যাচাইও হয়ে গেছে ✓' : 'পেমেন্টের তথ্য সেভ হয়েছে।' };
+}

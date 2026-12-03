@@ -1106,3 +1106,4 @@ html.splash-off #mas-splash { display: none; }
 .eo-note { font-size: .88rem; margin: 6px 0 0; }
 .eo-total { margin: 8px 0 0; }
 .eo-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.eo-h { font-size: 1.1rem; margin: 18px 0 8px; }
