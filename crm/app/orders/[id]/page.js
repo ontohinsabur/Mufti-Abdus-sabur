@@ -47,10 +47,15 @@ export default async function OrderPage({ params, searchParams }) {
       <main className="wrap od">
         <div className="od-head">
           <div className="ph col" style={{ margin: 0 }}><h1>অর্ডার #{bnNum(o.order_no)}</h1><span>{o.page_name || o.service_name}</span></div>
-          <Link href={`/orders/new?from=${o.id}`} className="od-btn"><Icon name="refresh" size={18} />আবার অর্ডার</Link>
+          <div className="copy" style={{ gap: 8 }}>
+            {['pending', 'accepted'].includes(o.status) && <Link href={`/orders/${o.id}/edit`} className="od-btn">✏ এডিট</Link>}
+            <Link href={`/orders/new?from=${o.id}`} className="od-btn"><Icon name="refresh" size={18} />আবার অর্ডার</Link>
+          </div>
         </div>
         <Link href="/orders" className="od-back">‹ আমার অর্ডার</Link>
 
+        {sp?.edited && <div className="alert ok">অর্ডারের পরিবর্তন সেভ হয়েছে।</div>}
+        {['pending', 'accepted'].includes(o.status) && !sp?.edited && <div className="alert info">এড রানিং শুরু হওয়ার আগ পর্যন্ত এই অর্ডার <Link href={`/orders/${o.id}/edit`}>এডিট করতে পারবেন</Link>।</div>}
         {sp?.new && <div className="alert ok">অর্ডার সফল হয়েছে! অর্ডার নম্বর #{o.order_no}।{o.quote_status === 'pending' ? ' দাম ঠিক করে আমরা জানাব।' : o.pay_later ? ' বাকিতে নেওয়া হয়েছে।' : ' পেমেন্ট যাচাইয়ের পর কাজ শুরু হবে।'}</div>}
         {waiting && <div className="alert warn">এই অর্ডারের পেমেন্ট যাচাইয়ের অপেক্ষায় আছে।</div>}
 

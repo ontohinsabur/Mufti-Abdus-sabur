@@ -1100,3 +1100,9 @@ html.splash-off #mas-splash { display: none; }
 .chat-menu-pop form { margin: 0; }
 .chat-topic { flex: none; padding: 7px 14px; font-size: .82rem; font-weight: 600; color: var(--muted); background: var(--card); border-bottom: 1px solid var(--line);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alert.info { background: rgba(37,99,235,.1); color: var(--text); border: 1px solid rgba(37,99,235,.25); }
+.eo label { display: block; margin-top: 12px; }
+.eo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.eo-note { font-size: .88rem; margin: 6px 0 0; }
+.eo-total { margin: 8px 0 0; }
+.eo-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
