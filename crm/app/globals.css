@@ -953,3 +953,17 @@ html.splash-off #mas-splash { display: none; }
 .lg-nums b { font-size: .92rem; } .lg-nums b.ok { color: var(--ok); } .lg-nums b.bad { color: var(--bad); }
 @media (max-width: 480px) { .lg-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .t-indigo { --c: #6366f1; } .tile-ic.indigo { background: rgba(99,102,241,.16); color: #6366f1; }
+
+/* SMS লেনদেন (Android অ্যাপ) */
+.sms-badge { display: inline-block; margin: 4px 6px 0 0; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; font-style: normal; }
+.sms-badge.ok { background: var(--ok-bg); color: var(--ok); }
+.sms-badge.warn { background: var(--warn-bg); color: var(--warn); }
+.sms-badge.bad { background: var(--bad-bg); color: var(--bad); }
+.sms-badge.mute { background: rgba(148,163,184,.15); color: var(--muted); }
+.sms-phone { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.sms-phone > div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.sms-phone small { display: block; color: var(--muted); }
+.sms-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sms-filter input, .sms-filter select { flex: 1 1 150px; width: auto; margin: 0; }
+.sms-filter input[name="q"] { flex-basis: 220px; }
+.sms-row small b { font-family: ui-monospace, monospace; }

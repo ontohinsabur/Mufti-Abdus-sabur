@@ -4,3 +4,5 @@ export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://crm.muftiabdussabur.com';
 export const WHATSAPP = 'https://wa.me/message/XUBINW623WGLK1';
 export const MAIN_SITE = 'https://muftiabdussabur.com';
+// Android অ্যাপের (CRM + SMS) সর্বশেষ APK — GitHub Actions প্রতিবার নতুন করে বানায়
+export const APP_APK_URL = 'https://github.com/ontohinsabur/mufti-abdus-sabur/releases/latest/download/MAS-CRM.apk';

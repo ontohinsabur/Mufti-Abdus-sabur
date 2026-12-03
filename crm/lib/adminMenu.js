@@ -11,6 +11,7 @@ export const ADMIN_MENU = [
   ['/admin/rates', 'কাস্টম রেট', 'tag'],
   ['/admin/ledger', 'হিসাবের খাতা', 'book'],
   ['/admin/wallet', 'ব্যালেন্স ও ফেরত', 'wallet'],
+  ['/admin/sms', 'SMS লেনদেন', 'phone'],
   ['/admin/support', 'সাপোর্ট', 'chat'],
   ['/notifications', 'নোটিফিকেশন', 'bell'],
   ['/admin/reports', 'রিপোর্ট', 'chart'],

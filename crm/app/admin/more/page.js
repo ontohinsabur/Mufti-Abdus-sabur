@@ -14,6 +14,7 @@ const DAILY = [
   ['/admin/rates', 'কাস্টম রেট', 'tag', 'teal'],
   ['/admin/ledger', 'হিসাবের খাতা', 'book', 'blue'],
   ['/admin/wallet', 'ব্যালেন্স ও ফেরত', 'pay', 'blue'],
+  ['/admin/sms', 'SMS লেনদেন', 'phone', 'green'],
   ['/admin/support', 'সাপোর্ট', 'chat', 'rose'],
   ['/notifications', 'নোটিফিকেশন', 'bell', 'blue'],
   ['/admin/reports', 'রিপোর্ট', 'chart', 'teal'],

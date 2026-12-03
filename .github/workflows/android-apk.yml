@@ -1,0 +1,75 @@
+name: Android APK (MAS CRM)
+
+on:
+  push:
+    branches: [main, android-app]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: SMS parser tests
+        run: gradle testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Signing key (if set in repo secrets)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ANDROID_KEYSTORE_B64 secret নেই — APK debug key দিয়ে সাইন হবে (আপডেট ইনস্টলে সমস্যা হতে পারে)।"
+          fi
+
+      - name: Build APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MAS-CRM.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MAS-CRM-apk
+          path: MAS-CRM.apk
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: crm-app-v${{ github.run_number }}
+          name: MAS CRM অ্যাপ v1.0.${{ github.run_number }}
+          body: |
+            MAS CRM Android অ্যাপ (CRM + বিকাশ/নগদ/রকেট/উপায় SMS লেনদেন)।
+            ডাউনলোড: MAS-CRM.apk
+          files: MAS-CRM.apk
+          make_latest: true

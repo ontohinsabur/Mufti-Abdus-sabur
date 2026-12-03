@@ -9,6 +9,8 @@ import { METHOD } from '@/lib/methods';
 import { dueOrders } from '@/lib/money';
 import { bnNum, bnDate } from '@/lib/format';
 import Pager, { paginate } from '@/components/Pager';
+import SmsBadge from '@/components/SmsBadge';
+import { smsMatches } from '@/lib/sms';
 
 const TABS = [['overview', 'সারসংক্ষেপ'], ['verified', 'পেমেন্ট ইতিহাস'], ['submitted', 'যাচাই বাকি'], ['rejected', 'বাতিল পেমেন্ট'], ['record', '+ পেমেন্ট রেকর্ড']];
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -51,6 +53,7 @@ export default async function AdminPayments({ searchParams }) {
     const list = all.filter((o) => (pf === 'all' || o.payment_status === pf) && (!q || String(o.order_no) === q
       || [cname[o.customer_id], o.service_name, o.page_name, o.invoice_no, ...(o.payment_allocations || []).map((a) => a.payments?.trx_id)].some((x) => (x || '').toLowerCase().includes(q))));
     const pg = paginate(list, sp, 10);
+    const sm = await smsMatches(supabase, subs);
     body = (<>
       <section className="panel">
         <div className="panel-h"><h2>যাচাইয়ের অপেক্ষায় ({bnNum(subs?.length || 0)})</h2></div>
@@ -59,7 +62,7 @@ export default async function AdminPayments({ searchParams }) {
             {subs.map((p) => (
               <div className="pl-row" key={p.id} style={{ flexWrap: 'wrap' }}>
                 <span><b>{cname[p.customer_id]} · {money(p.amount)} · {METHOD[p.method]}</b>
-                  <small>{p.sender ? `প্রেরক ${p.sender} · ` : ''}{p.trx_id ? `TrxID ${p.trx_id} · ` : ''}অর্ডার {(p.payment_allocations || []).map((a) => `#${a.orders?.order_no}`).join(', ')} · {bnDate(p.created_at)}</small></span>
+                  <small>{p.sender ? `প্রেরক ${p.sender} · ` : ''}{p.trx_id ? `TrxID ${p.trx_id} · ` : ''}অর্ডার {(p.payment_allocations || []).map((a) => `#${a.orders?.order_no}`).join(', ')} · {bnDate(p.created_at)}</small><SmsBadge m={sm[p.id]} /></span>
                 <ReviewButtons id={p.id} />
               </div>
             ))}
@@ -123,6 +126,7 @@ export default async function AdminPayments({ searchParams }) {
     </>);
   } else {
     const { data: pays } = await supabase.from('payments').select('*, payment_allocations(amount, orders(order_no))').eq('status', tab).order('created_at', { ascending: false }).limit(150);
+    const sm = tab === 'submitted' ? await smsMatches(supabase, pays) : {};
     body = (
       <div className="list">
         {!pays?.length && <p className="muted">এই তালিকায় কিছু নেই।</p>}
@@ -130,7 +134,7 @@ export default async function AdminPayments({ searchParams }) {
           <div className="row" key={p.id}>
             <div style={{ flex: 1 }}>
               <b>#{p.payment_no} · ৳{bnNum(p.amount)}</b> · {METHOD[p.method]} · <Link href={`/admin/customers/${p.customer_id}`}>{cname[p.customer_id]}</Link>
-              <div className="muted">{p.sender ? `প্রেরক ${p.sender} · ` : ''}{p.trx_id ? `TrxID ${p.trx_id} · ` : ''}{bnDate(p.created_at)}</div>
+              <div className="muted">{p.sender ? `প্রেরক ${p.sender} · ` : ''}{p.trx_id ? `TrxID ${p.trx_id} · ` : ''}{bnDate(p.created_at)} <SmsBadge m={sm[p.id]} /></div>
               <div className="muted">অর্ডার: {(p.payment_allocations || []).map((a) => `#${a.orders?.order_no} (৳${bnNum(a.amount)})`).join(', ')}</div>
               {p.customer_note && <div className="muted">গ্রাহকের নোট: {p.customer_note}</div>}
               {p.admin_note && <div className="muted">নোট: {p.admin_note}</div>}
