@@ -32,8 +32,8 @@ export default async function TopBar({ profile, active }) {
   const home = admin ? '/admin' : '/dashboard';
   const newOrder = admin ? '/admin/orders/new' : '/orders/new';
   const bottom = admin
-    ? [['/admin', 'হোম', 'home'], ['/admin/orders', 'অর্ডার', 'orders'], [newOrder, 'অর্ডার করুন', 'plus'], ['/admin/payments', 'পেমেন্ট', 'pay'], ['/admin/more', 'আরও', 'grid']]
-    : [['/dashboard', 'হোম', 'home'], ['/orders', 'অর্ডার', 'orders'], [newOrder, 'অর্ডার করুন', 'plus'], ['/payments', 'পেমেন্ট', 'pay'], ['/profile', 'প্রোফাইল', 'user']];
+    ? [['/admin', 'হোম', 'home'], ['/admin/orders', 'অর্ডার', 'orders'], [newOrder, 'অর্ডার করুন', 'plus'], ['/admin/payments', 'পেমেন্ট', 'pay'], ['/admin/support', 'সাপোর্ট', 'chat']]
+    : [['/dashboard', 'হোম', 'home'], ['/orders', 'অর্ডার', 'orders'], [newOrder, 'অর্ডার করুন', 'plus'], ['/payments', 'পেমেন্ট', 'pay'], ['/support', 'সাপোর্ট', 'chat']];
 
   return (
     <>
