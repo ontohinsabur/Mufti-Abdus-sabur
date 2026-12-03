@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import SupportForm from '@/components/SupportForm';
+import { rankByOrders } from '@/lib/rankCustomers';
 
 export const metadata = { title: 'কাস্টমারকে মেসেজ | MAS CRM' };
 
@@ -20,7 +21,7 @@ export default async function NewAdminMessage({ searchParams }) {
         <p className="muted"><Link href="/admin/support">‹ সাপোর্ট</Link></p>
         <h1>কাস্টমারকে মেসেজ দিন</h1>
         <p className="muted">কাস্টমার সঙ্গে সঙ্গে নোটিফিকেশন পাবেন, আর তাঁর সাপোর্ট পাতা থেকে উত্তর দিতে পারবেন। চাইলে কোনো অর্ডার উল্লেখ করুন।</p>
-        <SupportForm newTicket customers={customers || []} orders={orders || []} customerId={sp.c || ''} orderId={sp.o || ''} />
+        <SupportForm newTicket customers={await rankByOrders(supabase, customers || [])} orders={orders || []} customerId={sp.c || ''} orderId={sp.o || ''} />
       </main>
     </>
   );
