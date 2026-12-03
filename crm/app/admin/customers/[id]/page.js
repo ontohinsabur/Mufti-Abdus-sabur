@@ -41,7 +41,8 @@ export default async function Customer({ params }) {
           <p className="muted">{c.email}{c.phone ? ` · ${c.phone}` : ''}{c.whatsapp ? ` · WhatsApp ${c.whatsapp}` : ''}</p>
           <p className="muted">পেজ: {(pages || []).map((p) => p.name).join(', ') || 'নেই'}</p>
           <Link className="btn sm" href={`/admin/orders/new?customer=${c.id}`}>+ এই গ্রাহকের জন্য অর্ডার</Link>{' '}
-          <WaButton number={c.whatsapp || c.phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}`} />
+          <WaButton number={c.whatsapp || c.phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}`} />{' '}
+          <Link className="btn sm ghost" href={`/admin/support/new?c=${c.id}`}>✉ CRM-এ মেসেজ দিন</Link>
         </div>
         <CustomerEdit c={c} />
         <div className="card">

@@ -121,6 +121,7 @@ export default async function AdminOrder({ params, searchParams }) {
           <div className="od-btnrow" style={{ marginTop: 12 }}>
             {phone && <a className="od-btn" href={`tel:${phone}`}><Icon name="phone" size={18} />কল</a>}
             {phone && <WaButton number={phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}`} className="od-btn" title="WhatsApp"><Icon name="bubble" size={18} />WhatsApp</WaButton>}
+            <Link className="od-btn" href={`/admin/support/new?c=${o.customer_id}&o=${o.id}`}><Icon name="chat" size={18} />CRM মেসেজ</Link>
           </div>
         </section>
 

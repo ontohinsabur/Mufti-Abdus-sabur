@@ -28,7 +28,7 @@ export default async function Support() {
         <div className="list">
           {!tickets?.length && <p className="muted">এখনো কোনো আলোচনা নেই।</p>}
           {(tickets || []).map((t) => (
-            <Link key={t.id} href={`/support/${t.id}`} className="row" style={{ color: 'inherit' }}><div><b>{t.subject}</b><div className="muted">{bnDate(t.last_message_at)}</div></div>
+            <Link key={t.id} href={`/support/${t.id}`} className="row" style={{ color: 'inherit' }}><div><b>{t.subject}</b><div className="muted">{t.started_by === 'admin' ? 'অ্যাডমিনের বার্তা · ' : ''}{bnDate(t.last_message_at)}</div></div>
               <span className={`badge ${t.status === 'open' ? 'running' : 'off'}`}>{t.status === 'open' ? 'চলমান' : 'বন্ধ'}</span></Link>
           ))}
         </div>
