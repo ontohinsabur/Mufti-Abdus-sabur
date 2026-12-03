@@ -111,7 +111,7 @@ export default async function OrderPage({ params, searchParams }) {
             {o.duration_days != null && <><dt>সময়কাল</dt><dd>{o.duration_days} দিন</dd></>}
             {o.page_name && <><dt>ফেসবুক পেজ</dt><dd>{o.page_name}</dd></>}
             {o.post_url && <><dt>পোস্ট লিংক</dt><dd className="od-links"><a href={o.post_url} target="_blank" rel="noopener noreferrer">খুলুন</a><CopyText text={o.post_url} /></dd></>}
-            {o.customer_note && <><dt>আপনার নোট</dt><dd>{o.customer_note}</dd></>}
+            {o.customer_note && <><dt>আপনার নোট</dt><dd style={{ whiteSpace: 'pre-line' }}>{o.customer_note}</dd></>}
             {o.admin_note && <><dt>অ্যাডমিনের নোট</dt><dd>{o.admin_note}</dd></>}
           </dl>
         </section>

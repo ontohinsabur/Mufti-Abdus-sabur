@@ -20,7 +20,7 @@ export default function OrderDetail({ o, events, admin }) {
           <dt>পেমেন্ট</dt><dd>{PAY[o.payment_status]} · পরিশোধ ৳{bnNum(o.paid_amount)}</dd>
           {o.run_start && <><dt>এড শুরু</dt><dd>{bnDate(o.run_start)}</dd></>}
           {o.run_end && <><dt>এড শেষ</dt><dd>{bnDate(o.run_end)}{(o.status === 'running' || o.status === 'off') ? ` · ${timeLeft(o)}` : ''}</dd></>}
-          {o.customer_note && <><dt>গ্রাহকের নোট</dt><dd>{o.customer_note}</dd></>}
+          {o.customer_note && <><dt>গ্রাহকের নোট</dt><dd style={{ whiteSpace: 'pre-line' }}>{o.customer_note}</dd></>}
           {o.admin_note && <><dt>নোট</dt><dd>{o.admin_note}</dd></>}
           <dt>অর্ডারের সময়</dt><dd>{bnDate(o.created_at)}</dd>
         </dl>

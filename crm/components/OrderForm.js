@@ -5,6 +5,8 @@ import { bnNum, usd } from '@/lib/format';
 import PayTiles from '@/components/PayTiles';
 import { CustomerPicker, ServicePicker } from '@/components/OrderPickers';
 import { FbEmbed } from '@/components/OrderBits';
+import { SVC, GOALS, WEBSITE_ORDER, linkKind, splitNote } from '@/lib/orderExtras';
+import { WHATSAPP } from '@/lib/config';
 
 const NEW = '__new__';
 const FRESH_MS = 3 * 86400000;
@@ -32,7 +34,12 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const [post, setPost] = useState(initial.post_url || '');
   const [budget, setBudget] = useState(initial.budget_usd ? String(initial.budget_usd) : '');
   const [days, setDays] = useState(initial.duration_days ? String(initial.duration_days) : '');
-  const [note, setNote] = useState(initial.customer_note || '');
+  const init = splitNote(initial.customer_note);
+  const [note, setNote] = useState(init.note);
+  const [goal, setGoal] = useState(init.goal);
+  const [pixel, setPixel] = useState(init.pixel);
+  const [setupName, setSetupName] = useState(init.pageName);
+  const [setupCat, setSetupCat] = useState(init.category);
   const [accessYes, setAccessYes] = useState(null);
   const [preview, setPreview] = useState(null);
   const [copied, setCopied] = useState('');
@@ -41,6 +48,9 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
 
   const svc = services.find((s) => s.id === svcId);
   const isAd = svc?.pricing_type === 'per_usd';
+  const goals = GOALS[svcId];
+  const pageLink = linkKind(svcId) === 'page';
+  const pixelNo = svcId === SVC.sale && goal === WEBSITE_ORDER && pixel === 'no';
   const custPages = admin ? pages.filter((p) => p.customer_id === cust) : pages;
   const page = custPages.find((p) => p.id === pageId);
   const accessFresh = page?.access_confirmed_at && Date.now() - new Date(page.access_confirmed_at).getTime() < FRESH_MS;
@@ -50,6 +60,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
 
   useEffect(() => { if (admin && !custPages.find((p) => p.id === pageId)) setPageId(custPages[0]?.id || NEW); }, [cust]); // eslint-disable-line
   useEffect(() => { setAccessYes(null); }, [pageId]);
+  useEffect(() => { if (goals && goal && !goals.includes(goal)) setGoal(''); }, [svcId]); // eslint-disable-line
   useEffect(() => { if (state?.err) topRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [state]);
 
   // price preview (the server recalculates — this is only for display)
@@ -113,6 +124,45 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
             <input type="hidden" name="service_id" value={svcId} />
             {admin && <small className="of-help">কাস্টমারের নিজস্ব রেট থাকলে সেটাই আগে ধরা হয়।</small>}
           </div>
+          {goals && (
+            <div className="of-field full">
+              <span className="of-lbl">উদ্দেশ্য কি? *</span>
+              <select name="goal" value={goal} onChange={(e) => setGoal(e.target.value)} required>
+                <option value="" disabled>— বেছে নিন —</option>
+                {goals.map((g) => <option key={g} value={g}>{g}</option>)}
+              </select>
+            </div>
+          )}
+          {svcId === SVC.sale && goal === WEBSITE_ORDER && (
+            <div className="of-field full">
+              <span className="of-lbl">আপনার ওয়েবসাইটে পিক্সেল ও Conversion API সেটআপ করা আছে কিনা? *</span>
+              <div className="choice">
+                <button type="button" className={`btn ok ${pixel === 'yes' ? 'on' : ''}`} onClick={() => setPixel('yes')}>হ্যাঁ, আছে</button>
+                <button type="button" className={`btn ghost ${pixel === 'no' ? 'on' : ''}`} onClick={() => setPixel('no')}>না</button>
+              </div>
+              <input type="hidden" name="pixel" value={pixel} />
+              {pixelNo && (
+                <div className="alert warn" style={{ marginTop: 8 }}>
+                  আগে ওয়েবসাইটে পিক্সেল ও Conversion API সেটআপ করে নিন, অথবা আমাদের সাপোর্টে মেসেজ করুন।
+                  <div className="copy" style={{ marginTop: 8, flexWrap: 'wrap' }}>
+                    <a className="btn sm" href={WHATSAPP} target="_blank" rel="noopener noreferrer">সাপোর্টে মেসেজ করুন</a>
+                    {services.some((x) => x.id === SVC.pixel) && <button type="button" className="btn sm ghost" onClick={() => setSvcId(SVC.pixel)}>পিক্সেল সেটআপ অর্ডার করুন</button>}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          {svcId === SVC.pageSetup && (<>
+            <div className="of-field">
+              <span className="of-lbl">পেইজের নাম লিখুন <em>(ঐচ্ছিক)</em></span>
+              <input name="setup_page_name" value={setupName} onChange={(e) => setSetupName(e.target.value)} maxLength={120} placeholder="যেমন: আমার দোকান" />
+            </div>
+            <div className="of-field">
+              <span className="of-lbl">ক্যাটাগরি লিখুন <em>(ঐচ্ছিক)</em></span>
+              <input name="setup_category" value={setupCat} onChange={(e) => setSetupCat(e.target.value)} maxLength={120} placeholder="যেমন: পোশাক, খাবার, সেবা" />
+            </div>
+            <small className="of-help full">আরও কিছু জানাতে চাইলে অর্ডার নোট-এ লিখুন।</small>
+          </>)}
           <div className="of-field full">
             <span className="of-lbl">অর্ডার নোট <em>(ঐচ্ছিক)</em></span>
             <textarea name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="কাস্টম অডিয়েন্স / গ্রেটিং মেসেজ / FAQ / অন্যান্য তথ্য" />
@@ -121,7 +171,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
       </Sec>
 
       {isAd && (
-        <Sec n={no()} title="বিজ্ঞাপনের বিবরণ" sub="বাজেট, সময় ও পোস্টের লিংক">
+        <Sec n={no()} title="বিজ্ঞাপনের বিবরণ" sub={`বাজেট, সময় ও ${pageLink ? 'পেজের' : 'পোস্টের'} লিংক`}>
           <div className="of-grid">
             <div className="of-field">
               <span className="of-lbl">কত ডলারের বিজ্ঞাপন? *</span>
@@ -138,11 +188,11 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
             {minErr && <div className="alert warn full">Meta-র নিয়মে প্রতিদিন কমপক্ষে ১ ডলার লাগে। {bnNum(days)} দিনের জন্য কমপক্ষে {usd(days)} দিন।</div>}
 
             <div className="of-field">
-              <span className="of-lbl">ফেসবুক পোস্টের লিংক *</span>
+              <span className="of-lbl">{pageLink ? 'ফেসবুক পেজের লিংক *' : 'ফেসবুক পোস্টের লিংক *'}</span>
               <input name="post_url" value={post} onChange={(e) => setPost(e.target.value)} placeholder="https://www.facebook.com/..." inputMode="url" />
-              <small className="of-help">Facebook Post, Reel বা Video URL দিন।</small>
+              <small className="of-help">{pageLink ? 'আপনার Facebook পেজের URL দিন।' : 'Facebook Post, Reel বা Video URL দিন।'}</small>
               {prevPosts.length > 0 && (<>
-                <small className="of-help">আগের পোস্ট লিংক:</small>
+                <small className="of-help">আগের লিংক:</small>
                 <div className="of-prev">{prevPosts.map((u) => <button type="button" key={u} className={post === u ? 'on' : ''} onClick={() => setPost(u)} title={u}>{shortUrl(u)}</button>)}</div>
               </>)}
             </div>
@@ -152,15 +202,15 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
                 <div className="of-preview-embed">
                   {preview.title && <b>{preview.title}</b>}
                   <FbEmbed url={preview.canonical || post.trim()} video={preview.video} small />
-                  <a href={post} target="_blank" rel="noopener noreferrer">পোস্ট খুলুন ↗</a>
+                  <a href={post} target="_blank" rel="noopener noreferrer">{pageLink ? 'পেজ খুলুন ↗' : 'পোস্ট খুলুন ↗'}</a>
                 </div>
               ) : preview ? (
                 <div className="of-preview">
                   {preview.image && <img src={preview.image} alt="" referrerPolicy="no-referrer" />}
                   <div><b>{preview.title || 'পোস্ট'}</b><small>{(preview.description || '').slice(0, 120)}</small>
-                    <a href={post} target="_blank" rel="noopener noreferrer">পোস্ট খুলুন ↗</a></div>
+                    <a href={post} target="_blank" rel="noopener noreferrer">{pageLink ? 'পেজ খুলুন ↗' : 'পোস্ট খুলুন ↗'}</a></div>
                 </div>
-              ) : <div className="of-preview empty">লিংক দিলে এখানে প্রিভিউ ও পোস্ট খোলার লিংক দেখা যাবে।</div>}
+              ) : <div className="of-preview empty">লিংক দিলে এখানে প্রিভিউ ও {pageLink ? 'পেজ' : 'পোস্ট'} খোলার লিংক দেখা যাবে।</div>}
             </div>
 
             <div className="of-field full">
@@ -175,7 +225,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
               </div>
               <input type="hidden" name="page_id" value={pageId === NEW ? '' : pageId} />
               {pageId === NEW && <input name="page_name" value={newPage} onChange={(e) => setNewPage(e.target.value)} placeholder="ফেসবুক পেজের নাম লিখুন (পরের বার তালিকায় থাকবে)" style={{ marginTop: 8 }} />}
-              <small className="of-help">পোস্টের লিংক দিলে পেজ নিজে থেকেই বাছাই হয়ে যায়।</small>
+              <small className="of-help">{pageLink ? 'পেজের' : 'পোস্টের'} লিংক দিলে পেজ নিজে থেকেই বাছাই হয়ে যায়।</small>
             </div>
 
             {!admin && pageId !== NEW && accessFresh && <div className="alert ok full">✔ এই পেজের এক্সেস দেওয়া আছে বলে নিশ্চিত করেছেন।</div>}
@@ -237,7 +287,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
       )}
 
       <div className="of-submit">
-        <button className="btn-new" disabled={busy || (admin && !cust)}>
+        <button className="btn-new" disabled={busy || (admin && !cust) || pixelNo}>
           {busy ? 'অর্ডার হচ্ছে…' : admin && !cust ? 'আগে কাস্টমার বেছে নিন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন'}
         </button>
         <a href={admin ? '/admin/orders' : '/orders'} className="oc-btn">বাতিল</a>

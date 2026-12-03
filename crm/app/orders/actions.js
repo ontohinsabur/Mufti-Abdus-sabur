@@ -2,6 +2,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/supabase/server';
+import { extraLines, composeNote } from '@/lib/orderExtras';
 
 const num = (v) => { const s = (v ?? '').toString().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim(); return s === '' ? null : Number(s); };
 
@@ -16,13 +17,20 @@ export async function placeOrder(_, form) {
   const customer = admin ? form.get('customer_id')?.toString() : null;
   if (admin && !customer) return { err: 'গ্রাহক নির্বাচন করুন।' };
 
+  const serviceId = form.get('service_id')?.toString();
+  const ex = extraLines(serviceId, {
+    goal: form.get('goal')?.toString(), pixel: form.get('pixel')?.toString(),
+    pageName: form.get('setup_page_name')?.toString(), category: form.get('setup_category')?.toString(),
+  });
+  if (ex.err) return { err: ex.err };
+
   const { data, error } = await supabase.rpc('place_order', {
-    p_service: form.get('service_id')?.toString(),
+    p_service: serviceId,
     p_page_id: pageId,
     p_page_name: form.get('page_name')?.toString() || null,
     p_post_url: form.get('post_url')?.toString() || null,
     p_budget_usd: budget, p_duration: days,
-    p_note: form.get('note')?.toString() || null,
+    p_note: composeNote(ex.lines, form.get('note')?.toString()),
     p_customer: customer,
     p_pay_mode: form.get('pay_mode')?.toString() || (admin ? 'none' : 'now'),
     p_use_wallet: form.get('use_wallet') === 'on',
