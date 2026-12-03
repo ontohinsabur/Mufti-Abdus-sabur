@@ -2,7 +2,7 @@ name: Android APK (MAS CRM)
 
 on:
   push:
-    branches: [main, android-app]
+    branches: [main]
     paths:
       - 'android/**'
       - '.github/workflows/android-apk.yml'
