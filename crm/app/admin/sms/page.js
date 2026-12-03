@@ -7,7 +7,7 @@ import { SMS_PROVIDER, SMS_TYPE, INCOMING, normTrx } from '@/lib/sms';
 import { PERIODS, loadSms, smsTotals } from '@/lib/smsQuery';
 import { bnNum, bnDate } from '@/lib/format';
 import { PhonePanel, DeleteAll } from './client';
-import { revokeDevice, deleteDevice, deleteSms } from './actions';
+import { revokeDevice, deleteDevice, deleteSms, setAutoApprove } from './actions';
 
 export const metadata = { title: 'SMS লেনদেন | MAS CRM' };
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -16,10 +16,12 @@ const PSTAT = { submitted: ['যাচাই বাকি', 'warn'], verified: [
 export default async function AdminSms({ searchParams }) {
   const { supabase, profile } = await requireAdmin();
   const sp = (await searchParams) || {};
-  const [{ range, rows }, { data: devices }] = await Promise.all([
+  const [{ range, rows }, { data: devices }, { data: smsSet }] = await Promise.all([
     loadSms(supabase, sp),
     supabase.from('sms_devices').select('*').order('created_at', { ascending: false }),
+    supabase.from('settings').select('value').eq('key', 'sms').maybeSingle(),
   ]);
+  const auto = smsSet?.value?.auto_approve !== false;
   const t = smsTotals(rows);
   const dk = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
   const today = rows.filter((x) => dk(x.sms_at) === dk(Date.now()));
@@ -49,6 +51,14 @@ export default async function AdminSms({ searchParams }) {
         <div className="ph col"><h1>SMS লেনদেন</h1><span>ফোনে আসা বিকাশ · নগদ · রকেট · উপায়-এর SMS থেকে নিজে থেকে নেওয়া হিসাব</span></div>
 
         <div className="noprint"><PhonePanel /></div>
+
+        <div className={`card noprint auto-card ${auto ? 'on' : ''}`}>
+          <div>
+            <b>{auto ? '✓ পেমেন্ট নিজে থেকে যাচাই চালু' : 'পেমেন্ট নিজে থেকে যাচাই বন্ধ'}</b>
+            <small>কাস্টমারের দেওয়া TrxID, মাধ্যম (বিকাশ/নগদ/রকেট) আর টাকার পরিমাণ ফোনে আসা “টাকা এসেছে” SMS-এর সাথে হুবহু মিললে পেমেন্ট নিজে থেকে যাচাই হয় ও অর্ডার পরিশোধিত হয়। কিছু না মিললে পেমেন্ট “যাচাই বাকি”-তে থাকে, আপনি হাতে করবেন। একটি SMS একটিমাত্র পেমেন্টে ব্যবহার হয়।</small>
+          </div>
+          <form action={setAutoApprove}><input type="hidden" name="on" value={auto ? '0' : '1'} /><button className={`btn sm ${auto ? 'ghost' : ''}`}>{auto ? 'বন্ধ করুন' : 'চালু করুন'}</button></form>
+        </div>
 
         <div className="tabs noprint">
           {PERIODS.map(([k, l]) => <Link key={k} href={`/admin/sms?${qs({ p: k, from: '', to: '' })}`} className={range.p === k ? 'active' : ''}>{l}</Link>)}
@@ -91,6 +101,7 @@ export default async function AdminSms({ searchParams }) {
                       <b className={inc ? 't-ok' : ''}>{inc ? '+' : '−'}{money(x.amount)} · {SMS_PROVIDER[x.provider]} · {SMS_TYPE[x.txn_type]}</b>
                       <small>TrxID <b style={{ display: 'inline' }}>{x.trx_id}</b>{x.counterparty ? ` · ${x.counterparty}` : ''}{x.fee ? ` · চার্জ ${money(x.fee)}` : ''}{x.manual ? ' · হাতে যোগ' : ''}</small>
                       <small>{bnDate(x.sms_at)}</small>
+                      {x.payment_id && <small><span className="sms-badge ok">✓ এই SMS দিয়ে পেমেন্ট নিজে থেকে যাচাই হয়েছে</span></small>}
                       {inc && (p
                         ? <small>CRM পেমেন্ট <Link href={`/admin/customers/${p.customer_id}`}>#{p.payment_no} · {cname[p.customer_id]}</Link> · <span className={`sms-badge ${pt}`}>{pl}</span>{Math.abs(Number(p.amount) - Number(x.amount)) >= 0.01 && <span className="sms-badge warn">গ্রাহক লিখেছেন {money(p.amount)}</span>}</small>
                         : <small className="muted">CRM-এ এই TrxID দিয়ে কোনো পেমেন্ট জমা পড়েনি</small>)}

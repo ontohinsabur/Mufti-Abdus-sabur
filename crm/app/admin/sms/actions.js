@@ -40,3 +40,10 @@ export async function deleteAllSms(_, form) {
   revalidatePath('/admin/sms');
   return { ok: 'সব SMS লেনদেন মুছে ফেলা হয়েছে।' };
 }
+
+// SMS মিললে পেমেন্ট নিজে থেকে যাচাই — চালু/বন্ধ
+export async function setAutoApprove(form) {
+  const { supabase } = await requireAdmin();
+  await supabase.from('settings').upsert({ key: 'sms', value: { auto_approve: form.get('on') === '1' } });
+  revalidatePath('/admin/sms');
+}

@@ -967,3 +967,6 @@ html.splash-off #mas-splash { display: none; }
 .sms-filter input, .sms-filter select { flex: 1 1 150px; width: auto; margin: 0; }
 .sms-filter input[name="q"] { flex-basis: 220px; }
 .sms-row small b { font-family: ui-monospace, monospace; }
+.auto-card { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-left: 4px solid var(--muted); }
+.auto-card.on { border-left-color: var(--ok); }
+.auto-card b { display: block; } .auto-card small { display: block; color: var(--muted); margin-top: 4px; line-height: 1.6; }
