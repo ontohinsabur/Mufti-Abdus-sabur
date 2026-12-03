@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var prefs: Prefs
     @Volatile private var currentHost: String? = null
 
-    private var progress by mutableIntStateOf(0)
+    private var loadProgress by mutableIntStateOf(0)
     private var offline by mutableStateOf(false)
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 Box(Modifier.fillMaxSize().background(Color(0xFF080F3D)).systemBarsPadding().imePadding()) {
                     AndroidView(factory = { web }, modifier = Modifier.fillMaxSize())
-                    if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(), color = Color(0xFF2867F6))
+                    if (loadProgress in 1..99) LinearProgressIndicator(progress = { loadProgress / 100f }, modifier = Modifier.fillMaxWidth(), color = Color(0xFF2867F6))
                     if (offline) Offline { offline = false; web.reload() }
                 }
             }
@@ -216,7 +216,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private inner class Chrome : WebChromeClient() {
-        override fun onProgressChanged(view: WebView, newProgress: Int) { progress = newProgress }
+        override fun onProgressChanged(view: WebView, newProgress: Int) { loadProgress = newProgress }
 
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
             fileCallback?.onReceiveValue(null)
