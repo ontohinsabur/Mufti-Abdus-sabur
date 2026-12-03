@@ -7,7 +7,7 @@ export { METHOD };
 export function enabledMethods(pay) {
   const m = [];
   ['bkash', 'nagad', 'rocket', 'bank'].forEach((k) => pay?.[k]?.enabled && m.push(k));
-  if (pay?.cash_enabled) m.push('cash');
+  // ক্যাশ শুধু অ্যাডমিনের জন্য — কাস্টমারের তালিকায় কখনো আসে না
   return m;
 }
 

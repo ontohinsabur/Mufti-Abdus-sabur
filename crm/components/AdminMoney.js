@@ -123,7 +123,7 @@ export function PaymentSettingsForm({ v, rate }) {
         <label>নির্দেশনা (ঐচ্ছিক)</label><input name="bank_ins" defaultValue={v?.bank?.instructions || ''} />
       </div>
       <div className="card">
-        <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" name="cash_enabled" defaultChecked={v?.cash_enabled} style={{ width: 'auto' }} /> ক্যাশ পেমেন্ট চালু</label>
+        <p className="muted">ক্যাশ পেমেন্ট শুধু অ্যাডমিন অর্ডার বা পেমেন্ট নেওয়ার সময় দেখেন — কাস্টমার দেখেন না।</p>
         <label>ডলার রেট (রেফারেন্স, ৳)</label><input name="usd_rate" inputMode="decimal" defaultValue={rate ?? ''} />
       </div>
       <button className="btn block" disabled={busy}>সংরক্ষণ করুন</button>

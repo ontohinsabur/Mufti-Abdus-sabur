@@ -10,7 +10,7 @@ const LOGO = {
 // Sends pay_mode (none | now | later) and, for "now", method + sender + trx.
 export default function PayTiles({ pay, admin, payLater, amount, money, laterBox, onMode }) {
   const methods = admin ? ['bkash', 'nagad', 'rocket', 'bank', 'cash']
-    : ['bkash', 'nagad', 'rocket', 'bank'].filter((k) => pay?.[k]?.enabled).concat(pay?.cash_enabled ? ['cash'] : []);
+    : ['bkash', 'nagad', 'rocket', 'bank'].filter((k) => pay?.[k]?.enabled); // ক্যাশ শুধু অ্যাডমিনের জন্য
   const tiles = [...(admin ? [['none', 'বাকি (পেমেন্ট হয়নি)']] : []), ...methods.map((k) => [k, METHOD[k]]), ...(payLater ? [['later', 'Pay Later (বাকি)']] : [])];
   const [sel, setSel] = useState(admin ? 'none' : methods[0] || (payLater ? 'later' : ''));
   const [copied, setCopied] = useState(false);
