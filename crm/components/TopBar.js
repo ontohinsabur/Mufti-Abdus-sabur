@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Icon from './Icon';
 import ThemeToggle from './ThemeToggle';
+import Presence from '@/components/Presence';
 import NotifyLive from './NotifyLive';
 import InstallApp from './InstallApp';
 import { orderMenu } from '@/lib/adminMenu';
@@ -72,6 +73,7 @@ export default async function TopBar({ profile, active }) {
       </header>
 
       <NotifyLive userId={profile?.id} />
+      <Presence userId={profile?.id} />
       <nav className="bottombar noprint">
         {bottom.map(([href, label, icon], i) => (
           <Link key={href} href={href} className={`${i === 2 ? 'fab' : ''} ${active === base(href) && i !== 2 ? 'on' : ''}`}>

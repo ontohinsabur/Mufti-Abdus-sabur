@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import VerifiedBadge from '@/components/VerifiedBadge';
-import { chatListTime, initials } from '@/lib/chatTime';
+import { chatListTime, initials, presence } from '@/lib/chatTime';
 
 // হোয়াটসঅ্যাপ/মেসেঞ্জারের মতো আলোচনার তালিকা
 // admin: প্রতিটি সারিতে কাস্টমারের নাম; কাস্টমার: বিষয়
-export default function ChatList({ tickets, me, admin, base, empty = 'এখনো কোনো আলোচনা নেই।' }) {
+export default function ChatList({ tickets, me, admin, base, empty = 'এখনো কোনো আলোচনা নেই।', seen = {}, adminSeen }) {
   if (!tickets?.length) return <div className="chat-empty">💬<p>{empty}</p></div>;
   return (
     <div className="chat-list">
@@ -17,7 +17,7 @@ export default function ChatList({ tickets, me, admin, base, empty = 'এখন�
         const preview = (mine ? 'আপনি: ' : '') + (t.last_message || '');
         return (
           <Link key={t.id} href={`${base}/${t.id}`} className={`chat-row ${unread ? 'unread' : ''}`}>
-            <span className={`chat-av ${admin ? '' : 'brand'}`}>{admin ? initials(title) : 'm'}</span>
+            <span className={`chat-av ${admin ? '' : 'brand'} ${presence(admin ? seen[t.customer_id] : adminSeen).online ? 'on' : ''}`}>{admin ? initials(title) : 'm'}</span>
             <span className="chat-main">
               <span className="chat-top">
                 <b>{title}{admin && <VerifiedBadge profile={c} size={14} />}</b>

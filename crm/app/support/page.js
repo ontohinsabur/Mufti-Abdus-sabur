@@ -9,9 +9,10 @@ export default async function Support() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
   if (profile.role === 'admin') redirect('/admin/support');
-  const [{ data: tickets }, { data: biz }] = await Promise.all([
+  const [{ data: tickets }, { data: biz }, { data: adminSeen }] = await Promise.all([
     supabase.from('support_tickets').select('*').order('last_message_at', { ascending: false }),
     supabase.from('settings').select('value').eq('key', 'business').maybeSingle(),
+    supabase.rpc('admin_last_seen'),
   ]);
   return (
     <>
@@ -25,7 +26,7 @@ export default async function Support() {
           <span>যেকোনো প্রশ্ন বা সমস্যা লিখুন — উত্তর এলে নোটিফিকেশন পাবেন।</span>
           <WaButton number={biz?.value?.phone} business={false} label="WhatsApp" className="chat-wa" />
         </div>
-        <ChatList tickets={tickets || []} me={user.id} base="/support" empty="এখনো কোনো আলোচনা নেই। ওপরের “নতুন প্রশ্ন” চেপে শুরু করুন।" />
+        <ChatList tickets={tickets || []} me={user.id} base="/support" adminSeen={adminSeen} empty="এখনো কোনো আলোচনা নেই। ওপরের “নতুন প্রশ্ন” চেপে শুরু করুন।" />
       </main>
     </>
   );
