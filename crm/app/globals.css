@@ -1222,3 +1222,6 @@ html.splash-off #mas-splash { display: none; }
 .odnote p { margin: 0; white-space: pre-line; line-height: 1.65; text-align: left; overflow-wrap: anywhere; }
 .odnote p.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .odnote button { margin-top: 6px; background: none; border: 0; padding: 0; color: #3b82f6; font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
+.odh-meta { margin-top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.odh-meta .odh-cust { margin-top: 0; }
+.odh-meta .odh-page { margin-top: 0; white-space: normal; overflow: visible; }

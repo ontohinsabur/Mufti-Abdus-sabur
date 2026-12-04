@@ -27,6 +27,10 @@ export default function OdHero({ o, customer, online, admin, back, backLabel }) 
             {!quote && (due > 0.009 ? <em className="due">● বাকি</em> : <em className="paid">● পরিশোধিত</em>)}
             {o.pay_later && due > 0.009 && <em className="due">Pay Later</em>}
           </div>
+        </div>
+      </div>
+      {((admin && customer) || o.page_name) && (
+        <div className="odh-meta">
           {admin && customer && (
             <Link href={`/admin/customers/${customer.id}`} className="odh-cust">
               <span className={`odh-dot ${online ? 'on' : ''}`} />{customer.full_name || customer.email}<VerifiedBadge profile={customer} size={14} />
@@ -34,7 +38,7 @@ export default function OdHero({ o, customer, online, admin, back, backLabel }) 
           )}
           {o.page_name && <div className="odh-page">📘 {o.page_name}{o.budget_usd != null && <> · <b>${Number(o.budget_usd).toFixed(2)}</b> × {bnNum(o.duration_days)} দিন</>}</div>}
         </div>
-      </div>
+      )}
       <div className="odh-money">
         <div><small>মোট</small><b>{quote ? 'কোটেশন বাকি' : money(total)}</b></div>
         <div><small>পরিশোধিত</small><b className="t-ok">{money(paid)}</b></div>
