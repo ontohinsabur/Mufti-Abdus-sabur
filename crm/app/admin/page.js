@@ -7,6 +7,7 @@ import OrderCard, { left } from '@/components/OrderCard';
 import { bnNum } from '@/lib/format';
 
 const n = (x) => (x || 0).toLocaleString('bn-BD');
+const tk0 = (x) => '৳' + Math.round(Number(x || 0)).toLocaleString('en-US');
 const tk = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 // Start of today / this month in Dhaka (UTC+6), as ISO strings
@@ -69,26 +70,22 @@ export default async function AdminHome() {
             <h1>আসসালামু আলাইকুম, {profile.full_name || 'অ্যাডমিন'}</h1>
             <p>{date}</p>
           </div>
-          <div className="hero-chips">
+          <div className="hero-chips dash4">
             <Link href="/admin/orders?status=running"><span>🟢 এড চলছে</span><b>{n((running.data || []).length)}</b></Link>
-            <Link href="/admin/orders?status=running" className={soon ? 'warn' : ''}><span>⏳ ২৪ ঘণ্টায় শেষ</span><b>{n(soon)}</b></Link>
-            <Link href="/admin/payments?tab=verified"><span>💰 আজ আদায়</span><b>{tk(gotToday)}</b></Link>
-            <Link href="/admin/customers"><span>👥 কাস্টমার</span><b>{n(custs.count)}</b></Link>
-            <Link href="/admin/payments" className={`pc-only ${dueCust ? 'warn' : ''}`}><span>🧾 বকেয়া কাস্টমার</span><b>{n(dueCust)}</b></Link>
-            <Link href="/admin/support" className="pc-only"><span>💬 খোলা সাপোর্ট</span><b>{n(openTk.count)}</b></Link>
+            <Link href="/admin/payments?tab=verified"><span>💰 আজ আদায়</span><b>{tk0(gotToday)}</b></Link>
+            <Link href="/admin/payments" className={dueCust ? 'warn' : ''}><span>🧾 বকেয়া কাস্টমার</span><b>{n(dueCust)}</b></Link>
+            <Link href="/admin/support"><span>💬 খোলা সাপোর্ট</span><b>{n(openTk.count)}</b></Link>
           </div>
         </section>
 
         {pendingCust.count > 0 && <div className="alert warn">{n(pendingCust.count)} জন নতুন গ্রাহক অনুমোদনের অপেক্ষায়। <Link href="/admin/customers?status=pending">এখনই দেখুন →</Link></div>}
         {wreq.count > 0 && <div className="alert warn">{n(wreq.count)}টি টাকা তোলার অনুরোধ আছে। <Link href="/admin/wallet">দেখুন →</Link></div>}
 
-        <div className="stats">
-          <Link href="/admin/orders" className="stat"><span>আজকের অর্ডার</span><b>{n(today.count)}</b></Link>
+        <div className="stats dash4">
           <Link href="/admin/orders?status=pending" className="stat"><span>অপেক্ষমাণ অর্ডার</span><b className={waiting.count ? 'warn' : ''}>{n(waiting.count)}</b></Link>
           <Link href="/admin/payments" className="stat"><span>যাচাই বাকি</span><b className={verify.count ? 'warn' : ''}>{n(verify.count)}</b></Link>
-          <Link href="/admin/payments" className="stat"><span>মোট বকেয়া</span><b>{tk(due)}</b></Link>
-          <Link href="/admin/reports" className="stat"><span>এ মাসের বিক্রি</span><b>{tk(sales)}</b><small>{n((monthOrders.data || []).length)}টি অর্ডার</small></Link>
-          <Link href="/admin/reports" className="stat"><span>এ মাসে আদায়</span><b className="ok">{tk(got)}</b></Link>
+          <Link href="/admin/payments" className="stat"><span>মোট বকেয়া</span><b>{tk0(due)}</b></Link>
+          <Link href="/admin/reports" className="stat"><span>এ মাসে আদায়</span><b className="ok">{tk0(got)}</b></Link>
         </div>
 
         <h3 className="sec-h">দ্রুত কাজ</h3>
