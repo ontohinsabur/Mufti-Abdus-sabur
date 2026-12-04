@@ -21,7 +21,7 @@ export async function smsMatches(supabase, payments) {
   list.forEach((p) => {
     const s = by[normTrx(p.trx_id)];
     if (!s) out[p.id] = { state: 'none' };
-    else out[p.id] = { state: Math.abs(Number(s.amount) - Number(p.amount)) < 0.01 && INCOMING.includes(s.txn_type) ? 'ok' : 'amount', sms: s };
+    else out[p.id] = { state: Math.trunc(Number(s.amount)) === Math.trunc(Number(p.amount)) && INCOMING.includes(s.txn_type) ? 'ok' : 'amount', sms: s }; // পয়সা ধরা হয় না
   });
   return out;
 }

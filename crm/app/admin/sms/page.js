@@ -103,7 +103,7 @@ export default async function AdminSms({ searchParams }) {
                       <small>{bnDate(x.sms_at)}</small>
                       {x.payment_id && <small><span className="sms-badge ok">✓ এই SMS দিয়ে পেমেন্ট নিজে থেকে যাচাই হয়েছে</span></small>}
                       {inc && (p
-                        ? <small>CRM পেমেন্ট <Link href={`/admin/customers/${p.customer_id}`}>#{p.payment_no} · {cname[p.customer_id]}</Link> · <span className={`sms-badge ${pt}`}>{pl}</span>{Math.abs(Number(p.amount) - Number(x.amount)) >= 0.01 && <span className="sms-badge warn">গ্রাহক লিখেছেন {money(p.amount)}</span>}</small>
+                        ? <small>CRM পেমেন্ট <Link href={`/admin/customers/${p.customer_id}`}>#{p.payment_no} · {cname[p.customer_id]}</Link> · <span className={`sms-badge ${pt}`}>{pl}</span>{Math.trunc(Number(p.amount)) !== Math.trunc(Number(x.amount)) && <span className="sms-badge warn">গ্রাহক লিখেছেন {money(p.amount)}</span>}</small>
                         : <small className="muted">CRM-এ এই TrxID দিয়ে কোনো পেমেন্ট জমা পড়েনি</small>)}
                     </span>
                     <form action={deleteSms} className="noprint"><input type="hidden" name="id" value={x.id} /><button className="btn sm ghost" title="মুছুন">✕</button></form>
