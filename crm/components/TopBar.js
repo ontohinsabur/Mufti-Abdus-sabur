@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import Icon from './Icon';
 import ThemeToggle from './ThemeToggle';
 import Presence from '@/components/Presence';
+import PushPrompt from '@/components/PushPrompt';
 import NotifyLive from './NotifyLive';
 import InstallApp from './InstallApp';
 import { orderMenu } from '@/lib/adminMenu';
@@ -18,13 +19,16 @@ export default async function TopBar({ profile, active }) {
   const admin = profile?.role === 'admin';
   const base = (h) => h.split(/[?#]/)[0];
   const isOn = (h) => active === h || (active && active === base(h) && h === base(h));
-  let unread = 0, links = CUSTOMER;
+  let unread = 0, chatUnread = 0, links = CUSTOMER;
   if (profile?.id) {
     const supabase = await createClient();
-    const [{ count }, menu] = await Promise.all([
+    const [{ count }, menu, { data: tk }] = await Promise.all([
       supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', profile.id).is('read_at', null),
       admin ? supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle() : Promise.resolve({ data: null }),
+      supabase.from('support_tickets').select('last_sender, last_message_at, admin_read_at, customer_read_at').eq('status', 'open').neq('last_sender', profile.id).limit(200),
     ]);
+    // না দেখা আলোচনা: শেষ বার্তা অন্যজনের, আর আমি তার পরে খুলিনি
+    chatUnread = (tk || []).filter((t) => { const r = admin ? t.admin_read_at : t.customer_read_at; return t.last_sender && (!r || new Date(r) < new Date(t.last_message_at)); }).length;
     unread = count || 0;
     if (admin) links = orderMenu(menu.data?.value?.order);
   } else if (admin) links = orderMenu();
@@ -50,6 +54,7 @@ export default async function TopBar({ profile, active }) {
             <Link key={href} href={href} className={isOn(href) ? 'on' : ''}>
               <Icon name={icon} />{label}
               {href === '/notifications' && unread > 0 && <em>{unread > 99 ? '৯৯+' : unread.toLocaleString('bn-BD')}</em>}
+              {/\/support$/.test(href) && chatUnread > 0 && <em>{chatUnread.toLocaleString('bn-BD')}</em>}
             </Link>
           ))}
         </nav>
@@ -74,10 +79,11 @@ export default async function TopBar({ profile, active }) {
 
       <NotifyLive userId={profile?.id} />
       <Presence userId={profile?.id} />
+      {profile?.id && <PushPrompt admin={admin} />}
       <nav className="bottombar noprint">
         {bottom.map(([href, label, icon], i) => (
           <Link key={href} href={href} className={`${i === 2 ? 'fab' : ''} ${active === base(href) && i !== 2 ? 'on' : ''}`}>
-            <span><Icon name={icon} size={i === 2 ? 26 : 22} /></span><small>{label}</small>
+            <span className="bb-ic"><Icon name={icon} size={i === 2 ? 26 : 22} />{icon === 'chat' && chatUnread > 0 && <i className="bb-badge">{chatUnread > 9 ? '9+' : chatUnread}</i>}</span><small>{label}</small>
           </Link>
         ))}
       </nav>

@@ -15,7 +15,11 @@ export default async function AdminTicket({ params }) {
   const { id } = await params;
   const { data: t } = await supabase.from('support_tickets').select('*, profiles(id, full_name, email, phone, whatsapp, status, role)').eq('id', id).maybeSingle();
   if (!t) notFound();
-  await supabase.rpc('support_mark_read', { p_ticket: t.id });
+  await Promise.all([
+    supabase.rpc('support_mark_read', { p_ticket: t.id }),
+    // এই আলোচনার নোটিফিকেশনগুলোও পড়া হয়েছে ধরা
+    supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', user.id).eq('url', `/admin/support/${t.id}`).is('read_at', null),
+  ]);
   const [{ data: msgs }, { data: custOrders }, { data: pres }] = await Promise.all([
     supabase.from('support_messages').select('*').eq('ticket_id', id).order('created_at'),
     supabase.from('orders').select('id, order_no, service_name').eq('customer_id', t.customer_id).order('created_at', { ascending: false }).limit(50),

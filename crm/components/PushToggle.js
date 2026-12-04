@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { saveSubscription, removeSubscription, vapidKey, sendTest } from '@/app/notifications/actions';
+import { removeSubscription, sendTest } from '@/app/notifications/actions';
+import { enablePush } from '@/lib/pushClient';
 
-const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
 
 export default function PushToggle() {
   const [state, setState] = useState('loading'); // loading | unsupported | denied | off | on
@@ -17,17 +17,8 @@ export default function PushToggle() {
   }, []);
   async function enable() {
     setMsg('');
-    try {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') return setState('denied');
-      const reg = await navigator.serviceWorker.ready;
-      const key = await vapidKey();
-      if (!key) return setMsg('নোটিফিকেশন সার্ভার এখনো প্রস্তুত নয়, একটু পরে চেষ্টা করুন।');
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
-      const r = await saveSubscription(JSON.parse(JSON.stringify(sub)), navigator.userAgent);
-      if (r?.err) return setMsg('সংরক্ষণ করা যায়নি: ' + r.err);
-      setState('on');
-    } catch (e) { setMsg('চালু করা যায়নি: ' + e.message); }
+    const r = await enablePush();
+    if (r.ok) setState('on'); else if (r.state === 'denied') setState('denied'); else setMsg(r.err);
   }
   async function disable() {
     const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();

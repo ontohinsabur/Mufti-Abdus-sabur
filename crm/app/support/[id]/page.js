@@ -14,7 +14,11 @@ export default async function Ticket({ params }) {
   if (profile.role === 'admin') redirect(`/admin/support/${id}`);
   const { data: t } = await supabase.from('support_tickets').select('*').eq('id', id).maybeSingle();
   if (!t) notFound();
-  await supabase.rpc('support_mark_read', { p_ticket: t.id });
+  await Promise.all([
+    supabase.rpc('support_mark_read', { p_ticket: t.id }),
+    // এই আলোচনার নোটিফিকেশনগুলোও পড়া হয়েছে ধরা
+    supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', user.id).eq('url', `/support/${t.id}`).is('read_at', null),
+  ]);
   const [{ data: msgs }, { data: myOrders }, { data: adminSeen }] = await Promise.all([
     supabase.from('support_messages').select('*').eq('ticket_id', id).order('created_at'),
     supabase.from('orders').select('id, order_no, service_name').order('created_at', { ascending: false }).limit(30),

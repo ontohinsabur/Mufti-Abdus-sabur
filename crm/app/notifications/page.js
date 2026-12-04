@@ -22,8 +22,8 @@ export default async function Notifications() {
             {unread > 0 && <form action={markAllRead}><button className="btn sm ghost">সব পড়া হয়েছে</button></form>}</div>
           {!list?.length ? <p className="muted">এখনো কোনো নোটিফিকেশন নেই।</p> : (
             <div className="list">{list.map((n) => (
-              <Link key={n.id} href={n.url || '#'} className="row" style={{ color: 'inherit', borderLeft: n.read_at ? undefined : '4px solid var(--brand)' }}>
-                <div><b>{n.title}</b>{n.body && <div className="muted" style={{ whiteSpace: 'pre-line' }}>{n.body}</div>}<div className="muted">{bnDate(n.created_at)}</div></div>
+              <Link key={n.id} href={n.url || '#'} className={`row nt-row ${n.read_at ? 'read' : 'unread'}`} style={{ color: 'inherit' }}>
+                <div><b className="nt-title">{!n.read_at && <i className="nt-dot" />}{n.title}</b>{n.body && <div className="muted" style={{ whiteSpace: 'pre-line' }}>{n.body}</div>}<div className="muted">{bnDate(n.created_at)}</div></div>
               </Link>
             ))}</div>
           )}

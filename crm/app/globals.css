@@ -1107,3 +1107,29 @@ html.splash-off #mas-splash { display: none; }
 .eo-total { margin: 8px 0 0; }
 .eo-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
 .eo-h { font-size: 1.1rem; margin: 18px 0 8px; }
+
+/* না দেখা বার্তা/নোটিফিকেশন */
+.bb-ic { position: relative; }
+.bb-badge { position: absolute; top: -6px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff;
+  font: 800 .68rem/18px system-ui, sans-serif; font-style: normal; text-align: center; border: 2px solid var(--sb-bg, var(--bg)); }
+.nt-row.read .nt-title { font-weight: 500; color: var(--muted); }
+.nt-row.unread { background: rgba(37,99,235,.07); border-left: 4px solid var(--brand); }
+.nt-row.unread .nt-title { font-weight: 800; color: var(--text); }
+.nt-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2563eb; margin-right: 8px; vertical-align: middle; }
+
+/* নোটিফিকেশন চালুর পপআপ */
+.pp-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,.6); display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+  animation: ppfade .2s ease; }
+.pp-card { width: min(420px, 100%); background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px 18px;
+  text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.4); animation: ppup .25s ease; margin-bottom: env(safe-area-inset-bottom); }
+.pp-bell { width: 68px; height: 68px; margin: -60px auto 10px; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; color: #fff;
+  background: linear-gradient(135deg, #2563eb, #3b82f6); box-shadow: 0 10px 26px rgba(37,99,235,.45); border: 5px solid var(--card); }
+.pp-card h3 { margin: 4px 0 6px; font-size: 1.25rem; }
+.pp-card p { margin: 0 0 12px; color: var(--muted); line-height: 1.6; }
+.pp-points { list-style: none; padding: 0; margin: 0 0 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.pp-points li { background: rgba(37,99,235,.1); border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 600; }
+.pp-steps { text-align: left; margin: 0 0 16px; padding-left: 22px; line-height: 1.9; }
+.pp-later { margin-top: 8px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; padding: 8px 16px; }
+@keyframes ppfade { from { opacity: 0; } }
+@keyframes ppup { from { transform: translateY(40px); opacity: 0; } }
+@media (min-width: 700px) { .pp-scrim { align-items: center; } }
