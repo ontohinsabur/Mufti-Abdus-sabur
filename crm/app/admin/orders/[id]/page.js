@@ -16,6 +16,7 @@ import OdTabs from '@/components/od/Tabs';
 import OdMenu from '@/components/od/Menu';
 import OdTalk from '@/components/od/Talk';
 import OdHistory from '@/components/od/History';
+import OdNote from '@/components/od/Note';
 import { orderTickets } from '@/lib/orderTalk';
 import { presence } from '@/lib/chatTime';
 import { STATUS, bnNum } from '@/lib/format';
@@ -67,9 +68,9 @@ export default async function AdminOrder({ params, searchParams }) {
           {o.duration_days != null && <><dt>সময়কাল</dt><dd>{bnNum(o.duration_days)} দিন</dd></>}
           {o.page_name && <><dt>ফেসবুক পেজ</dt><dd>{o.page_name}</dd></>}
           {o.post_url && <><dt>লিংক</dt><dd className="od-links"><a href={o.post_url} target="_blank" rel="noopener noreferrer">খুলুন</a><CopyText text={o.post_url} /></dd></>}
-          {o.customer_note && <><dt>কাস্টমারের নোট</dt><dd style={{ whiteSpace: 'pre-line' }}>{o.customer_note}</dd></>}
-          {o.admin_note && <><dt>অ্যাডমিন নোট</dt><dd style={{ whiteSpace: 'pre-line' }}>{o.admin_note}</dd></>}
         </dl>
+        <OdNote label="কাস্টমারের নোট" text={o.customer_note} />
+        <OdNote label="অ্যাডমিন নোট" text={o.admin_note} tone="admin" />
       </section>
       <section className="od-card">
         <div className="panel-h" style={{ marginBottom: 6 }}><h2 style={{ margin: 0 }}>কাস্টমার</h2><Link href={`/admin/customers/${o.customer_id}`}>প্রোফাইল ›</Link></div>
