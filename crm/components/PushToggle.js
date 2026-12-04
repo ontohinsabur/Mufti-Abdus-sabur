@@ -9,6 +9,7 @@ export default function PushToggle() {
   const [msg, setMsg] = useState('');
   useEffect(() => {
     (async () => {
+      if (window.MasAndroid) return setState('app'); // অ্যাপে নিজস্ব নোটিফিকেশন
       if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return setState(/iPhone|iPad/.test(navigator.userAgent) ? 'ios' : 'unsupported');
       const reg = await navigator.serviceWorker.register('/sw.js');
       const sub = await reg.pushManager.getSubscription();
@@ -26,10 +27,11 @@ export default function PushToggle() {
     setState('off');
   }
   async function test() { const r = await sendTest(); setMsg(r.err || r.ok); }
+  // চালু থাকলে (বা অ্যাপে) এই কার্ড দেখানোর দরকার নেই
+  if (state === 'on' || state === 'app' || state === 'loading') return null;
   return (
     <div className="card">
       <h2>🔔 মোবাইলে নোটিফিকেশন</h2>
-      {state === 'on' && <><p className="muted">এই ডিভাইসে নোটিফিকেশন চালু আছে।</p><button className="btn sm" onClick={test}>টেস্ট পাঠান</button>{' '}<button className="btn sm ghost" onClick={disable}>বন্ধ করুন</button></>}
       {state === 'off' && <><p className="muted">অর্ডার, পেমেন্ট আর উত্তর এলে সাথে সাথে ফোনে জানতে চালু করুন।</p><button className="btn" onClick={enable}>নোটিফিকেশন চালু করুন</button></>}
       {state === 'denied' && <p className="muted">ব্রাউজারে নোটিফিকেশন বন্ধ করা আছে। ব্রাউজারের সাইট সেটিং থেকে Notifications "Allow" করে পেজটা আবার খুলুন।</p>}
       {state === 'ios' && <p className="muted">iPhone-এ নোটিফিকেশন পেতে Safari-তে Share → "Add to Home Screen" দিয়ে অ্যাপটি ইনস্টল করুন, তারপর অ্যাপ থেকে এখানে চালু করুন।</p>}
