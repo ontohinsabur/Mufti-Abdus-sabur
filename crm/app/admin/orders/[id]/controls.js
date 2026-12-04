@@ -66,6 +66,8 @@ export function FullEdit({ o, children }) {
   const [s2, a2, b2] = useActionState(setPrice, null);
   const [s3, a3, b3] = useActionState(saveNote, null);
   const [open, setOpen] = useState(o.quote_status === 'pending');
+  const [tot, setTot] = useState(o.total_bdt ?? '');
+  const adBudget = o.pricing_type === 'per_usd' && Number(o.rate_bdt_per_usd) > 0 && ['pending', 'accepted', 'running'].includes(o.status);
   return (
     <>
       <button type="button" className="od-edit" onClick={() => setOpen(!open)}><Icon name="gear" size={18} />অর্ডারের পূর্ণ এডিট</button>
@@ -74,7 +76,8 @@ export function FullEdit({ o, children }) {
           <form action={a2} className="od-card">
             <h2>{o.quote_status === 'pending' ? 'দাম (কোটেশন) ঠিক করুন' : 'মোট দাম বদলান'}</h2><Msg s={s2} />
             <input type="hidden" name="id" value={o.id} />
-            <label>মোট টাকা (৳)</label><input name="total" inputMode="decimal" defaultValue={o.total_bdt ?? ''} />
+            <label>মোট টাকা (৳)</label><input name="total" inputMode="decimal" defaultValue={o.total_bdt ?? ''} onChange={(e) => setTot(e.target.value)} />
+            {adBudget && Number(tot) > 0 && <small className="muted">ডলার বাজেটও বদলে হবে ${(Number(tot) / Number(o.rate_bdt_per_usd)).toFixed(2)} (রেট ৳{Number(o.rate_bdt_per_usd)})</small>}
             <button className="btn block" disabled={b2}>সংরক্ষণ</button>
           </form>
           <form action={a3} className="od-card">
