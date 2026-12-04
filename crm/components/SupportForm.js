@@ -28,7 +28,6 @@ export default function SupportForm({ ticketId, newTicket, orders = [], customer
         <CustomerPicker customers={customers} value={cust} onChange={setCust} />
         <input type="hidden" name="customer_id" value={cust} />
       </>)}
-      {newTicket && (<><label>বিষয় *</label><input name="subject" placeholder={adminNew ? 'যেমন: আপনার অর্ডার সম্পর্কে' : 'যেমন: অর্ডার নিয়ে প্রশ্ন'} /></>)}
       {list.length > 0 && (<>
         <label>কোনো অর্ডার উল্লেখ করবেন? <span className="muted">(ঐচ্ছিক)</span></label>
         <select name="order_id" value={order} onChange={(e) => setOrder(e.target.value)}>

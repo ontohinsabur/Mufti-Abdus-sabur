@@ -4,13 +4,13 @@ import { useRouter } from 'next/navigation';
 import { postMessage } from '@/app/support/actions';
 
 // চ্যাটের নিচের লেখার জায়গা: অর্ডার উল্লেখ (📦), লেখা বড় হলে নিজে থেকে বাড়ে, গোল পাঠানোর বোতাম
-export default function ChatComposer({ ticketId, orders = [], closed }) {
+export default function ChatComposer({ ticketId, orders = [], closed, initialOrder = '' }) {
   const [s, act, busy] = useActionState(postMessage, null);
   const router = useRouter();
   const form = useRef(null);
   const ta = useRef(null);
   const [text, setText] = useState('');
-  const [order, setOrder] = useState('');
+  const [order, setOrder] = useState(orders.some((o) => o.id === initialOrder) ? initialOrder : '');
   const [pick, setPick] = useState(false);
   const sel = orders.find((o) => o.id === order);
 

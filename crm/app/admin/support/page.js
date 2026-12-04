@@ -20,7 +20,7 @@ export default async function AdminSupport({ searchParams }) {
           <h1>সাপোর্ট</h1>
           <Link href="/admin/support/new" className="chat-new" title="কাস্টমারকে মেসেজ দিন">✎<span>নতুন মেসেজ</span></Link>
         </div>
-        <form className="chat-search"><input name="q" defaultValue={sp.q || ''} placeholder="🔍 নাম, বিষয় বা বার্তা খুঁজুন" />{st === 'closed' && <input type="hidden" name="status" value="closed" />}</form>
+        <form className="chat-search"><input name="q" defaultValue={sp.q || ''} placeholder="🔍 নাম, মোবাইল বা বার্তা খুঁজুন" />{st === 'closed' && <input type="hidden" name="status" value="closed" />}</form>
         <div className="chat-tabs">
           <Link href="/admin/support" className={st === 'open' ? 'on' : ''}>চলমান</Link>
           <Link href="/admin/support?status=closed" className={st === 'closed' ? 'on' : ''}>বন্ধ</Link>

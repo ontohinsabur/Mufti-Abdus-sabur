@@ -10,7 +10,7 @@ export default function ChatList({ tickets, me, admin, base, empty = 'এখন�
     <div className="chat-list">
       {tickets.map((t) => {
         const c = t.profiles;
-        const title = admin ? (c?.full_name || c?.email || 'কাস্টমার') : t.subject;
+        const title = admin ? (c?.full_name || c?.email || 'কাস্টমার') : 'MAS সাপোর্ট';
         const readAt = admin ? t.admin_read_at : t.customer_read_at;
         const unread = t.last_sender && t.last_sender !== me && (!readAt || new Date(readAt) < new Date(t.last_message_at));
         const mine = t.last_sender === me;
@@ -23,7 +23,6 @@ export default function ChatList({ tickets, me, admin, base, empty = 'এখন�
                 <b>{title}{admin && <VerifiedBadge profile={c} size={14} />}</b>
                 <time>{chatListTime(t.last_message_at)}</time>
               </span>
-              {admin && <span className="chat-subject">{t.subject}{t.status === 'closed' ? ' · বন্ধ' : ''}</span>}
               <span className="chat-bottom">
                 <span className="chat-preview">{preview}</span>
                 {unread && <i className="chat-dot" aria-label="নতুন বার্তা" />}

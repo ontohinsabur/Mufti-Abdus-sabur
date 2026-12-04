@@ -165,7 +165,7 @@ export default async function OrderPage({ params, searchParams }) {
         <OdTabs initial={sp?.tab} tabs={[
           { key: 'info', label: 'বিবরণ', content: details },
           { key: 'pay', label: 'পেমেন্ট', badge: left > 0.009 && !waiting && o.total_bdt != null ? 'বাকি' : waiting ? '!' : null, badgeTone: 'warn', content: payments },
-          { key: 'chat', label: 'আলোচনা', badge: unreadTalk || (tickets.length ? String(tickets.length) : null), badgeTone: unreadTalk ? 'hot' : '', content: <OdTalk tickets={tickets} me={user.id} newHref={`/support/new?o=${o.id}`} /> },
+          { key: 'chat', label: 'আলোচনা', badge: unreadTalk || (tickets.length ? String(tickets.length) : null), badgeTone: unreadTalk ? 'hot' : '', content: <OdTalk orderId={o.id} tickets={tickets} me={user.id} newHref={`/support/new?o=${o.id}`} /> },
           { key: 'log', label: 'ইতিহাস', content: <OdHistory events={events} /> },
         ]} />
       </main>

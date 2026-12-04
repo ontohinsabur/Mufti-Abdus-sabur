@@ -10,9 +10,10 @@ import { setTicketStatus } from '@/app/support/actions';
 import { threadOrders } from '@/lib/supportData';
 import { initials, presence } from '@/lib/chatTime';
 
-export default async function AdminTicket({ params }) {
+export default async function AdminTicket({ params, searchParams }) {
   const { supabase, user, profile } = await requireAdmin();
   const { id } = await params;
+  const pre = ((await searchParams) || {}).o || '';
   const { data: t } = await supabase.from('support_tickets').select('*, profiles(id, full_name, email, phone, whatsapp, status, role)').eq('id', id).maybeSingle();
   if (!t) notFound();
   await Promise.all([
@@ -44,8 +45,7 @@ export default async function AdminTicket({ params }) {
             <summary aria-label="আরও">⋮</summary>
             <div className="chat-menu-pop">
               <Link href={`/admin/customers/${c.id}`}>👤 কাস্টমারের প্রোফাইল</Link>
-              {t.order_id && <Link href={`/admin/orders/${t.order_id}`}>📦 সংশ্লিষ্ট অর্ডার{orders[t.order_id] ? ` #${orders[t.order_id].order_no}` : ''}</Link>}
-              <WaButton number={c.whatsapp || c.phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}, আপনার "${t.subject}" বিষয়ে —`} className="" title="WhatsApp">🟢 WhatsApp-এ মেসেজ</WaButton>
+              <WaButton number={c.whatsapp || c.phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}`} className="" title="WhatsApp">🟢 WhatsApp-এ মেসেজ</WaButton>
               <form action={setTicketStatus}>
                 <input type="hidden" name="id" value={t.id} /><input type="hidden" name="status" value={t.status === 'open' ? 'closed' : 'open'} />
                 <button>{t.status === 'open' ? '✓ আলোচনা বন্ধ করুন' : '↺ আলোচনা আবার খুলুন'}</button>
@@ -53,9 +53,8 @@ export default async function AdminTicket({ params }) {
             </div>
           </details>
         </header>
-        <div className="chat-topic">📌 {t.subject}{t.order_id && orders[t.order_id] ? ` · অর্ডার #${orders[t.order_id].order_no}` : ''}{t.status === 'closed' ? ' · বন্ধ' : ''}</div>
         <SupportThread msgs={msgs} me={user.id} orders={orders} admin otherReadAt={t.customer_read_at} />
-        <ChatComposer ticketId={t.id} orders={custOrders || []} closed={t.status === 'closed'} />
+        <ChatComposer ticketId={t.id} orders={custOrders || []} closed={t.status === 'closed'} initialOrder={pre} />
       </main>
     </>
   );

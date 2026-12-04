@@ -153,7 +153,7 @@ export default async function AdminOrder({ params, searchParams }) {
         <OdTabs initial={sp?.tab} tabs={[
           { key: 'info', label: 'বিবরণ', content: details },
           { key: 'pay', label: 'পেমেন্ট', badge: due > 0.009 ? 'বাকি' : waiting ? '!' : null, badgeTone: 'warn', content: payments },
-          { key: 'chat', label: 'আলোচনা', badge: unreadTalk || (tickets.length ? String(tickets.length) : null), badgeTone: unreadTalk ? 'hot' : '', content: <OdTalk tickets={tickets} admin me={user.id} newHref={`/admin/support/new?c=${o.customer_id}&o=${o.id}`} /> },
+          { key: 'chat', label: 'আলোচনা', badge: unreadTalk || (tickets.length ? String(tickets.length) : null), badgeTone: unreadTalk ? 'hot' : '', content: <OdTalk orderId={o.id} tickets={tickets} admin me={user.id} newHref={`/admin/support/new?c=${o.customer_id}&o=${o.id}`} /> },
           { key: 'log', label: 'ইতিহাস', content: <OdHistory events={events} /> },
         ]} />
       </main>

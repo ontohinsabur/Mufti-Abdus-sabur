@@ -7,10 +7,11 @@ import ChatComposer from '@/components/ChatComposer';
 import { threadOrders } from '@/lib/supportData';
 import { presence } from '@/lib/chatTime';
 
-export default async function Ticket({ params }) {
+export default async function Ticket({ params, searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
   const { id } = await params;
+  const pre = ((await searchParams) || {}).o || '';
   if (profile.role === 'admin') redirect(`/admin/support/${id}`);
   const { data: t } = await supabase.from('support_tickets').select('*').eq('id', id).maybeSingle();
   if (!t) notFound();
@@ -38,9 +39,8 @@ export default async function Ticket({ params }) {
             <small className={st.online ? 'is-on' : ''}>{st.online ? 'অ্যাডমিন অনলাইনে আছেন' : st.text}</small>
           </div>
         </header>
-        <div className="chat-topic">📌 {t.subject}{t.order_id && orders[t.order_id] ? ` · অর্ডার #${orders[t.order_id].order_no}` : ''}</div>
         <SupportThread msgs={msgs} me={user.id} orders={orders} otherReadAt={t.admin_read_at} />
-        <ChatComposer ticketId={t.id} orders={myOrders || []} />
+        <ChatComposer ticketId={t.id} orders={myOrders || []} initialOrder={pre} />
       </main>
     </>
   );
