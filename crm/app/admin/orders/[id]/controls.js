@@ -8,22 +8,66 @@ import Icon from '@/components/Icon';
 const Msg = ({ s }) => (s?.err ? <div className="alert err">{s.err}</div> : s?.ok ? <div className="alert ok">{s.ok}</div> : null);
 const ORDER = ['pending', 'accepted', 'running', 'off', 'completed', 'cancelled'];
 
-// all six statuses as big buttons, the current one highlighted
+const STEPS = [['pending', 'গ্রহণ'], ['accepted', 'গৃহীত'], ['running', 'এড রানিং'], ['completed', 'সম্পন্ন']];
+const STEP_I = { pending: 0, accepted: 1, running: 2, off: 2, completed: 3 };
+
+// পরের স্বাভাবিক ধাপের বড় বোতাম + অন্য অবস্থার ছোট মেনু
+function nextActions(o) {
+  const ad = o.pricing_type === 'per_usd';
+  switch (o.status) {
+    case 'pending': return [['accepted', '✓ অর্ডার গ্রহণ করুন']];
+    case 'accepted': return [['running', ad ? '▶ এড রানিং শুরু করুন' : '▶ কাজ শুরু করুন']];
+    case 'running': return ad ? [['completed', '✓ সম্পন্ন করুন'], ['off', '⏸ অফ করুন']] : [['completed', '✓ সম্পন্ন করুন']];
+    case 'off': return [['running', '▶ আবার চালু করুন'], ['completed', '✓ সম্পন্ন করুন']];
+    default: return [];
+  }
+}
+
 export function StatusPanel({ o, children }) {
   const [s, act, busy] = useActionState(changeStatus, null);
+  const step = STEP_I[o.status] ?? -1;
+  const acts = nextActions(o);
+  const others = ORDER.filter((st) => st !== o.status && !acts.some(([a]) => a === st));
   return (
-    <section className="od-card">
-      <h2>অর্ডারের অবস্থা বদলান</h2><Msg s={s} />
-      <div className="od-status">
-        {ORDER.map((st) => (
-          <form key={st} action={act}>
-            <input type="hidden" name="id" value={o.id} /><input type="hidden" name="status" value={st} />
-            <button className={`${o.status === st ? 'on' : ''} ${st}`} disabled={busy || o.status === st}>{STATUS[st].label}</button>
-          </form>
-        ))}
+    <section className="od-card ods">
+      <div className="ods-h">
+        <h2>অর্ডারের অবস্থা</h2>
+        <details className="odm">
+          <summary aria-label="অন্য অবস্থা">⋮</summary>
+          <div className="odm-pop">
+            <small className="odm-cap">অবস্থা বদলান</small>
+            {others.map((st) => (
+              <form key={st} action={act}>
+                <input type="hidden" name="id" value={o.id} /><input type="hidden" name="status" value={st} />
+                <button className={st === 'cancelled' ? 't-bad' : ''} disabled={busy}
+                  onClick={(e) => { if (st === 'cancelled' && !window.confirm('অর্ডারটি বাতিল করবেন?')) e.preventDefault(); }}>{STATUS[st].label}</button>
+              </form>
+            ))}
+          </div>
+        </details>
       </div>
-      <p className="od-help">অবস্থা বদলালে কাস্টমার সাথে সাথে নোটিফিকেশন পাবেন। "এড রানিং" করলে সময় গোনা শুরু হবে, সময়কাল শেষে অর্ডার নিজে থেকে সম্পন্ন হবে। "অফ" করলে সময় গোনা থেমে থাকবে, আবার "এড রানিং" করলে বাকি সময় থেকে চলবে।</p>
+      <Msg s={s} />
+      {o.status === 'cancelled' ? <p className="oc-cancel">এই অর্ডার বাতিল করা হয়েছে।</p> : (
+        <div className="ods-steps">
+          {STEPS.map(([k, l], i) => (
+            <span key={k} className={`${i < step || (i === step && o.status === 'completed') ? 'done' : ''} ${i === step ? 'cur' : ''} ${o.status === 'off' && i === 2 ? 'paused' : ''}`}>
+              <i>{i < step || o.status === 'completed' ? '✓' : i + 1}</i>{o.status === 'off' && i === 2 ? 'অফ' : l}
+            </span>
+          ))}
+        </div>
+      )}
       {children}
+      {acts.length > 0 && (
+        <div className="ods-acts">
+          {acts.map(([st, label], i) => (
+            <form key={st} action={act}>
+              <input type="hidden" name="id" value={o.id} /><input type="hidden" name="status" value={st} />
+              <button className={i === 0 ? 'btn ods-main' : 'btn ghost'} disabled={busy}>{busy ? 'অপেক্ষা করুন…' : label}</button>
+            </form>
+          ))}
+        </div>
+      )}
+      <p className="od-help">অবস্থা বদলালে কাস্টমার নোটিফিকেশন পান। এড রানিং-এ সময় গোনা শুরু হয়, অফ করলে থেমে থাকে, সময় শেষে নিজে থেকে সম্পন্ন হয়।</p>
     </section>
   );
 }
@@ -61,34 +105,27 @@ export function UnusedPanel({ o }) {
   );
 }
 
-// "অর্ডারের পূর্ণ এডিট": price + note
-export function FullEdit({ o, children }) {
+// এডিট পাতায়: মোট দাম (এড অর্ডারে বাজেটও বদলায়) আর অ্যাডমিন নোট
+export function PriceNote({ o }) {
   const [s2, a2, b2] = useActionState(setPrice, null);
   const [s3, a3, b3] = useActionState(saveNote, null);
-  const [open, setOpen] = useState(o.quote_status === 'pending');
   const [tot, setTot] = useState(o.total_bdt ?? '');
   const adBudget = o.pricing_type === 'per_usd' && Number(o.rate_bdt_per_usd) > 0 && ['pending', 'accepted', 'running'].includes(o.status);
   return (
     <>
-      <button type="button" className="od-edit" onClick={() => setOpen(!open)}><Icon name="gear" size={18} />অর্ডারের পূর্ণ এডিট</button>
-      {open && (
-        <div className="od-grid1">
-          <form action={a2} className="od-card">
-            <h2>{o.quote_status === 'pending' ? 'দাম (কোটেশন) ঠিক করুন' : 'মোট দাম বদলান'}</h2><Msg s={s2} />
-            <input type="hidden" name="id" value={o.id} />
-            <label>মোট টাকা (৳)</label><input name="total" inputMode="decimal" defaultValue={o.total_bdt ?? ''} onChange={(e) => setTot(e.target.value)} />
-            {adBudget && Number(tot) > 0 && <small className="muted">ডলার বাজেটও বদলে হবে ${(Number(tot) / Number(o.rate_bdt_per_usd)).toFixed(2)} (রেট ৳{Number(o.rate_bdt_per_usd)})</small>}
-            <button className="btn block" disabled={b2}>সংরক্ষণ</button>
-          </form>
-          <form action={a3} className="od-card">
-            <h2>অ্যাডমিন নোট</h2><Msg s={s3} />
-            <input type="hidden" name="id" value={o.id} />
-            <textarea name="admin_note" rows={3} defaultValue={o.admin_note || ''} placeholder="গ্রাহকও এই নোট দেখতে পাবেন" />
-            <button className="btn block" disabled={b3}>নোট সংরক্ষণ</button>
-          </form>
-          {children}
-        </div>
-      )}
+      <form action={a2} className="card eo">
+        <h2 style={{ margin: 0 }}>{o.quote_status === 'pending' ? 'দাম (কোটেশন) ঠিক করুন' : 'মোট দাম'}</h2><Msg s={s2} />
+        <input type="hidden" name="id" value={o.id} />
+        <label>মোট টাকা (৳)</label><input name="total" inputMode="decimal" defaultValue={o.total_bdt ?? ''} onChange={(e) => setTot(e.target.value)} />
+        {adBudget && Number(tot) > 0 && <small className="muted">ডলার বাজেটও বদলে হবে ${(Number(tot) / Number(o.rate_bdt_per_usd)).toFixed(2)} (রেট ৳{Number(o.rate_bdt_per_usd)})</small>}
+        <div className="eo-actions"><button className="btn" disabled={b2}>দাম সংরক্ষণ</button></div>
+      </form>
+      <form action={a3} className="card eo">
+        <h2 style={{ margin: 0 }}>অ্যাডমিন নোট</h2><Msg s={s3} />
+        <input type="hidden" name="id" value={o.id} />
+        <textarea name="admin_note" rows={3} defaultValue={o.admin_note || ''} placeholder="গ্রাহকও এই নোট দেখতে পাবেন" />
+        <div className="eo-actions"><button className="btn" disabled={b3}>নোট সংরক্ষণ</button></div>
+      </form>
     </>
   );
 }

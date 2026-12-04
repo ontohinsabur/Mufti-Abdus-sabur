@@ -11,11 +11,23 @@ import { WHATSAPP } from '@/lib/config';
 import { PayTogether, WalletPay } from '@/components/PayForms';
 import { dueOrders } from '@/lib/money';
 import { STATUS, bnNum } from '@/lib/format';
+import OdHero from '@/components/od/Hero';
+import OdTabs from '@/components/od/Tabs';
+import OdMenu from '@/components/od/Menu';
+import OdTalk from '@/components/od/Talk';
+import OdHistory from '@/components/od/History';
+import { orderTickets } from '@/lib/orderTalk';
 
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const when = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Dhaka' });
 const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' });
 const STEPS = ['গ্রহণ', 'গৃহীত', 'এড রানিং', 'সম্পন্ন'];
+function leftText(o) {
+  const ms = new Date(o.run_end).getTime() - (o.paused_at ? new Date(o.paused_at).getTime() : Date.now());
+  if (ms <= 0) return 'সময় শেষ';
+  const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5);
+  return `আর ${d ? bnNum(d) + ' দিন ' : ''}${bnNum(h)} ঘণ্টা বাকি`;
+}
 const STEP = { pending: 0, accepted: 1, running: 2, off: 2, completed: 3 };
 
 export default async function OrderPage({ params, searchParams }) {
@@ -25,13 +37,14 @@ export default async function OrderPage({ params, searchParams }) {
   if (profile.role === 'admin') redirect(`/admin/orders/${id}`);
   const { data: o } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
   if (!o) notFound();
-  const [{ data: events }, due, { data: pay }, { data: sum }, { data: allocs }, { data: payRows }] = await Promise.all([
+  const [{ data: events }, due, { data: pay }, { data: sum }, { data: allocs }, { data: payRows }, tickets] = await Promise.all([
     supabase.from('order_events').select('*').eq('order_id', id).order('created_at'),
     dueOrders(supabase, user.id),
     supabase.from('settings').select('value').eq('key', 'payment').maybeSingle(),
     supabase.rpc('customer_summary').single(),
     supabase.from('payment_allocations').select('amount, payments!inner(method, status, created_at)').eq('order_id', id),
     supabase.from('payment_allocations').select(PAY_SELECT).eq('order_id', id),
+    orderTickets(supabase, id),
   ]);
   const mine = due.filter((d) => d.id === o.id);
   const total = Number(o.total_bdt || 0), paid = Number(o.paid_amount || 0);
@@ -40,110 +53,120 @@ export default async function OrderPage({ params, searchParams }) {
   const lastPay = (allocs || []).filter((a) => a.payments.status === 'verified').sort((a, b) => (a.payments.created_at < b.payments.created_at ? 1 : -1))[0]?.payments;
   const step = STEP[o.status] ?? -1;
   const live = (o.status === 'running' || o.status === 'off') && o.run_start && o.run_end;
+  const editable = ['pending', 'accepted'].includes(o.status);
+  const ad = o.pricing_type === 'per_usd';
+  const unreadTalk = tickets.filter((t) => t.last_sender && t.last_sender !== user.id && (!t.customer_read_at || new Date(t.customer_read_at) < new Date(t.last_message_at))).length;
+
+  // "এখন কী হচ্ছে / কী করতে হবে"
+  let next;
+  if (o.status === 'cancelled') next = { tone: 'bad', icon: '✕', title: 'অর্ডারটি বাতিল হয়েছে', text: 'কোনো প্রশ্ন থাকলে সাপোর্টে লিখুন।' };
+  else if (o.quote_status === 'pending' || o.total_bdt == null) next = { tone: 'info', icon: '⏳', title: 'দাম ঠিক করা হচ্ছে', text: 'আমরা দাম ঠিক করে নোটিফিকেশনে জানাব, তারপর পেমেন্ট করবেন।' };
+  else if (left > 0.009 && waiting) next = { tone: 'warn', icon: '🔍', title: 'পেমেন্ট যাচাইয়ের অপেক্ষায়', text: 'আপনার পাঠানো টাকা মিলিয়ে দেখা হচ্ছে — SMS মিললে নিজে থেকেই যাচাই হয়ে যাবে।', link: editable && [`/orders/${o.id}/edit`, 'TrxID ভুল হলে ঠিক করুন'] };
+  else if (left > 0.009 && o.pay_later) next = { tone: 'warn', icon: '🗓', title: `বাকিতে আছে · ${money(left)}`, text: o.due_date ? `পরিশোধের শেষ তারিখ ${day(o.due_date)}।` : 'সুবিধামতো সময়ে পরিশোধ করুন।', link: ['#pay', 'এখনই পরিশোধ করুন'] };
+  else if (left > 0.009) next = { tone: 'warn', icon: '💳', title: `পেমেন্ট করুন · ${money(left)}`, text: 'পেমেন্ট যাচাই হলেই কাজ শুরু হবে।', link: ['#pay', 'পেমেন্ট করুন'] };
+  else if (o.status === 'pending' || o.status === 'accepted') next = { tone: 'ok', icon: '✓', title: o.status === 'pending' ? 'অর্ডার পেয়েছি' : 'অর্ডার গৃহীত হয়েছে', text: ad ? 'শিগগিরই এড চালু করা হবে। চালু হলে নোটিফিকেশন পাবেন।' : 'শিগগিরই কাজ শুরু হবে।', link: editable && [`/orders/${o.id}/edit`, 'কিছু বদলাতে চাইলে এডিট করুন'] };
+  else if (o.status === 'running') next = { tone: 'live', icon: '▶', title: ad ? 'এড চলছে' : 'কাজ চলছে', text: o.run_end ? `${leftText(o)} · শেষ হবে ${when(o.run_end)}` : '' };
+  else if (o.status === 'off') next = { tone: 'info', icon: '⏸', title: 'এড এখন থেমে আছে', text: 'আবার চালু হলে বাকি সময় থেকে চলবে।' };
+  else next = { tone: 'ok', icon: '🎉', title: 'অর্ডার সম্পন্ন হয়েছে', text: 'আমাদের সাথে থাকার জন্য ধন্যবাদ!', link: [`/orders/new?from=${o.id}`, '🔃 আবার অর্ডার করুন'] };
+
+  const details = (
+    <>
+      <section className="od-card">
+        <h2>অর্ডারের তথ্য</h2>
+        <dl className="od-kv">
+          <dt>সার্ভিস</dt><dd>{o.service_name}</dd>
+          {o.budget_usd != null && <><dt>ডলার বাজেট</dt><dd>${Number(o.budget_usd).toFixed(2)}{o.spent_usd != null ? ` (খরচ $${Number(o.spent_usd).toFixed(2)})` : ''}</dd></>}
+          {o.rate_bdt_per_usd != null && <><dt>রেট</dt><dd>{money(o.rate_bdt_per_usd)} / ডলার</dd></>}
+          {o.duration_days != null && <><dt>সময়কাল</dt><dd>{bnNum(o.duration_days)} দিন</dd></>}
+          {o.page_name && <><dt>ফেসবুক পেজ</dt><dd>{o.page_name}</dd></>}
+          {o.post_url && <><dt>লিংক</dt><dd className="od-links"><a href={o.post_url} target="_blank" rel="noopener noreferrer">খুলুন</a><CopyText text={o.post_url} /></dd></>}
+          {o.customer_note && <><dt>আপনার নোট</dt><dd style={{ whiteSpace: 'pre-line' }}>{o.customer_note}</dd></>}
+          {o.admin_note && <><dt>অ্যাডমিনের নোট</dt><dd style={{ whiteSpace: 'pre-line' }}>{o.admin_note}</dd></>}
+        </dl>
+      </section>
+      {o.post_url && <section className="od-card"><h2>ফেসবুক পোস্টের প্রিভিউ</h2><PostPreview url={o.post_url} /></section>}
+    </>
+  );
+
+  const payments = (
+    <>
+      <section className="od-card" id="pay-card">
+        <h2>পেমেন্ট</h2>
+        <dl className="od-kv">
+          <dt>মোট</dt><dd>{o.total_bdt == null ? 'কোটেশন বাকি' : money(total)}</dd>
+          <dt>পরিশোধিত</dt><dd>{money(paid)}</dd>
+          <dt>বকেয়া</dt><dd className={left > 0.009 ? 't-bad' : ''}>{money(left)}</dd>
+          <dt>মাধ্যম</dt><dd>{lastPay ? METHOD[lastPay.method] || lastPay.method : o.pay_later ? 'বাকি (Pay Later)' : '—'}</dd>
+          {o.pay_later && o.due_date && <><dt>পরিশোধের শেষ তারিখ</dt><dd>{day(o.due_date)}</dd></>}
+        </dl>
+        <OrderPayments rows={payRows} />
+        {mine.length > 0 && (
+          <div style={{ marginTop: 16 }}>
+            <PayTogether orders={mine} pay={pay?.value} single />
+            {Number(sum?.wallet) > 0 && <WalletPay orderId={o.id} balance={Number(sum.wallet)} />}
+          </div>
+        )}
+      </section>
+      {o.total_bdt != null && (
+        <section className="od-card">
+          <div className="panel-h" style={{ marginBottom: 12 }}><h2 style={{ margin: 0 }}>ইনভয়েস</h2><span className="mono muted">{o.invoice_no}</span></div>
+          <div className="od-btnrow">
+            <a className="od-btn" href={`/invoice/${o.id}`}><Icon name="print" size={18} />দেখুন / প্রিন্ট</a>
+            <ShareLink url={`/invoice/${o.id}`} title={`ইনভয়েস ${o.invoice_no || ''}`} />
+          </div>
+        </section>
+      )}
+    </>
+  );
 
   return (
     <>
       <TopBar profile={profile} active="/orders" />
       <main className="wrap od">
-        <div className="od-head">
-          <div className="ph col" style={{ margin: 0 }}><h1>অর্ডার #{bnNum(o.order_no)}</h1><span>{o.page_name || o.service_name}</span></div>
-          <div className="copy" style={{ gap: 8 }}>
-            {['pending', 'accepted'].includes(o.status) && <Link href={`/orders/${o.id}/edit`} className="od-btn">✏ এডিট</Link>}
-            <Link href={`/orders/new?from=${o.id}`} className="od-btn"><Icon name="refresh" size={18} />আবার অর্ডার</Link>
-          </div>
+        <OdHero o={o} back="/orders" backLabel="আমার অর্ডার" />
+
+        <div className="oda">
+          {editable ? <Link href={`/orders/${o.id}/edit`} className="oda-b"><span>✏</span>এডিট</Link> : <span className="oda-b dim" title="এড রানিং শুরু হওয়ায় আর এডিট করা যায় না"><span>🔒</span>এডিট</span>}
+          <Link href={`/support/new?o=${o.id}`} className="oda-b"><span>💬</span>সাপোর্ট</Link>
+          {left > 0.009 && !waiting && o.total_bdt != null ? <a href="#pay" className="oda-b hot"><span>💳</span>পেমেন্ট</a>
+            : o.total_bdt != null ? <a href={`/invoice/${o.id}`} className="oda-b"><span>🧾</span>ইনভয়েস</a> : <span className="oda-b dim"><span>🧾</span>ইনভয়েস</span>}
+          <Link href={`/orders/new?from=${o.id}`} className="oda-b"><span>🔃</span>আবার</Link>
+          <OdMenu>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">🟢 WhatsApp-এ জিজ্ঞেস করুন</a>
+            {o.total_bdt != null && <a href={`/invoice/${o.id}`}>🧾 ইনভয়েস দেখুন</a>}
+            {o.total_bdt != null && <ShareLink url={`/invoice/${o.id}`} title={`ইনভয়েস ${o.invoice_no || ''}`} className="" />}
+          </OdMenu>
         </div>
-        <Link href="/orders" className="od-back">‹ আমার অর্ডার</Link>
 
+        {sp?.new && <div className="alert ok">অর্ডার সফল হয়েছে! অর্ডার নম্বর #{bnNum(o.order_no)}।</div>}
         {sp?.edited && <div className="alert ok">অর্ডারের পরিবর্তন সেভ হয়েছে।</div>}
-        {['pending', 'accepted'].includes(o.status) && !sp?.edited && <div className="alert info">এড রানিং শুরু হওয়ার আগ পর্যন্ত এই অর্ডার ও পেমেন্টের তথ্য <Link href={`/orders/${o.id}/edit`}>এডিট করতে পারবেন</Link>।</div>}
-        {sp?.new && <div className="alert ok">অর্ডার সফল হয়েছে! অর্ডার নম্বর #{o.order_no}।{o.quote_status === 'pending' ? ' দাম ঠিক করে আমরা জানাব।' : o.pay_later ? ' বাকিতে নেওয়া হয়েছে।' : ' পেমেন্ট যাচাইয়ের পর কাজ শুরু হবে।'}</div>}
-        {waiting && <div className="alert warn">এই অর্ডারের পেমেন্ট যাচাইয়ের অপেক্ষায় আছে।{['pending', 'accepted'].includes(o.status) && <> TrxID বা নম্বর ভুল হলে <Link href={`/orders/${o.id}/edit`}>ঠিক করে দিন</Link>।</>}</div>}
 
-        <section className="od-card od-sum">
-          <div>
-            <small>{when(o.created_at)}</small>
-            <h2>{o.service_name}</h2>
-            <div className="od-pills">
-              <em className={`s-${o.status}`}>● {STATUS[o.status]?.label}</em>
-              {o.total_bdt != null && (left > 0.009 ? <em className="due">● বাকি · {money(left)}</em> : <em className="paid">● পরিশোধিত</em>)}
-            </div>
+        <section className={`od-card odn ${next.tone}`}>
+          <div className="odn-ic">{next.icon}</div>
+          <div className="odn-body">
+            <b>{next.title}</b>
+            {next.text && <p>{next.text}</p>}
+            {next.link && <a href={next.link[0]} className="odn-link">{next.link[1]} ›</a>}
           </div>
-          <div className="od-amt"><b>{o.total_bdt == null ? 'কোটেশন বাকি' : money(total)}</b>{left > 0.009 && <small>বকেয়া {money(left)}</small>}</div>
         </section>
 
-        <section className="od-card">
-          <h2>অর্ডারের অগ্রগতি</h2>
-          {o.status === 'cancelled' ? <p className="oc-cancel">এই অর্ডার বাতিল করা হয়েছে।</p> : (
+        {o.status !== 'cancelled' && (
+          <section className="od-card">
             <div className="oc-steps big">
               {STEPS.map((s, i) => {
                 const isLive = i === 2 && live;
                 return <span key={s} className={`${i < step || (i === step && !isLive) ? 'done' : ''} ${i === step ? 'cur' : ''}`}>{isLive ? <RunBar start={o.run_start} end={o.run_end} paused={o.status === 'off' ? o.paused_at : null} /> : <i />}{s}</span>;
               })}
             </div>
-          )}
-          {(o.status === 'running' || o.status === 'off') && o.run_end && (
-            <div className="od-run">
-              <b>{o.status === 'off' ? 'এড এখন থেমে আছে' : 'এড চলছে'} · শেষ হবে <span>{when(o.run_end)}</span></b>
-              {o.run_start && <small>শুরু: {when(o.run_start)} · সময় শেষে অর্ডার নিজে থেকে সম্পন্ন হবে।</small>}
-            </div>
-          )}
-        </section>
-
-        <section className="od-card">
-          <h2>পেমেন্ট</h2>
-          <dl className="od-kv">
-            <dt>মোট</dt><dd>{o.total_bdt == null ? 'কোটেশন বাকি' : money(total)}</dd>
-            <dt>পরিশোধিত</dt><dd>{money(paid)}</dd>
-            <dt>বকেয়া</dt><dd className={left > 0.009 ? 't-bad' : ''}>{money(left)}</dd>
-            <dt>মাধ্যম</dt><dd>{lastPay ? METHOD[lastPay.method] || lastPay.method : o.pay_later ? 'বাকি (Pay Later)' : '—'}</dd>
-            {o.pay_later && o.due_date && <><dt>পরিশোধের শেষ তারিখ</dt><dd>{day(o.due_date)}</dd></>}
-          </dl>
-          <OrderPayments rows={payRows} />
-          {mine.length > 0 && (
-            <div style={{ marginTop: 16 }}>
-              <PayTogether orders={mine} pay={pay?.value} single />
-              {Number(sum?.wallet) > 0 && <WalletPay orderId={o.id} balance={Number(sum.wallet)} />}
-            </div>
-          )}
-        </section>
-
-        <section className="od-card">
-          <h2>অর্ডারের তথ্য</h2>
-          <dl className="od-kv">
-            <dt>সার্ভিস</dt><dd>{o.service_name}</dd>
-            {o.budget_usd != null && <><dt>ডলার বাজেট</dt><dd>${Number(o.budget_usd).toFixed(2)}{o.spent_usd != null ? ` (খরচ $${Number(o.spent_usd).toFixed(2)})` : ''}</dd></>}
-            {o.rate_bdt_per_usd != null && <><dt>রেট</dt><dd>{money(o.rate_bdt_per_usd)} / ডলার</dd></>}
-            {o.duration_days != null && <><dt>সময়কাল</dt><dd>{o.duration_days} দিন</dd></>}
-            {o.page_name && <><dt>ফেসবুক পেজ</dt><dd>{o.page_name}</dd></>}
-            {o.post_url && <><dt>পোস্ট লিংক</dt><dd className="od-links"><a href={o.post_url} target="_blank" rel="noopener noreferrer">খুলুন</a><CopyText text={o.post_url} /></dd></>}
-            {o.customer_note && <><dt>আপনার নোট</dt><dd style={{ whiteSpace: 'pre-line' }}>{o.customer_note}</dd></>}
-            {o.admin_note && <><dt>অ্যাডমিনের নোট</dt><dd>{o.admin_note}</dd></>}
-          </dl>
-        </section>
-
-        {o.post_url && <section className="od-card"><h2>ফেসবুক পোস্টের প্রিভিউ</h2><PostPreview url={o.post_url} /></section>}
-
-        {o.total_bdt != null && (
-          <section className="od-card">
-            <div className="panel-h" style={{ marginBottom: 12 }}><h2 style={{ margin: 0 }}>ইনভয়েস</h2><span className="mono muted">{o.invoice_no}</span></div>
-            <div className="od-btnrow">
-              <a className="od-btn" href={`/invoice/${o.id}`}><Icon name="print" size={18} />দেখুন / প্রিন্ট</a>
-              <ShareLink url={`/invoice/${o.id}`} title={`ইনভয়েস ${o.invoice_no || ''}`} />
-            </div>
           </section>
         )}
 
-        <section className="od-card">
-          <h2>অর্ডারের ইতিহাস</h2>
-          <ul className="timeline">
-            {(events || []).map((e) => <li key={e.id}><b>{e.to_status ? STATUS[e.to_status]?.label : 'আপডেট'}</b> <span className="muted">{when(e.created_at)}</span>{e.note && <div className="muted">{e.note}</div>}</li>)}
-          </ul>
-        </section>
-
-        <div className="od-btnrow" style={{ marginBottom: 20 }}>
-          <a className="od-btn wa" href={WHATSAPP} target="_blank" rel="noopener noreferrer"><Icon name="bubble" size={18} />হোয়াটসঅ্যাপে জিজ্ঞেস করুন</a>
-          <Link className="od-btn" href="/support"><Icon name="chat" size={18} />সাপোর্টে লিখুন</Link>
-        </div>
+        <OdTabs initial={sp?.tab} tabs={[
+          { key: 'info', label: 'বিবরণ', content: details },
+          { key: 'pay', label: 'পেমেন্ট', badge: left > 0.009 && !waiting && o.total_bdt != null ? 'বাকি' : waiting ? '!' : null, badgeTone: 'warn', content: payments },
+          { key: 'chat', label: 'আলোচনা', badge: unreadTalk || (tickets.length ? String(tickets.length) : null), badgeTone: unreadTalk ? 'hot' : '', content: <OdTalk tickets={tickets} me={user.id} newHref={`/support/new?o=${o.id}`} /> },
+          { key: 'log', label: 'ইতিহাস', content: <OdHistory events={events} /> },
+        ]} />
       </main>
     </>
   );
