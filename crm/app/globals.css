@@ -423,7 +423,10 @@ body:has(.sidebar) .wrap { max-width: 1200px; }
 .pc-f small { color: var(--muted); } .pc-f span { display: flex; gap: 6px; }
 @media (max-width: 640px) {
   .ph h1 { font-size: 1.6rem; }
-  .searchbar { flex-wrap: wrap; padding: 6px 6px 6px 14px; } .searchbar select { width: 100%; }
+  .searchbar { flex-wrap: nowrap; gap: 6px; padding: 4px 4px 4px 12px; margin-bottom: 12px; border-radius: 14px; }
+  .searchbar svg { flex: none; width: 18px; height: 18px; }
+  .searchbar input[name="q"] { flex: 1 1 50%; min-width: 0; padding: 10px 2px; font-size: .92rem; }
+  .searchbar select { flex: 0 0 46%; width: 46%; min-width: 0; padding: 9px 8px; font-size: .88rem; border-radius: 10px; }
   .inv-stats { grid-template-columns: 1fr 1fr; } .inv-stats .stat b { font-size: 1.3rem; }
 }
 /* in-app notification pop-up */
