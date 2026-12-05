@@ -5,6 +5,7 @@ import { ROLE_LABEL, PERMS, PERM_LABEL } from '@/lib/perms';
 import { presence } from '@/lib/chatTime';
 import { bnNum } from '@/lib/format';
 import { InviteForm, StaffRow, ApprovalCard } from './client';
+import SettingsTabs from '@/components/SettingsTabs';
 import { cancelInvite, saveSupportName } from './actions';
 
 export const metadata = { title: 'টিম ও পদ | MAS CRM' };
@@ -50,9 +51,9 @@ export default async function Team({ searchParams }) {
 
   return (
     <>
-      <TopBar profile={profile} active="/admin/team" />
+      <TopBar profile={profile} active="/admin/settings" />
       <main className="wrap">
-        <div className="ph"><h1>টিম ও পদ</h1><span>{bnNum(team.length)} জন সদস্য</span></div>
+        <SettingsTabs active="team" />
         <nav className="chipnav">
           {TABS.map(([k, l]) => <Link key={k} href={`/admin/team?tab=${k}`} className={tab === k ? 'on' : ''}>{l}{count[k] ? <em className={k === 'approvals' && pending.length ? 'hot' : ''}>{bnNum(count[k])}</em> : null}</Link>)}
           <Link href="/admin/activity">কার্যকলাপ ↗</Link>

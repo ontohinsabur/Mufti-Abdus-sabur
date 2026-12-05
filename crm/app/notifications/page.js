@@ -5,6 +5,7 @@ import TopBar from '@/components/TopBar';
 import PushToggle from '@/components/PushToggle';
 import { markAllRead } from './actions';
 import { bnDate } from '@/lib/format';
+import SettingsTabs from '@/components/SettingsTabs';
 
 export default async function Notifications() {
   const { supabase, user, profile } = await getSession();
@@ -13,9 +14,9 @@ export default async function Notifications() {
   const unread = (list || []).filter((n) => !n.read_at).length;
   return (
     <>
-      <TopBar profile={profile} active="/notifications" />
+      <TopBar profile={profile} active={profile?.role === 'admin' ? '/admin/settings' : '/notifications'} />
       <main className="wrap narrow">
-        <h1>নোটিফিকেশন</h1>
+        {profile?.role === 'admin' ? <SettingsTabs active="notify" /> : <h1>নোটিফিকেশন</h1>}
         <PushToggle />
         <div className="card">
           <div className="row" style={{ border: 0, padding: 0, marginBottom: 8 }}><h2 style={{ margin: 0 }}>সাম্প্রতিক</h2>

@@ -3,6 +3,8 @@ import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import OrderCard from '@/components/OrderCard';
 import { bnNum } from '@/lib/format';
+import SettingsTabs from '@/components/SettingsTabs';
+import { isSuper } from '@/lib/perms';
 import Pager, { paginate } from '@/components/Pager';
 
 export const metadata = { title: 'আমার কাজ | MAS CRM' };
@@ -23,9 +25,9 @@ export default async function MyWork({ searchParams }) {
   const cnt = { open: (open || []).length, done: (done || []).length, cust: (custs || []).length };
   return (
     <>
-      <TopBar profile={profile} active="/admin/my" />
+      <TopBar profile={profile} active={isSuper(profile) ? '/admin/settings' : '/admin/my'} />
       <main className="wrap">
-        <div className="ph"><h1>আমার কাজ</h1><span>আপনার দায়িত্বে থাকা অর্ডার ও কাস্টমার</span></div>
+        {isSuper(profile) ? <SettingsTabs active="my" /> : <div className="ph"><h1>আমার কাজ</h1><span>আপনার দায়িত্বে থাকা অর্ডার ও কাস্টমার</span></div>}
         <div className="cp-chips" style={{ marginBottom: 14 }}>
           {TABS.map(([k, l]) => <Link key={k} href={`/admin/my?tab=${k}`} className={tab === k ? 'on' : ''}>{l} · {bnNum(cnt[k])}</Link>)}
         </div>

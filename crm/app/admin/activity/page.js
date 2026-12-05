@@ -4,6 +4,7 @@ import TopBar from '@/components/TopBar';
 import AutoSelect from '@/components/AutoSelect';
 import { ROLE_LABEL } from '@/lib/perms';
 import { bnNum } from '@/lib/format';
+import SettingsTabs from '@/components/SettingsTabs';
 import Pager, { paginate } from '@/components/Pager';
 
 export const metadata = { title: 'কার্যকলাপ | MAS CRM' };
@@ -35,9 +36,9 @@ export default async function Activity({ searchParams }) {
   let last = '';
   return (
     <>
-      <TopBar profile={profile} active="/admin/activity" />
+      <TopBar profile={profile} active="/admin/settings" />
       <main className="wrap">
-        <div className="ph"><h1>কার্যকলাপ</h1><span>কে কখন কী করেছে</span></div>
+        <SettingsTabs active="activity" />
         <form className="searchbar act-f">
           <AutoSelect name="u" value={sp.u || ''} options={[['', 'সবাই'], ...(team || []).map((m) => [m.id, `${m.full_name || m.email} (${ROLE_LABEL[m.role]})`])]} />
           <AutoSelect name="k" value={kind} options={KIND} />

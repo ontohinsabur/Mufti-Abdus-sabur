@@ -33,6 +33,7 @@ export default async function TopBar({ profile, active }) {
     chatUnread = (tk || []).filter((t) => { const r = admin ? t.admin_read_at : t.customer_read_at; return t.last_sender && (!r || new Date(r) < new Date(t.last_message_at)); }).length;
     unread = count || 0;
     if (admin) links = menuFor(profile, orderMenu(menu.data?.value?.order));
+    if (admin && profile.role !== 'admin') links = [links[0], ['/admin/my', 'আমার কাজ', 'check'], ...links.slice(1)];
   } else if (admin) links = menuFor(profile, orderMenu());
   const name = profile?.full_name || profile?.email || '';
   const ini = (name.trim().slice(0, 2) || 'M').toUpperCase();

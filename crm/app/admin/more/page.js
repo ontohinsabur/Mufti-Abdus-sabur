@@ -20,15 +20,12 @@ const DAILY = [
   ['/admin/wallet', 'ব্যালেন্স ও ফেরত', 'pay', 'blue'],
   ['/admin/sms', 'SMS লেনদেন', 'phone', 'green'],
   ['/admin/support', 'সাপোর্ট', 'chat', 'rose'],
-  ['/notifications', 'নোটিফিকেশন', 'bell', 'blue'],
   ['/admin/reports', 'রিপোর্ট', 'chart', 'teal'],
 ];
 const SETUP = [
   ['/admin/services', 'সার্ভিস', 'tag', 'green'],
   ['/admin/notices', 'বিজ্ঞপ্তি', 'mega', 'amber'],
   ['/admin/settings?tab=payment', 'পেমেন্ট সেটিং', 'pay', 'blue'],
-  ['/admin/team', 'টিম ও পদ', 'users', 'violet'],
-  ['/admin/activity', 'কার্যকলাপ', 'clock', 'teal'],
   ['/admin/settings', 'সেটিংস', 'gear', 'slate'],
 ];
 
@@ -41,7 +38,7 @@ export default async function More() {
         <h1 className="page-title">আরও</h1>
         <p className="muted" style={{ marginTop: -6 }}>সব অপশন এক জায়গায়</p>
         <h3 className="sec-h">প্রতিদিনের কাজ</h3>
-        <div className="tiles">{DAILY.filter(([h]) => can(profile, P[h])).map(([h, l, i, t]) => <Tile key={h} href={h} label={l} icon={i} tone={t} />)}</div>
+        <div className="tiles">{DAILY.filter(([h]) => can(profile, P[h]) && !(h === '/admin/my' && profile.role === 'admin')).map(([h, l, i, t]) => <Tile key={h} href={h} label={l} icon={i} tone={t} />)}</div>
         <h3 className="sec-h">সেটআপ ও কনটেন্ট</h3>
         <div className="tiles">{SETUP.filter(([h]) => can(profile, P[h])).map(([h, l, i, t]) => <Tile key={h} href={h} label={l} icon={i} tone={t} />)}</div>
         <div className="card more-foot">

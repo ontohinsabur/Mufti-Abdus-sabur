@@ -3,7 +3,6 @@ export const ADMIN_MENU = [
   ['/admin', 'হোম', 'home'],
   ['/admin/orders/new', 'নতুন অর্ডার', 'plus'],
   ['/admin/orders', 'অর্ডার', 'orders'],
-  ['/admin/my', 'আমার কাজ', 'check'],
   ['/admin/payments', 'পেমেন্ট', 'pay'],
   ['/admin/payments?tab=record', 'একসাথে পেমেন্ট', 'check'],
   ['/admin/customers', 'কাস্টমার', 'users'],
@@ -14,12 +13,9 @@ export const ADMIN_MENU = [
   ['/admin/wallet', 'ব্যালেন্স ও ফেরত', 'wallet'],
   ['/admin/sms', 'SMS লেনদেন', 'phone'],
   ['/admin/support', 'সাপোর্ট', 'chat'],
-  ['/notifications', 'নোটিফিকেশন', 'bell'],
   ['/admin/reports', 'রিপোর্ট', 'chart'],
   ['/admin/services', 'সার্ভিস ও দাম', 'tag'],
   ['/admin/notices', 'বিজ্ঞপ্তি', 'mega'],
-  ['/admin/team', 'টিম ও পদ', 'users'],
-  ['/admin/activity', 'কার্যকলাপ', 'clock'],
   ['/admin/settings', 'সেটিংস', 'gear'],
 ];
 
