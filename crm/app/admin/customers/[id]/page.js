@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
-import OrderList from '@/components/OrderList';
+import OrderCard from '@/components/OrderCard';
+import Pager, { paginate } from '@/components/Pager';
 import Rates from './rates';
 import WaButton from '@/components/WaButton';
 import LedgerView from '@/components/LedgerView';
@@ -30,7 +31,7 @@ export default async function Customer({ params, searchParams }) {
     supabase.from('services').select('*').order('sort'),
     supabase.from('customer_rates').select('*').eq('customer_id', id),
     supabase.from('facebook_pages').select('*').eq('customer_id', id).eq('archived', false).order('name'),
-    supabase.from('orders').select('*').eq('customer_id', id).order('created_at', { ascending: false }).limit(50),
+    supabase.from('orders').select('*, profiles!orders_customer_id_fkey(full_name, email, phone, whatsapp, status, role)').eq('customer_id', id).order('created_at', { ascending: false }).limit(1000),
     supabase.from('orders').select('*', { count: 'exact', head: true }).eq('customer_id', id).neq('status', 'cancelled'),
     supabase.from('presence').select('last_seen_at').eq('user_id', id).maybeSingle(),
   ]);
@@ -46,6 +47,7 @@ export default async function Customer({ params, searchParams }) {
   const [stLabel, stTone] = ST[c.status] || [c.status, ''];
   const joined = new Date(c.created_at).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
   const due = Number(sum?.due || 0);
+  const opg = paginate(orders || [], sp, 10);
 
   const statusForms = (cls = '') => [['approved', '✔ অনুমোদন দিন'], ['rejected', '✕ বাতিল করুন'], ['pending', '⏳ অপেক্ষমাণে রাখুন']]
     .filter(([to]) => to !== c.status)
@@ -115,7 +117,12 @@ export default async function Customer({ params, searchParams }) {
         </section>
 
         <OdTabs initial={sp.tab} tabs={[
-          { key: 'orders', label: 'অর্ডার', badge: orderCount ? bnNum(orderCount) : null, content: <OrderList orders={orders} base="/admin/orders" reorderBase="/admin/orders/new" /> },
+          { key: 'orders', label: 'অর্ডার', badge: orderCount ? bnNum(orderCount) : null, content: (
+            !opg.rows.length ? <div className="chat-empty">📦<p>এই কাস্টমারের এখনো কোনো অর্ডার নেই।</p></div> : (<>
+              <div className="oc-grid">{opg.rows.map((o) => <OrderCard key={o.id} o={o} />)}</div>
+              <Pager page={opg.page} pages={opg.pages} base={`/admin/customers/${c.id}`} sp={{ ...sp, tab: 'orders' }} hash="orders" />
+            </>)
+          ) },
           { key: 'ledger', label: 'হিসাব', badge: due > 0.009 ? 'বাকি' : null, badgeTone: 'warn', content: <LedgerView ledger={ledger} orderBase="/admin/orders" /> },
           { key: 'wallet', label: 'ব্যালেন্স', content: (<><div className="card"><h2>ব্যালেন্স সমন্বয়</h2><AdjustForm customerId={c.id} /></div><WalletView tx={tx} requests={wreq} /></>) },
           { key: 'settings', label: 'সেটিংস', content: (

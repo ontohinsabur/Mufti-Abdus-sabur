@@ -12,7 +12,7 @@ export default function OdTabs({ tabs, initial }) {
       setOn(h);
       if (scroll) setTimeout(() => document.querySelector('.odt')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
     };
-    read(false);
+    read(true);
     const onHash = () => read(true);
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
