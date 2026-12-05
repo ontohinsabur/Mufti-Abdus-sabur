@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
-import StatusBadge from '@/components/StatusBadge';
 import OrderList from '@/components/OrderList';
 import Rates from './rates';
 import WaButton from '@/components/WaButton';
@@ -12,19 +11,28 @@ import { PayLaterForm, AdjustForm } from '@/components/AdminMoney';
 import { buildLedger } from '@/lib/money';
 import { bnNum } from '@/lib/format';
 import VerifiedBadge from '@/components/VerifiedBadge';
+import OdTabs from '@/components/od/Tabs';
+import OdMenu from '@/components/od/Menu';
+import CustPages from '@/components/CustPages';
+import { initials, presence } from '@/lib/chatTime';
 import { setStatus } from '../../actions';
 import CustomerEdit from './edit';
 
-export default async function Customer({ params }) {
+const tk = (x) => '৳' + Math.round(Number(x || 0)).toLocaleString('en-US');
+const ST = { approved: ['অনুমোদিত', 'ok'], pending: ['অনুমোদনের অপেক্ষায়', 'warn'], rejected: ['বাতিল', 'bad'] };
+
+export default async function Customer({ params, searchParams }) {
   const { supabase, profile } = await requireAdmin();
-  const { id } = await params;
+  const { id } = await params; const sp = (await searchParams) || {};
   const { data: c } = await supabase.from('profiles').select('*').eq('id', id).maybeSingle();
   if (!c) notFound();
-  const [{ data: services }, { data: rates }, { data: pages }, { data: orders }] = await Promise.all([
+  const [{ data: services }, { data: rates }, { data: pages }, { data: orders }, { count: orderCount }, { data: pres }] = await Promise.all([
     supabase.from('services').select('*').order('sort'),
     supabase.from('customer_rates').select('*').eq('customer_id', id),
     supabase.from('facebook_pages').select('*').eq('customer_id', id).eq('archived', false).order('name'),
     supabase.from('orders').select('*').eq('customer_id', id).order('created_at', { ascending: false }).limit(50),
+    supabase.from('orders').select('*', { count: 'exact', head: true }).eq('customer_id', id).neq('status', 'cancelled'),
+    supabase.from('presence').select('last_seen_at').eq('user_id', id).maybeSingle(),
   ]);
   const [{ data: sum }, ledger, { data: tx }, { data: wreq }] = await Promise.all([
     supabase.rpc('customer_summary', { p_customer: id }).single(),
@@ -32,43 +40,97 @@ export default async function Customer({ params }) {
     supabase.from('wallet_tx').select('*').eq('customer_id', id).order('created_at', { ascending: false }).limit(100),
     supabase.from('wallet_requests').select('*').eq('customer_id', id).order('created_at', { ascending: false }).limit(20),
   ]);
+  const name = c.full_name || c.email || '(নাম নেই)';
+  const phone = c.whatsapp || c.phone;
+  const st = presence(pres?.last_seen_at);
+  const [stLabel, stTone] = ST[c.status] || [c.status, ''];
+  const joined = new Date(c.created_at).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
+  const due = Number(sum?.due || 0);
+
+  const statusForms = (cls = '') => [['approved', '✔ অনুমোদন দিন'], ['rejected', '✕ বাতিল করুন'], ['pending', '⏳ অপেক্ষমাণে রাখুন']]
+    .filter(([to]) => to !== c.status)
+    .map(([to, label]) => (
+      <form key={to} action={setStatus}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="status" value={to} />
+        <button className={`${cls} ${to === 'rejected' ? 't-bad' : ''}`}>{label}</button></form>
+    ));
+
   return (
     <>
       <TopBar profile={profile} active="/admin/customers" />
-      <main className="wrap" style={{ maxWidth: 900 }}>
-        <div className="card">
-          <h1>{c.full_name || '(নাম নেই)'}<VerifiedBadge profile={c} size={20} /> <StatusBadge status={c.status} /></h1>
-          <p className="muted">{c.email}{c.phone ? ` · ${c.phone}` : ''}{c.whatsapp ? ` · WhatsApp ${c.whatsapp}` : ''}</p>
-          <p className="muted">পেজ: {(pages || []).map((p) => p.name).join(', ') || 'নেই'}</p>
-          <Link className="btn sm" href={`/admin/orders/new?customer=${c.id}`}>+ এই গ্রাহকের জন্য অর্ডার</Link>{' '}
-          <WaButton number={c.whatsapp || c.phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}`} />{' '}
-          <Link className="btn sm ghost" href={`/admin/support/new?c=${c.id}`}>✉ CRM-এ মেসেজ দিন</Link>
-        </div>
-        <CustomerEdit c={c} />
-        <div className="card">
-          <h2>অ্যাকাউন্টের অবস্থা</h2>
-          <p className="muted">{c.status === 'approved' ? 'অনুমোদিত, নামের পাশে নীল ব্যাজ দেখাচ্ছে।' : c.status === 'pending' ? 'অনুমোদনের অপেক্ষায় আছে।' : 'বাতিল করা হয়েছে।'}</p>
-          <div className="actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {[['approved', 'ok', '✔ অনুমোদন দিন'], ['rejected', 'bad', 'বাতিল'], ['pending', 'ghost', 'অপেক্ষমাণে রাখুন']].filter(([to]) => to !== c.status).map(([to, cls, label]) => (
-              <form key={to} action={setStatus}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="status" value={to} /><button className={`btn sm ${cls}`}>{label}</button></form>
-            ))}
+      <main className="wrap od" style={{ maxWidth: 900 }}>
+        <section className="odh cph">
+          <div className="odh-top">
+            <Link href="/admin/customers" className="odh-back">‹ সব কাস্টমার</Link>
+            <small>যোগ দিয়েছেন {joined}</small>
           </div>
+          <div className="cph-main">
+            <span className={`chat-av cph-av ${st.online ? 'on' : 'off'}`}>{initials(name)}</span>
+            <div className="cph-info">
+              <h1>{name}<VerifiedBadge profile={c} size={20} /></h1>
+              <div className="od-pills"><em className={`cph-st ${stTone}`}>● {stLabel}</em>{c.pay_later_enabled && <em className="due">Pay Later</em>}</div>
+              <small className={st.online ? 'is-on cph-seen' : 'cph-seen'}>{st.text}</small>
+            </div>
+          </div>
+          <div className="cph-contact">
+            {c.phone && <a href={`tel:${c.phone}`}>📞 {c.phone}</a>}
+            {c.whatsapp && c.whatsapp !== c.phone && <span>🟢 {c.whatsapp}</span>}
+            <span className="cph-mail">✉ {c.email}</span>
+          </div>
+          <div className="odh-money cph-money">
+            <div><small>মোট অর্ডার</small><b>{bnNum(orderCount || 0)}টি</b></div>
+            <div><small>বকেয়া</small><b className={due > 0.009 ? 't-bad' : ''}>{tk(due)}</b></div>
+            <div><small>ব্যালেন্স</small><b className="t-ok">{tk(sum?.wallet)}</b></div>
+            <div><small>যাচাই বাকি</small><b>{tk(sum?.pending_payments)}</b></div>
+          </div>
+        </section>
+
+        <div className="oda">
+          <Link href={`/admin/orders/new?customer=${c.id}`} className="oda-b hot"><span>＋</span>অর্ডার</Link>
+          <Link href={`/admin/support/new?c=${c.id}`} className="oda-b"><span>💬</span>মেসেজ</Link>
+          {phone ? <WaButton number={phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}`} className="oda-b wa" title="WhatsApp"><span>🟢</span>WhatsApp</WaButton> : <span className="oda-b dim"><span>🟢</span>WhatsApp</span>}
+          <Link href={`/admin/payments?tab=record&customer=${c.id}`} className="oda-b"><span>💳</span>পেমেন্ট</Link>
+          <OdMenu>
+            <a href="?tab=settings#settings">✏ তথ্য এডিট</a>
+            {phone && <a href={`tel:${phone}`}>📞 কল করুন</a>}
+            <small className="odm-cap">অ্যাকাউন্টের অবস্থা</small>
+            {statusForms()}
+          </OdMenu>
         </div>
-        <div className="grid">
-          <div className="stat"><span className="muted">বকেয়া</span><b>৳{bnNum(sum?.due)}</b></div>
-          <div className="stat"><span className="muted">ওয়ালেট</span><b>৳{bnNum(sum?.wallet)}</b></div>
-          <div className="stat"><span className="muted">যাচাই বাকি</span><b>৳{bnNum(sum?.pending_payments)}</b></div>
-        </div>
-        <p style={{ marginTop: 12 }}><Link className="btn sm" href={`/admin/payments?tab=record&customer=${c.id}`}>+ পেমেন্ট রেকর্ড</Link></p>
-        <div className="card"><h2>Pay Later (বাকি)</h2><PayLaterForm c={c} /></div>
-        <div id="rates"><Rates customerId={c.id} services={services || []} rates={rates} /></div>
-        <h2 id="ledger">হিসাবের খাতা</h2>
-        <LedgerView ledger={ledger} orderBase="/admin/orders" />
-        <h2>ওয়ালেট</h2>
-        <div className="card"><h2>ওয়ালেট সমন্বয়</h2><AdjustForm customerId={c.id} /></div>
-        <WalletView tx={tx} requests={wreq} />
-        <h2>অর্ডার</h2>
-        <OrderList orders={orders} base="/admin/orders" reorderBase="/admin/orders/new" />
+
+        {c.status !== 'approved' && (
+          <section className={`od-card odn ${c.status === 'pending' ? 'warn' : 'bad'}`}>
+            <div className="odn-ic">{c.status === 'pending' ? '⏳' : '✕'}</div>
+            <div className="odn-body">
+              <b>{c.status === 'pending' ? 'অনুমোদনের অপেক্ষায় আছে' : 'অ্যাকাউন্ট বাতিল করা হয়েছে'}</b>
+              <p>অনুমোদন না দেওয়া পর্যন্ত এই কাস্টমার অর্ডার দিতে পারবেন না।</p>
+              <div className="ods-acts">{statusForms('btn')}</div>
+            </div>
+          </section>
+        )}
+
+        <section className="od-card">
+          <h2>ফেসবুক পেজ <span className="muted" style={{ fontSize: '.9rem' }}>({bnNum((pages || []).length)}টি)</span></h2>
+          <CustPages pages={pages || []} />
+          {c.note && <div className="odnote admin" style={{ marginTop: 14 }}><small>অ্যাডমিন নোট</small><p>{c.note}</p></div>}
+        </section>
+
+        <OdTabs initial={sp.tab} tabs={[
+          { key: 'orders', label: 'অর্ডার', badge: orderCount ? bnNum(orderCount) : null, content: <OrderList orders={orders} base="/admin/orders" reorderBase="/admin/orders/new" /> },
+          { key: 'ledger', label: 'হিসাব', badge: due > 0.009 ? 'বাকি' : null, badgeTone: 'warn', content: <LedgerView ledger={ledger} orderBase="/admin/orders" /> },
+          { key: 'wallet', label: 'ব্যালেন্স', content: (<><div className="card"><h2>ব্যালেন্স সমন্বয়</h2><AdjustForm customerId={c.id} /></div><WalletView tx={tx} requests={wreq} /></>) },
+          { key: 'settings', label: 'সেটিংস', content: (
+            <div id="settings">
+              <CustomerEdit c={c} defaultOpen={sp.tab === 'settings'} />
+              <div className="card"><h2>Pay Later (বাকি)</h2><PayLaterForm c={c} /></div>
+              <div id="rates"><Rates customerId={c.id} services={services || []} rates={rates} /></div>
+              <div className="card">
+                <h2>অ্যাকাউন্টের অবস্থা</h2>
+                <p className="muted">{c.status === 'approved' ? 'অনুমোদিত — নামের পাশে নীল ব্যাজ দেখাচ্ছে, অর্ডার দিতে পারেন।' : c.status === 'pending' ? 'অনুমোদনের অপেক্ষায় আছে।' : 'বাতিল করা হয়েছে।'}</p>
+                <div className="ods-acts">{statusForms('btn ghost')}</div>
+              </div>
+            </div>
+          ) },
+        ]} />
       </main>
     </>
   );

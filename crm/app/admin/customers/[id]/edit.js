@@ -2,9 +2,9 @@
 import { useActionState, useState } from 'react';
 import { updateCustomer } from '../../actions';
 
-export default function CustomerEdit({ c }) {
+export default function CustomerEdit({ c, defaultOpen = false }) {
   const [s, act, busy] = useActionState(updateCustomer, null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="card">
       <div className="panel-h" style={{ marginBottom: open ? 12 : 0 }}><h2 style={{ margin: 0 }}>অ্যাকাউন্টের তথ্য</h2>

@@ -1230,3 +1230,21 @@ html.splash-off #mas-splash { display: none; }
 .hero-chips.dash4 > a { display: flex !important; min-width: 0; }
 .dash4 b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 1000px) { .hero-chips.dash4, .stats.dash4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* কাস্টমারের প্রোফাইল */
+.cph-main { display: flex; gap: 14px; align-items: center; }
+.cph-av { width: 68px; height: 68px; font-size: 1.4rem; }
+.cph-av.on::after, .cph-av.off::after { width: 16px; height: 16px; border-width: 3px; }
+.cph-info { flex: 1; min-width: 0; }
+.cph-info h1 { margin: 0 0 6px; font-size: 1.4rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.25; }
+.cph-st.ok { background: var(--ok-bg); color: var(--ok); } .cph-st.warn { background: var(--warn-bg); color: var(--warn); } .cph-st.bad { background: var(--bad-bg); color: var(--bad); }
+.cph-seen { display: block; margin-top: 6px; color: var(--muted); font-size: .82rem; }
+.cph-seen.is-on { color: #22c55e; font-weight: 700; }
+.cph-contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cph-contact > * { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line);
+  color: var(--text); font-size: .88rem; font-family: system-ui, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cph-money { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 700px) { .cph-money { grid-template-columns: repeat(4, 1fr); } }
+.cp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-chips span { padding: 6px 12px; border-radius: 999px; background: rgba(37,99,235,.1); border: 1px solid rgba(37,99,235,.2); font-size: .88rem; }
+.cp-chips button { padding: 6px 12px; border-radius: 999px; background: none; border: 1px dashed var(--line); color: #3b82f6; font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
