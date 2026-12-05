@@ -28,6 +28,7 @@ export default async function Dashboard() {
     ['/orders/new', 'নতুন অর্ডার', 'plus', 'blue', true],
     ['/orders', 'আমার অর্ডার', 'orders', 'navy'],
     ['/payments', due > 0 ? 'বকেয়া পরিশোধ' : 'পেমেন্ট', 'pay', 'green'],
+    ['/invoices', 'ইনভয়েস', 'invoice', 'sky'],
     ['/ledger', 'হিসাবের খাতা', 'book', 'teal'],
     ['/wallet', 'ব্যালেন্স', 'wallet', 'violet'],
     ['/support', 'সাপোর্ট', 'chat', 'rose'],

@@ -24,8 +24,11 @@ export default function InvoiceView({ o, allocs, biz, admin }) {
     <main className="inv-app">
       <style>{CSS}</style>
       <div className="inv-tools no-print">
-        <a className="inv-tbtn" href={back}>← অর্ডারে ফিরে যান</a>
-        <PrintButton />
+        <a className="inv-tbtn" href={admin ? back : '/invoices'}>← {admin ? 'অর্ডারে ফিরে যান' : 'সব ইনভয়েস'}</a>
+        <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {!admin && <a className="inv-tbtn" href={back}>অর্ডার দেখুন</a>}
+          <PrintButton label="⬇ PDF ডাউনলোড" />
+        </span>
       </div>
       <div className="inv-wm"><span>muftiabdussabur.com</span></div>
       <article className="inv-paper">

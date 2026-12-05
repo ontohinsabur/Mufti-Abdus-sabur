@@ -11,7 +11,7 @@ import { orderMenu } from '@/lib/adminMenu';
 // App shell in the old MAS CRM style: left sidebar, top actions, mobile bottom bar.
 const CUSTOMER = [
   ['/dashboard', 'হোম', 'home'], ['/orders/new', 'নতুন অর্ডার', 'plus'], ['/orders', 'অর্ডার', 'orders'],
-  ['/payments', 'পেমেন্ট', 'pay'], ['/ledger', 'হিসাবের খাতা', 'book'], ['/wallet', 'ব্যালেন্স', 'wallet'],
+  ['/payments', 'পেমেন্ট', 'pay'], ['/invoices', 'ইনভয়েস', 'invoice'], ['/ledger', 'হিসাবের খাতা', 'book'], ['/wallet', 'ব্যালেন্স', 'wallet'],
   ['/support', 'সাপোর্ট', 'chat'], ['/notifications', 'নোটিফিকেশন', 'bell'], ['/notices', 'বিজ্ঞপ্তি', 'mega'], ['/profile', 'প্রোফাইল', 'user'],
 ];
 
