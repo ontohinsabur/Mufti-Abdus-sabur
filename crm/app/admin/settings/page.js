@@ -9,7 +9,8 @@ import { AccessForm } from '../services/forms';
 import PushToggle from '@/components/PushToggle';
 import { ADMIN_MENU, orderMenu } from '@/lib/adminMenu';
 
-const TABS = [['general', 'সাধারণ'], ['payment', 'পেমেন্ট সেটিং'], ['menu', 'মেনু সাজান'], ['access', 'এক্সেস আইডি']];
+const TABS = [['general', 'সাধারণ'], ['payment', 'পেমেন্ট সেটিং'], ['menu', 'মেনু সাজান'], ['access', 'এক্সেস আইডি'], ['backup', 'ব্যাকআপ']];
+const BACKUP = [['orders', '📦 সব অর্ডার'], ['payments', '💳 সব পেমেন্ট'], ['customers', '👥 সব কাস্টমার'], ['wallet', '👛 ব্যালেন্সের লেনদেন'], ['reviews', '⭐ রিভিউ']];
 
 export default async function Settings({ searchParams }) {
   const { supabase, profile } = await requireAdmin('settings');
@@ -29,6 +30,14 @@ export default async function Settings({ searchParams }) {
       <MenuOrder kind="admin_tiles" title="⚡ হোমের দ্রুত কাজ" items={tilesNow} defaults={tileDefaults}
         hint="হোম পেজের দ্রুত কাজের ঘরগুলোর ক্রম। ⠿ ধরে টেনে বা ▲ ▼ চেপে সাজান — ওপরেরটা হোমে প্রথমে (বাম থেকে ডানে, তারপর পরের লাইনে) বসবে।" />
     </>);
+  } else if (tab === 'backup') {
+    body = (
+      <div className="card">
+        <h2>ডেটা ব্যাকআপ</h2>
+        <p className="muted">যেকোনোটায় চাপ দিলে Excel-এ খোলা যায় এমন ফাইল (CSV) নেমে যাবে। মাসে অন্তত একবার নামিয়ে নিরাপদ জায়গায় রেখে দিন।</p>
+        <div className="bk-grid">{BACKUP.map(([k, l]) => <a key={k} href={`/admin/export?t=${k}`} className="bk-btn">{l}<small>⬇ ডাউনলোড</small></a>)}</div>
+      </div>
+    );
   } else if (tab === 'access') {
     const { data: acc } = await supabase.from('settings').select('value').eq('key', 'access_id').maybeSingle();
     body = <AccessForm v={acc?.value} />;

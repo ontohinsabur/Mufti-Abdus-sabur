@@ -10,6 +10,7 @@ import { CopyText, ShareLink, PostPreview } from '@/components/OrderBits';
 import { METHOD } from '@/lib/methods';
 import OrderPayments, { PAY_SELECT } from '@/components/OrderPayments';
 import { orderText } from '@/lib/orderText';
+import { waOrder, waRenew, waInvoice, waDue } from '@/lib/waText';
 import { StatusPanel, UnusedPanel } from './controls';
 import OdHero from '@/components/od/Hero';
 import OdTabs from '@/components/od/Tabs';
@@ -23,6 +24,7 @@ import { STATUS, bnNum } from '@/lib/format';
 import { can } from '@/lib/perms';
 import { staffList } from '@/lib/staff';
 import AssignBox from '@/components/AssignBox';
+import ReviewBox from '@/components/ReviewBox';
 
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const when = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Dhaka' });
@@ -39,7 +41,7 @@ export default async function AdminOrder({ params, searchParams }) {
   const { id } = await params; const sp = await searchParams;
   const { data: o } = await supabase.from('orders').select('*, profiles!orders_customer_id_fkey(id, full_name, email, phone, whatsapp, status, role)').eq('id', id).maybeSingle();
   if (!o) notFound();
-  const [{ data: events }, { data: allocs }, { data: payRows }, tickets, { data: pres }, staff, { data: pendCancel }] = await Promise.all([
+  const [{ data: events }, { data: allocs }, { data: payRows }, tickets, { data: pres }, staff, { data: pendCancel }, { data: review }] = await Promise.all([
     supabase.from('order_events').select('*').eq('order_id', id).order('created_at'),
     supabase.from('payment_allocations').select('amount, payments!inner(method, status, created_at)').eq('order_id', id).eq('payments.status', 'verified'),
     supabase.from('payment_allocations').select(PAY_SELECT).eq('order_id', id),
@@ -47,6 +49,7 @@ export default async function AdminOrder({ params, searchParams }) {
     supabase.from('presence').select('last_seen_at').eq('user_id', o.customer_id).maybeSingle(),
     staffList(supabase),
     supabase.from('approval_requests').select('id').eq('kind', 'cancel_order').eq('target', id).eq('status', 'pending').maybeSingle(),
+    supabase.from('order_reviews').select('rating, comment').eq('order_id', id).maybeSingle(),
   ]);
   const c = o.profiles || {};
   const phone = can(profile, 'customers.contact') ? c.whatsapp || c.phone : null;
@@ -59,7 +62,7 @@ export default async function AdminOrder({ params, searchParams }) {
   const verifiedPays = (payRows || []).map((r) => r.payments).filter((p) => p?.status === 'verified');
   const waiting = (payRows || []).some((r) => r.payments?.status === 'submitted');
   const copyText = orderText(o, c, { pays: verifiedPays });
-  const sendText = orderText(o, c, { pays: verifiedPays, greet: true });
+  const sendText = waOrder(o, c, { pays: verifiedPays });
   const invUrl = `/invoice/${o.id}`;
   const unreadTalk = tickets.filter((t) => t.last_sender && t.last_sender !== user.id && (!t.admin_read_at || new Date(t.admin_read_at) < new Date(t.last_message_at))).length;
 
@@ -111,7 +114,7 @@ export default async function AdminOrder({ params, searchParams }) {
           <div className="od-btnrow">
             <a className="od-btn" href={invUrl}><Icon name="print" size={18} />দেখুন / প্রিন্ট</a>
             {phone && <WaButton number={phone} className="od-btn" title="WhatsApp"
-              text={`আসসালামু আলাইকুম ${c.full_name || ''}\nআপনার অর্ডার #${o.order_no}-এর ইনভয়েস (${o.invoice_no || ''}): মোট ${money(total)}${due > 0 ? `, বাকি ${money(due)}` : ', পরিশোধিত'}।`}><Icon name="bubble" size={18} />WhatsApp-এ পাঠান</WaButton>}
+              text={waInvoice(o, c)}><Icon name="bubble" size={18} />WhatsApp-এ পাঠান</WaButton>}
             <ShareLink url={invUrl} title={`ইনভয়েস ${o.invoice_no || ''}`} />
           </div>
         </section>
@@ -134,6 +137,8 @@ export default async function AdminOrder({ params, searchParams }) {
             <CopyText text={copyText} label="📋 বিস্তারিত কপি" className="" />
             {manage && <Link href={`/admin/orders/new?from=${o.id}`}>🔃 আবার অর্ডার</Link>}
             {phone && <a href={`tel:${phone}`}>📞 কল করুন</a>}
+            {phone && o.status === 'running' && <WaButton number={phone} text={waRenew(o, c)} className="">⏳ রিনিউয়ের মেসেজ</WaButton>}
+            {phone && due > 0.009 && <WaButton number={phone} text={waDue(c, { amount: due, orders: [o], dueDate: o.due_date })} className="">💰 বাকির রিমাইন্ডার</WaButton>}
             <Link href={`/admin/customers/${o.customer_id}`}>👤 কাস্টমারের প্রোফাইল</Link>
             {o.total_bdt != null && <ShareLink url={invUrl} title={`ইনভয়েস ${o.invoice_no || ''}`} className="" />}
           </OdMenu>
@@ -157,6 +162,7 @@ export default async function AdminOrder({ params, searchParams }) {
           )}
         </StatusPanel>
 
+        <ReviewBox review={review} admin />
         <AssignBox id={o.id} current={o.assigned_to} staff={staff} canEdit={manage} />
 
         <OdTabs initial={sp?.tab} tabs={[

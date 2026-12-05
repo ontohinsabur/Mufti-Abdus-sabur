@@ -7,6 +7,7 @@ import RunBar from './RunBar';
 import VerifiedBadge from './VerifiedBadge';
 import { bnNum } from '@/lib/format';
 import { orderText } from '@/lib/orderText';
+import { waOrder, waRenew } from '@/lib/waText';
 
 const STEPS = ['গ্রহণ', 'গৃহীত', 'এড রানিং', 'সম্পন্ন'];
 const STEP = { pending: 0, accepted: 1, running: 2, off: 2, completed: 3 };
@@ -69,7 +70,7 @@ export default function OrderCard({ o, admin = true }) {
         <CopyButton text={orderText(o, admin ? c : {})} title="অর্ডারের বিস্তারিত কপি" />
         {admin && (c.whatsapp || c.phone) && (
           <WaButton number={c.whatsapp || c.phone} className="oc-ic" title="হোয়াটসঅ্যাপ"
-            text={orderText(o, c, { greet: true })}>
+            text={o.status === 'running' && o.run_end && new Date(o.run_end) - Date.now() < 864e5 ? waRenew(o, c) : waOrder(o, c)}>
             <Icon name="bubble" size={20} />
           </WaButton>
         )}

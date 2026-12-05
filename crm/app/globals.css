@@ -1352,3 +1352,39 @@ html.splash-off #mas-splash { display: none; }
 .act-t b { font-weight: 500; font-size: .9rem; word-break: break-word; } .act-t small { color: var(--muted,#64748b); font-size: .78rem; }
 .act-row em { font-style: normal; font-size: .78rem; color: var(--muted,#64748b); white-space: nowrap; }
 .set-more { margin: 4px 0 18px; }
+
+/* ===== হোয়াটসঅ্যাপ ছোট বোতাম, ট্যাগ, রেডিমেড উত্তর, রিভিউ, ব্যাকআপ ===== */
+.wa-mini { background: rgba(34,197,94,.12) !important; border: 1px solid rgba(34,197,94,.35) !important; color: #16a34a !important; padding: 5px 9px !important; min-width: 0; line-height: 1; }
+.pl-acts { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.pl-row > .pl-main { flex: 1; min-width: 0; color: inherit; text-decoration: none; display: flex; }
+.pl-item > .pl-main { color: inherit; text-decoration: none; }
+.cust-main { flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.cust-row { align-items: center; gap: 8px; }
+.tagrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; background: rgba(124,58,237,.1); color: #7c3aed; border: 1px solid rgba(124,58,237,.25); }
+.tag button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0 0 0 2px; font-size: .8rem; }
+.tag.add { background: transparent; color: var(--muted, #64748b); border-style: dashed; cursor: pointer; font: inherit; font-size: .78rem; }
+.tagbox .tag-new { display: flex; gap: 8px; margin-top: 10px; } .tagbox .tag-new input { flex: 1; }
+.tagnav { margin-bottom: 12px; }
+.qr-pick .chat-pick-h span { display: inline-flex; gap: 6px; align-items: center; }
+.qr-edit { font-size: .8rem !important; padding: 2px 8px !important; border-radius: 8px; }
+.qr-row { display: flex; align-items: stretch; gap: 4px; }
+.qr-row > button:first-child { flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+.qr-row > button:first-child span { font-size: .8rem; color: var(--muted, #64748b); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qr-del { flex: 0 0 auto !important; width: 40px; justify-content: center; }
+.qr-add { color: #2563eb !important; font-weight: 600; justify-content: center; }
+.qr-add:disabled { opacity: .45; }
+.rvw { text-align: left; }
+.rvw-stars { color: #f59e0b; letter-spacing: 2px; } .rvw-stars span { color: rgba(148,163,184,.4); }
+.rvw-stars.big { font-size: 1.6rem; }
+.rvw-c { font-style: italic; margin: 6px 0 10px; }
+.rvw-pick { display: flex; gap: 6px; margin: 4px 0; }
+.rvw-pick button { font-size: 2.1rem; line-height: 1; background: none; border: 0; cursor: pointer; color: rgba(148,163,184,.45); padding: 0; transition: transform .15s; }
+.rvw-pick button.on { color: #f59e0b; } .rvw-pick button:active { transform: scale(1.2); }
+.rvw form { display: grid; gap: 10px; }
+.rvw-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line, rgba(0,0,0,.06)); color: inherit; text-decoration: none; }
+.rvw-item small { color: var(--muted, #64748b); font-style: italic; }
+.bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.bk-btn { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; border: 1px solid var(--line, rgba(0,0,0,.1)); color: inherit; text-decoration: none; font-weight: 600; }
+.bk-btn small { color: #2563eb; font-weight: 400; }
+.bk-btn:hover { border-color: #2563eb; }

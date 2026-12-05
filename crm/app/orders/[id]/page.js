@@ -14,6 +14,7 @@ import { dueOrders } from '@/lib/money';
 import { STATUS, bnNum } from '@/lib/format';
 import OdHero from '@/components/od/Hero';
 import OdTabs from '@/components/od/Tabs';
+import ReviewBox from '@/components/ReviewBox';
 import OdMenu from '@/components/od/Menu';
 import OdTalk from '@/components/od/Talk';
 import OdHistory from '@/components/od/History';
@@ -39,7 +40,7 @@ export default async function OrderPage({ params, searchParams }) {
   if (isStaff(profile)) redirect(`/admin/orders/${id}`);
   const { data: o } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
   if (!o) notFound();
-  const [{ data: events }, due, { data: pay }, { data: sum }, { data: allocs }, { data: payRows }, tickets] = await Promise.all([
+  const [{ data: events }, due, { data: pay }, { data: sum }, { data: allocs }, { data: payRows }, tickets, { data: review }] = await Promise.all([
     supabase.from('order_events').select('*').eq('order_id', id).order('created_at'),
     dueOrders(supabase, user.id),
     supabase.from('settings').select('value').eq('key', 'payment').maybeSingle(),
@@ -47,6 +48,7 @@ export default async function OrderPage({ params, searchParams }) {
     supabase.from('payment_allocations').select('amount, payments!inner(method, status, created_at)').eq('order_id', id),
     supabase.from('payment_allocations').select(PAY_SELECT).eq('order_id', id),
     orderTickets(supabase, id),
+    supabase.from('order_reviews').select('rating, comment').eq('order_id', id).maybeSingle(),
   ]);
   const mine = due.filter((d) => d.id === o.id);
   const total = Number(o.total_bdt || 0), paid = Number(o.paid_amount || 0);
@@ -151,6 +153,8 @@ export default async function OrderPage({ params, searchParams }) {
             {next.link && <a href={next.link[0]} className="odn-link">{next.link[1]} ›</a>}
           </div>
         </section>
+
+        {['completed', 'off'].includes(o.status) && <ReviewBox orderId={o.id} review={review} />}
 
         {o.status !== 'cancelled' && (
           <section className="od-card">

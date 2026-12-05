@@ -4,6 +4,9 @@ import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import StatusBadge from '@/components/StatusBadge';
 import VerifiedBadge from '@/components/VerifiedBadge';
+import WaButton from '@/components/WaButton';
+import { waCustomer, waApproved } from '@/lib/waText';
+import { can } from '@/lib/perms';
 
 const TABS = [['pending', 'অপেক্ষমাণ'], ['approved', 'অনুমোদিত'], ['rejected', 'বাতিল'], ['all', 'সবাই']];
 
@@ -18,8 +21,13 @@ export default async function Customers({ searchParams }) {
   const q = (sp?.q || '').replace(/[,()%*\\]/g, ' ').trim().slice(0, 60);
   let query = supabase.from('profiles').select('*, facebook_pages(count)').eq('role', 'customer').order('created_at', { ascending: false });
   if (status !== 'all') query = query.eq('status', status);
+  const tag = (sp?.tag || '').trim().slice(0, 24);
+  if (tag) query = query.contains('tags', [tag]);
   if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
-  const { data: raw } = await query;
+  const [{ data: raw }, { data: tagRows }] = await Promise.all([query, supabase.from('profiles').select('tags').eq('role', 'customer').neq('tags', '{}')]);
+  const allTags = [...new Set((tagRows || []).flatMap((r) => r.tags || []))].sort();
+  const contact = can(profile, 'customers.contact');
+  const qs = (o) => '/admin/customers?' + new URLSearchParams(Object.entries({ status, q, tag, ...o }).filter(([, v]) => v)).toString();
   const rows = await rankByOrders(supabase, raw);
   return (
     <>
@@ -27,18 +35,21 @@ export default async function Customers({ searchParams }) {
       <main className="wrap">
         <h1>গ্রাহক</h1>
         <div className="tabs">{TABS.map(([k, l]) => <Link key={k} href={`/admin/customers?status=${k}`} className={status === k ? 'active' : ''}>{l}</Link>)}</div>
-        <form style={{ marginBottom: 12 }}><input type="hidden" name="status" value={status} /><input name="q" defaultValue={q} placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন" /></form>
+        <form style={{ marginBottom: 12 }}><input type="hidden" name="status" value={status} />{tag && <input type="hidden" name="tag" value={tag} />}<input name="q" defaultValue={q} placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন" /></form>
+        {allTags.length > 0 && <nav className="chipnav sm tagnav"><Link href={qs({ tag: '' })} className={!tag ? 'on' : ''}>সব</Link>{allTags.map((t) => <Link key={t} href={qs({ tag: t })} className={tag === t ? 'on' : ''}>🏷 {t}</Link>)}</nav>}
         <div className="list">
           {(rows || []).length === 0 && <p className="muted">এই তালিকায় কেউ নেই।</p>}
           {(rows || []).map((c) => (
-            <Link className="row cust-row" key={c.id} href={`/admin/customers/${c.id}`}>
-              <div>
+            <div className="row cust-row" key={c.id}>
+              <Link href={`/admin/customers/${c.id}`} className="cust-main">
                 <b>{c.full_name || '(নাম নেই)'}</b><VerifiedBadge profile={c} /> <StatusBadge status={c.status} />
                 <div className="muted">{c.email}{c.phone ? ` · ${c.phone}` : ''} · অর্ডার: {(c.order_count || 0).toLocaleString('bn-BD')} · পেজ: {(c.facebook_pages?.[0]?.count || 0).toLocaleString('bn-BD')}</div>
                 <div className="muted">যোগ দিয়েছেন: {new Date(c.created_at).toLocaleDateString('bn-BD')}</div>
-              </div>
-              <span className="cust-go" aria-hidden="true">›</span>
-            </Link>
+                {(c.tags || []).length > 0 && <div className="tagrow">{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
+              </Link>
+              {contact && (c.whatsapp || c.phone) && <WaButton number={c.whatsapp || c.phone} text={c.status === 'approved' && !c.order_count ? waApproved(c) : waCustomer(c)} className="btn sm wa-mini" title="WhatsApp">🟢</WaButton>}
+              <Link href={`/admin/customers/${c.id}`} className="cust-go" aria-hidden="true">›</Link>
+            </div>
           ))}
         </div>
       </main>

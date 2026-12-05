@@ -2,9 +2,13 @@
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { postMessage } from '@/app/support/actions';
+import { saveReply, deleteReply } from '@/app/admin/support/reply-actions';
 
 // চ্যাটের নিচের লেখার জায়গা: অর্ডার উল্লেখ (📦), লেখা বড় হলে নিজে থেকে বাড়ে, গোল পাঠানোর বোতাম
-export default function ChatComposer({ ticketId, orders = [], closed, initialOrder = '' }) {
+export default function ChatComposer({ ticketId, orders = [], closed, initialOrder = '', replies: initReplies, customerName = '' }) {
+  const [replies, setReplies] = useState(initReplies || null);
+  const [qr, setQr] = useState(false);
+  const [qrEdit, setQrEdit] = useState(false);
   const [s, act, busy] = useActionState(postMessage, null);
   const router = useRouter();
   const form = useRef(null);
@@ -48,9 +52,35 @@ export default function ChatComposer({ ticketId, orders = [], closed, initialOrd
           ))}
         </div>
       )}
+      {qr && replies && (
+        <div className="chat-pick qr-pick">
+          <div className="chat-pick-h">⚡ রেডিমেড উত্তর
+            <span>
+              <button type="button" className="qr-edit" onClick={() => setQrEdit((v) => !v)}>{qrEdit ? 'শেষ' : 'সাজান'}</button>
+              <button type="button" onClick={() => setQr(false)} aria-label="বন্ধ">✕</button>
+            </span>
+          </div>
+          {!replies.length && <p className="muted" style={{ margin: 8 }}>এখনো কোনো উত্তর সেভ করা নেই।</p>}
+          {replies.map((r) => (
+            <div key={r.id} className="qr-row">
+              <button type="button" onClick={() => { const v = r.body.replaceAll('{নাম}', customerName); setText((t) => (t.trim() ? t + '\n' : '') + v); setQr(false); setTimeout(() => { if (ta.current) { grow(ta.current); ta.current.focus(); } }, 0); }}>
+                <b>{r.title}</b><span>{r.body}</span>
+              </button>
+              {qrEdit && <button type="button" className="qr-del" aria-label="মুছুন" onClick={async () => { await deleteReply(r.id); setReplies((l) => l.filter((x) => x.id !== r.id)); }}>🗑</button>}
+            </div>
+          ))}
+          <button type="button" className="qr-add" disabled={!text.trim()} onClick={async () => {
+            const t = window.prompt('এই উত্তরের ছোট নাম দিন (যেমন: পেমেন্ট পেয়েছি)', text.trim().slice(0, 24));
+            if (t === null) return;
+            const r = await saveReply(t, text);
+            if (r?.row) setReplies((l) => [...l, r.row]);
+          }}>＋ লেখা বার্তাটি রেডিমেড হিসেবে সেভ করুন</button>
+        </div>
+      )}
       <input type="hidden" name="ticket_id" value={ticketId} />
       <input type="hidden" name="order_id" value={order} />
       <div className="chat-bar">
+        {replies && <button type="button" className={`chat-ico ${qr ? 'on' : ''}`} onClick={() => { setQr((v) => !v); setPick(false); }} aria-label="রেডিমেড উত্তর" title="রেডিমেড উত্তর">⚡</button>}
         {orders.length > 0 && (
           <button type="button" className={`chat-ico ${order ? 'on' : ''}`} onClick={() => setPick((v) => !v)} aria-label="অর্ডার উল্লেখ করুন" title="অর্ডার উল্লেখ করুন">📦</button>
         )}

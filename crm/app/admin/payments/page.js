@@ -2,6 +2,9 @@ import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
+import WaButton from '@/components/WaButton';
+import { waPayment, waDue, waInvoice } from '@/lib/waText';
+import { can } from '@/lib/perms';
 import TopBar from '@/components/TopBar';
 import { ReviewButtons } from '@/components/AdminMoney';
 import { PayTogether } from '@/components/PayForms';
@@ -21,9 +24,12 @@ export default async function AdminPayments({ searchParams }) {
   const sp = await searchParams;
   if (sp?.tab === 'due') redirect('/admin/pay-later'); // Pay Later has its own page now
   const tab = sp?.tab || 'overview';
-  const { data: custRaw } = await supabase.from('profiles').select('id, full_name, email, phone').eq('role', 'customer').order('full_name');
+  const { data: custRaw } = await supabase.from('profiles').select('id, full_name, email, phone, whatsapp').eq('role', 'customer').order('full_name');
   const customers = await rankByOrders(supabase, custRaw);
   const cname = Object.fromEntries((customers || []).map((c) => [c.id, c.full_name || c.email]));
+  const cby = Object.fromEntries((custRaw || []).map((c) => [c.id, c]));
+  const contact = can(profile, 'customers.contact');
+  const wa = (id, text) => { const c = cby[id]; const n = contact && (c?.whatsapp || c?.phone); return n ? <WaButton number={n} text={text} className="btn sm wa-mini" title="WhatsApp">🟢</WaButton> : null; };
   let body;
   if (tab === 'record') {
     const cust = sp?.customer || '';
@@ -63,7 +69,7 @@ export default async function AdminPayments({ searchParams }) {
               <div className="pl-row" key={p.id} style={{ flexWrap: 'wrap' }}>
                 <span><b>{cname[p.customer_id]} · {money(p.amount)} · {METHOD[p.method]}</b>
                   <small>{p.sender ? `প্রেরক ${p.sender} · ` : ''}{p.trx_id ? `TrxID ${p.trx_id} · ` : ''}অর্ডার {(p.payment_allocations || []).map((a) => `#${a.orders?.order_no}`).join(', ')} · {bnDate(p.created_at)}</small><SmsBadge m={sm[p.id]} /></span>
-                <ReviewButtons id={p.id} />
+                <span className="pl-acts">{wa(p.customer_id, waPayment(p, cby[p.customer_id]))}<ReviewButtons id={p.id} /></span>
               </div>
             ))}
           </div>
@@ -75,10 +81,10 @@ export default async function AdminPayments({ searchParams }) {
         {rows.length === 0 ? <p className="panel-empty">কোনো বকেয়া নেই।</p> : (
           <div className="plist">
             {rows.map(([id, v]) => (
-              <Link key={id} href={`/admin/payments?tab=record&customer=${id}`} className="pl-row">
-                <span><b>{cname[id]}</b><small>{bnNum(v.n)}টি অর্ডারে বকেয়া</small></span>
-                <b className="t-bad">{money(v.total)}</b>
-              </Link>
+              <div key={id} className="pl-row">
+                <Link href={`/admin/payments?tab=record&customer=${id}`} className="pl-main"><span><b>{cname[id]}</b><small>{bnNum(v.n)}টি অর্ডারে বকেয়া</small></span></Link>
+                <span className="pl-acts"><b className="t-bad">{money(v.total)}</b>{wa(id, waDue(cby[id], { amount: v.total }))}</span>
+              </div>
             ))}
           </div>
         )}
@@ -112,6 +118,7 @@ export default async function AdminPayments({ searchParams }) {
                   <div className="pc-f">
                     <small>{new Date(o.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' })}</small>
                     <span>
+                      {wa(o.customer_id, d > 0.009 ? waDue(cby[o.customer_id], { amount: d, orders: [o], dueDate: o.due_date }) : waInvoice(o, cby[o.customer_id]))}
                       <Link href={`/admin/orders/${o.id}`} className="btn sm ghost">অর্ডার</Link>
                       {d > 0.009 && <Link href={`/admin/payments?tab=record&customer=${o.customer_id}`} className="btn sm">পেমেন্ট নিন</Link>}
                     </span>
@@ -139,6 +146,7 @@ export default async function AdminPayments({ searchParams }) {
               {p.customer_note && <div className="muted">গ্রাহকের নোট: {p.customer_note}</div>}
               {p.admin_note && <div className="muted">নোট: {p.admin_note}</div>}
             </div>
+            {wa(p.customer_id, waPayment(p, cby[p.customer_id]))}
             {p.status === 'submitted' && <ReviewButtons id={p.id} />}
           </div>
         ))}

@@ -27,3 +27,12 @@ export async function updateCustomer(_, form) {
   revalidatePath(`/admin/customers/${id}`); revalidatePath('/admin/customers');
   return { ok: 'কাস্টমারের তথ্য সংরক্ষণ হয়েছে।' };
 }
+
+// কাস্টমারের ট্যাগ (VIP, নিয়মিত…)
+export async function saveTags(id, tags) {
+  const { supabase } = await requireAdmin('customers.edit');
+  const { error } = await supabase.rpc('set_customer_tags', { p_customer: id, p_tags: tags });
+  if (error) return { err: error.message.replace(/^.*?ERROR:\s*/, '') };
+  revalidatePath(`/admin/customers/${id}`); revalidatePath('/admin/customers');
+  return { ok: true };
+}

@@ -30,6 +30,8 @@ export default async function Reports({ searchParams }) {
   const cname = Object.fromEntries((customers || []).map((c) => [c.id, c.full_name || c.email]));
   const newCust = (customers || []).filter((c) => c.created_at >= start && c.created_at <= end).length;
   const totalDue = due.reduce((a, o) => a + o.remaining, 0);
+  const { data: revs } = await supabase.from('order_reviews').select('order_id, rating, comment, created_at, profiles(full_name, email), orders(order_no)').order('created_at', { ascending: false }).limit(200);
+  const avg = revs?.length ? revs.reduce((a, r) => a + r.rating, 0) / revs.length : 0;
   return (
     <>
       <TopBar profile={profile} active="/admin/reports" />
@@ -56,6 +58,15 @@ export default async function Reports({ searchParams }) {
         <div className="grid">
           <div className="card"><h2>পেমেন্ট পদ্ধতি</h2><table className="t"><tbody>{Object.entries(byMethod).map(([k, v]) => <tr key={k}><td>{METHOD[k]}</td><td>৳{bnNum(v)}</td></tr>)}</tbody></table></div>
           <div className="card"><h2>অর্ডারের অবস্থা</h2><table className="t"><tbody>{Object.entries(byStatus).map(([k, v]) => <tr key={k}><td>{STATUS[k]?.label}</td><td>{bnNum(v)}</td></tr>)}</tbody></table></div>
+        </div>
+        <div className="card rvw-list"><h2>⭐ কাস্টমার রিভিউ {revs?.length ? <span className="muted" style={{ fontSize: '.9rem' }}>গড় {avg.toFixed(1)} / ৫ · {bnNum(revs.length)}টি</span> : null}</h2>
+          {!revs?.length ? <p className="muted">এখনো কোনো রিভিউ আসেনি। অর্ডার সম্পন্ন হলে কাস্টমারকে রিভিউ দিতে বলা হয়।</p> : revs.slice(0, 15).map((r) => (
+            <a key={r.order_id} href={`/admin/orders/${r.order_id}`} className="rvw-item">
+              <span className="rvw-stars">{'★'.repeat(r.rating)}<span>{'★'.repeat(5 - r.rating)}</span></span>
+              <b>{r.profiles?.full_name || r.profiles?.email} · #{bnNum(r.orders?.order_no)}</b>
+              {r.comment && <small>“{r.comment}”</small>}
+            </a>
+          ))}
         </div>
         <div className="card"><h2>শীর্ষ গ্রাহক</h2><table className="t"><tbody>
           {Object.entries(byCust).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => <tr key={k}><td>{cname[k]}</td><td>৳{bnNum(v)}</td></tr>)}

@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
+import WaButton from '@/components/WaButton';
+import { waDue } from '@/lib/waText';
+import { can } from '@/lib/perms';
 import TopBar from '@/components/TopBar';
 import { PayLaterForm, GrantPayLaterForm } from '@/components/AdminMoney';
 import { dueOrders } from '@/lib/money';
@@ -25,7 +28,7 @@ export default async function PayLater({ searchParams }) {
   const { supabase, profile } = await requireAdmin('reports');
   const sp = (await searchParams) || {};
   const [{ data: custRaw }, due] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, email, phone, pay_later_enabled, pay_later_limit, pay_later_due_days').eq('role', 'customer').eq('status', 'approved'),
+    supabase.from('profiles').select('id, full_name, email, phone, whatsapp, pay_later_enabled, pay_later_limit, pay_later_due_days').eq('role', 'customer').eq('status', 'approved'),
     dueOrders(supabase, null),
   ]);
   const customers = await rankByOrders(supabase, custRaw);
@@ -62,10 +65,11 @@ export default async function PayLater({ searchParams }) {
                 const [lbl, tone] = when(o.due_date);
                 const c = cmap[o.customer_id] || {};
                 return (
-                  <Link key={o.id} href={`/admin/orders/${o.id}`} className={`pl-item ${tone}`}>
-                    <span className="pl-main"><b>{c.full_name || c.email || '—'}</b><small>অর্ডার #{bnNum(o.order_no)} · {o.service_name}{o.page_name ? ` · ${o.page_name}` : ''}</small></span>
+                  <div key={o.id} className={`pl-item ${tone}`}>
+                    <Link href={`/admin/orders/${o.id}`} className="pl-main"><b>{c.full_name || c.email || '—'}</b><small>অর্ডার #{bnNum(o.order_no)} · {o.service_name}{o.page_name ? ` · ${o.page_name}` : ''}</small></Link>
                     <span className="pl-side"><b>{money(o.remaining)}</b><em>{o.due_date ? dd(o.due_date) : '—'} · {lbl}</em></span>
-                  </Link>
+                    {can(profile, 'customers.contact') && (c.whatsapp || c.phone) && <WaButton number={c.whatsapp || c.phone} text={waDue(c, { amount: o.remaining, orders: [o], dueDate: o.due_date })} className="btn sm wa-mini" title="WhatsApp-এ রিমাইন্ডার">🟢</WaButton>}
+                  </div>
                 );
               })}
             </div>

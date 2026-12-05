@@ -5,6 +5,7 @@ import TopBar from '@/components/TopBar';
 import SupportThread from '@/components/SupportThread';
 import ChatComposer from '@/components/ChatComposer';
 import WaButton from '@/components/WaButton';
+import { waSupport } from '@/lib/waText';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import { setTicketStatus } from '@/app/support/actions';
 import { threadOrders } from '@/lib/supportData';
@@ -21,10 +22,11 @@ export default async function AdminTicket({ params, searchParams }) {
     // এই আলোচনার নোটিফিকেশনগুলোও পড়া হয়েছে ধরা
     supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', user.id).eq('url', `/admin/support/${t.id}`).is('read_at', null),
   ]);
-  const [{ data: msgs }, { data: custOrders }, { data: pres }] = await Promise.all([
+  const [{ data: msgs }, { data: custOrders }, { data: pres }, { data: replies }] = await Promise.all([
     supabase.from('support_messages').select('*').eq('ticket_id', id).order('created_at'),
     supabase.from('orders').select('id, order_no, service_name').eq('customer_id', t.customer_id).order('created_at', { ascending: false }).limit(50),
     supabase.from('presence').select('last_seen_at').eq('user_id', t.customer_id).maybeSingle(),
+    supabase.from('quick_replies').select('id, title, body').order('sort').order('id'),
   ]);
   const st = presence(pres?.last_seen_at);
   const orders = await threadOrders(supabase, msgs, t.order_id);
@@ -45,7 +47,7 @@ export default async function AdminTicket({ params, searchParams }) {
             <summary aria-label="আরও">⋮</summary>
             <div className="chat-menu-pop">
               <Link href={`/admin/customers/${c.id}`}>👤 কাস্টমারের প্রোফাইল</Link>
-              <WaButton number={c.whatsapp || c.phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}`} className="" title="WhatsApp">🟢 WhatsApp-এ মেসেজ</WaButton>
+              <WaButton number={c.whatsapp || c.phone} text={waSupport(c, t.id)} className="" title="WhatsApp">🟢 WhatsApp-এ মেসেজ</WaButton>
               <form action={setTicketStatus}>
                 <input type="hidden" name="id" value={t.id} /><input type="hidden" name="status" value={t.status === 'open' ? 'closed' : 'open'} />
                 <button>{t.status === 'open' ? '✓ আলোচনা বন্ধ করুন' : '↺ আলোচনা আবার খুলুন'}</button>
@@ -54,7 +56,7 @@ export default async function AdminTicket({ params, searchParams }) {
           </details>
         </header>
         <SupportThread msgs={msgs} me={user.id} orders={orders} admin otherReadAt={t.customer_read_at} customerId={t.customer_id} />
-        <ChatComposer ticketId={t.id} orders={custOrders || []} closed={t.status === 'closed'} initialOrder={pre} />
+        <ChatComposer ticketId={t.id} orders={custOrders || []} closed={t.status === 'closed'} initialOrder={pre} replies={replies || []} customerName={c.full_name || ''} />
       </main>
     </>
   );

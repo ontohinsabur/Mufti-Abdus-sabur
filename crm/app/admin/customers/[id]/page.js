@@ -18,9 +18,11 @@ import CustPages from '@/components/CustPages';
 import { initials, presence } from '@/lib/chatTime';
 import { setStatus } from '../../actions';
 import CustomerEdit from './edit';
+import { waCustomer, waDue, waApproved } from '@/lib/waText';
 import { can, isSuper } from '@/lib/perms';
 import { staffList } from '@/lib/staff';
 import AssignBox from '@/components/AssignBox';
+import TagEditor from '@/components/TagEditor';
 
 const tk = (x) => '৳' + Math.round(Number(x || 0)).toLocaleString('en-US');
 const ST = { approved: ['অনুমোদিত', 'ok'], pending: ['অনুমোদনের অপেক্ষায়', 'warn'], rejected: ['বাতিল', 'bad'] };
@@ -38,13 +40,15 @@ export default async function Customer({ params, searchParams }) {
     supabase.from('orders').select('*', { count: 'exact', head: true }).eq('customer_id', id).neq('status', 'cancelled'),
     supabase.from('presence').select('last_seen_at').eq('user_id', id).maybeSingle(),
   ]);
-  const [{ data: sum }, ledger, { data: tx }, { data: wreq }, staff] = await Promise.all([
+  const [{ data: sum }, ledger, { data: tx }, { data: wreq }, staff, { data: tagRows }] = await Promise.all([
     supabase.rpc('customer_summary', { p_customer: id }).single(),
     buildLedger(supabase, id),
     supabase.from('wallet_tx').select('*').eq('customer_id', id).order('created_at', { ascending: false }).limit(100),
     supabase.from('wallet_requests').select('*').eq('customer_id', id).order('created_at', { ascending: false }).limit(20),
     staffList(supabase),
+    supabase.from('profiles').select('tags').eq('role', 'customer').neq('tags', '{}'),
   ]);
+  const allTags = [...new Set((tagRows || []).flatMap((r) => r.tags || []))];
   const contact = can(profile, 'customers.contact'), approve = can(profile, 'customers.approve'), edit = can(profile, 'customers.edit'), sup = isSuper(profile);
   const name = c.full_name || c.email || '(নাম নেই)';
   const phone = can(profile, 'customers.contact') ? c.whatsapp || c.phone : null;
@@ -94,11 +98,13 @@ export default async function Customer({ params, searchParams }) {
         <div className="oda">
           {can(profile, 'orders.manage') ? <Link href={`/admin/orders/new?customer=${c.id}`} className="oda-b hot"><span>＋</span>অর্ডার</Link> : <span className="oda-b dim"><span>＋</span>অর্ডার</span>}
           <Link href={`/admin/support/new?c=${c.id}`} className="oda-b"><span>💬</span>মেসেজ</Link>
-          {phone ? <WaButton number={phone} text={`আসসালামু আলাইকুম ${c.full_name || ''}`} className="oda-b wa" title="WhatsApp"><span>🟢</span>WhatsApp</WaButton> : <span className="oda-b dim"><span>🟢</span>WhatsApp</span>}
+          {phone ? <WaButton number={phone} text={waCustomer(c, { due, running: (orders || []).filter((x) => x.status === 'running').length })} className="oda-b wa" title="WhatsApp"><span>🟢</span>WhatsApp</WaButton> : <span className="oda-b dim"><span>🟢</span>WhatsApp</span>}
           {can(profile, 'pay.record') ? <Link href={`/admin/payments?tab=record&customer=${c.id}`} className="oda-b"><span>💳</span>পেমেন্ট</Link> : <span className="oda-b dim"><span>💳</span>পেমেন্ট</span>}
           <OdMenu>
             {edit && <a href="?tab=settings#settings">✏ তথ্য এডিট</a>}
             {phone && <a href={`tel:${phone}`}>📞 কল করুন</a>}
+            {phone && due > 0.009 && <WaButton number={phone} text={waDue(c, { amount: due })} className="">💰 বাকির রিমাইন্ডার</WaButton>}
+            {phone && c.status === 'approved' && <WaButton number={phone} text={waApproved(c)} className="">✅ অনুমোদনের খবর</WaButton>}
             {approve && <small className="odm-cap">অ্যাকাউন্টের অবস্থা</small>}
             {approve && statusForms()}
           </OdMenu>
@@ -116,6 +122,11 @@ export default async function Customer({ params, searchParams }) {
         )}
 
         {(sup || c.assigned_staff) && <AssignBox kind="customer" id={c.id} current={c.assigned_staff} staff={staff} canEdit={sup} title="দায়িত্বপ্রাপ্ত স্টাফ (এই কাস্টমারের নোটিফিকেশন তাঁর কাছে যাবে)" />}
+
+        <section className="od-card">
+          <h2>🏷 ট্যাগ</h2>
+          <TagEditor id={c.id} tags={c.tags || []} all={allTags} canEdit={edit} />
+        </section>
 
         <section className="od-card">
           <h2>ফেসবুক পেজ <span className="muted" style={{ fontSize: '.9rem' }}>({bnNum((pages || []).length)}টি)</span></h2>
