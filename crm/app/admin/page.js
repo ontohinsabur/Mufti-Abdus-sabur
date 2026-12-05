@@ -67,7 +67,7 @@ export default async function AdminHome({ searchParams }) {
   const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count, '/admin/wallet': wreq.count, '/admin/support': openTk.count };
   const saved = Object.fromEntries((menuSet.data || []).map((r) => [r.key, r.value?.order]));
   counts['/admin/my'] = myCount; counts['/admin/team'] = apprCount;
-  const tiles = menuFor(profile, orderMenu(saved.admin_tiles || saved.admin_menu)).filter(([h]) => h !== '/admin');
+  const tiles = menuFor(profile, orderMenu(saved.admin_tiles || saved.admin_menu)).filter(([h]) => !['/admin', '/notifications', '/admin/my', '/admin/team', '/admin/activity'].includes(h));
 
   return (
     <>

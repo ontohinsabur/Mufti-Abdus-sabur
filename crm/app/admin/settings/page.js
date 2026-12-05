@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Tile from '@/components/Tile';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import { PaymentSettingsForm } from '@/components/AdminMoney';
@@ -51,7 +52,8 @@ export default async function Settings({ searchParams }) {
     <>
       <TopBar profile={profile} active="/admin/settings" />
       <main className="wrap narrow"><h1>সেটিং</h1>
-        <div className="tabs">{TABS.map(([k, l]) => <Link key={k} href={k === 'general' ? '/admin/settings' : `/admin/settings?tab=${k}`} className={tab === k ? 'active' : ''}>{l}</Link>)}<Link href="/admin/team">টিম ও পদ ↗</Link></div>
+        <div className="tabs">{TABS.map(([k, l]) => <Link key={k} href={k === 'general' ? '/admin/settings' : `/admin/settings?tab=${k}`} className={tab === k ? 'active' : ''}>{l}</Link>)}</div>
+        <div className="tiles set-more">{[["/admin/team", "টিম ও পদ", "users", "violet"], ["/admin/activity", "কার্যকলাপ", "clock", "indigo"], ["/admin/my", "আমার কাজ", "check", "blue"], ["/notifications", "নোটিফিকেশন", "bell", "orange"]].map(([h, l, i, t]) => <Tile key={h} href={h} label={l} icon={i} tone={t} />)}</div>
         {body}
       </main>
     </>

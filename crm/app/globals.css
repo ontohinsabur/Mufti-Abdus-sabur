@@ -1351,3 +1351,4 @@ html.splash-off #mas-splash { display: none; }
 .act-t { flex: 1; display: flex; flex-direction: column; min-width: 0; text-align: left; }
 .act-t b { font-weight: 500; font-size: .9rem; word-break: break-word; } .act-t small { color: var(--muted,#64748b); font-size: .78rem; }
 .act-row em { font-style: normal; font-size: .78rem; color: var(--muted,#64748b); white-space: nowrap; }
+.set-more { margin: 4px 0 18px; }
