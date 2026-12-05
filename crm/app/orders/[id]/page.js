@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
@@ -35,7 +36,7 @@ export default async function OrderPage({ params, searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
   const { id } = await params; const sp = await searchParams;
-  if (profile.role === 'admin') redirect(`/admin/orders/${id}`);
+  if (isStaff(profile)) redirect(`/admin/orders/${id}`);
   const { data: o } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
   if (!o) notFound();
   const [{ data: events }, due, { data: pay }, { data: sum }, { data: allocs }, { data: payRows }, tickets] = await Promise.all([

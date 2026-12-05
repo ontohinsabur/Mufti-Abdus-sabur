@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import InvoiceView from '@/components/InvoiceView';
@@ -16,5 +17,5 @@ export default async function Invoice({ params, searchParams }) {
     supabase.from('payment_allocations').select('amount, payments!inner(payment_no, method, trx_id, status, verified_at, created_at)').eq('order_id', id).eq('payments.status', 'verified'),
   ]);
   const sp = (await searchParams) || {};
-  return <>{sp.download && <AutoPrint />}<InvoiceView o={o} allocs={allocs} biz={biz?.value} admin={profile?.role === 'admin'} /></>;
+  return <>{sp.download && <AutoPrint />}<InvoiceView o={o} allocs={allocs} biz={biz?.value} admin={isStaff(profile)} /></>;
 }

@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getSession } from '@/lib/supabase/server';
@@ -13,7 +14,8 @@ const tk = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFracti
 export default async function Dashboard() {
   const { user, profile, supabase } = await getSession();
   if (!user) redirect('/login');
-  if (profile?.role === 'admin') redirect('/admin');
+  if (isStaff(profile)) redirect('/admin');
+  if (profile && ['manager', 'assistant'].includes(profile.role)) redirect('/suspended');
   if (profile?.status !== 'approved') redirect('/pending');
   const [{ count: pages }, { count: running }, { data: sum }, { data: notices }, { data: recent }] = await Promise.all([
     supabase.from('facebook_pages').select('*', { count: 'exact', head: true }).eq('archived', false),

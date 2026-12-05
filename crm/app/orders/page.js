@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
@@ -12,7 +13,7 @@ const OPTS = [['all', 'সব অর্ডার'], ['pending', 'অপেক্
 export default async function Orders({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (profile.role === 'admin') redirect('/admin/orders');
+  if (isStaff(profile)) redirect('/admin/orders');
   if (profile.status !== 'approved') redirect('/pending');
   const sp = await searchParams;
   const st = OPTS.some(([k]) => k === sp?.status) ? sp.status : 'all';

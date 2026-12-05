@@ -6,7 +6,7 @@ import { WithdrawButtons, AdjustForm } from '@/components/AdminMoney';
 import { bnNum, bnDate } from '@/lib/format';
 
 export default async function AdminWallet() {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('wallet');
   const [{ data: reqs }, { data: custRaw }, { data: tx }] = await Promise.all([
     supabase.from('wallet_requests').select('*').order('created_at', { ascending: false }).limit(100),
     supabase.from('profiles').select('id, full_name, email').eq('role', 'customer').order('full_name'),

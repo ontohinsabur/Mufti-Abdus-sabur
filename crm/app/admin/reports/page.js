@@ -7,7 +7,7 @@ import { bnNum, STATUS } from '@/lib/format';
 const day = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
 
 export default async function Reports({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('reports');
   const sp = await searchParams;
   const now = new Date();
   const from = sp?.from || day(new Date(now.getFullYear(), now.getMonth(), 1));

@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
@@ -18,7 +19,7 @@ export default async function Profile({ searchParams }) {
   if (!user) redirect('/login');
   const sp = (await searchParams) || {};
   const edit = sp.edit === '1';
-  const isAdmin = profile.role === 'admin';
+  const isAdmin = isStaff(profile);
 
   const [{ data: pages }, { data: orders }, { data: sum }, { data: accessSet }, { data: pays }] = await Promise.all([
     supabase.from('facebook_pages').select('*').eq('customer_id', user.id).eq('archived', false).order('created_at'),

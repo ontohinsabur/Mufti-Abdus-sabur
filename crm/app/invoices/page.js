@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
@@ -12,7 +13,7 @@ export const metadata = { title: 'আমার ইনভয়েস | MAS CRM' 
 export default async function MyInvoices({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (profile.role === 'admin') redirect('/admin/invoices');
+  if (isStaff(profile)) redirect('/admin/invoices');
   const sp = (await searchParams) || {};
   const tab = ['due', 'paid'].includes(sp.tab) ? sp.tab : 'all';
   const q = (sp.q || '').trim().toLowerCase().replace(/^#/, '');

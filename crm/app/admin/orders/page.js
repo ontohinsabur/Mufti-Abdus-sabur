@@ -10,7 +10,7 @@ export const metadata = { title: 'অর্ডার | MAS CRM' };
 const OPTS = [['all', 'সব অর্ডার'], ['active', 'চলমান কাজ'], ['pending', 'অপেক্ষমাণ'], ['accepted', 'গৃহীত'], ['running', 'এড রানিং'], ['off', 'অফ'], ['completed', 'সম্পন্ন'], ['cancelled', 'বাতিল'], ['due', 'বকেয়া আছে']];
 
 export default async function AdminOrders({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('orders.view');
   const sp = await searchParams;
   const st = OPTS.some(([k]) => k === sp?.status) ? sp.status : 'all';
   const q = (sp?.q || '').trim().slice(0, 80);

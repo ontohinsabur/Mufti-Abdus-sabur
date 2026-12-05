@@ -11,7 +11,7 @@ import { threadOrders } from '@/lib/supportData';
 import { initials, presence } from '@/lib/chatTime';
 
 export default async function AdminTicket({ params, searchParams }) {
-  const { supabase, user, profile } = await requireAdmin();
+  const { supabase, user, profile } = await requireAdmin('support');
   const { id } = await params;
   const pre = ((await searchParams) || {}).o || '';
   const { data: t } = await supabase.from('support_tickets').select('*, profiles(id, full_name, email, phone, whatsapp, status, role)').eq('id', id).maybeSingle();
@@ -53,7 +53,7 @@ export default async function AdminTicket({ params, searchParams }) {
             </div>
           </details>
         </header>
-        <SupportThread msgs={msgs} me={user.id} orders={orders} admin otherReadAt={t.customer_read_at} />
+        <SupportThread msgs={msgs} me={user.id} orders={orders} admin otherReadAt={t.customer_read_at} customerId={t.customer_id} />
         <ChatComposer ticketId={t.id} orders={custOrders || []} closed={t.status === 'closed'} initialOrder={pre} />
       </main>
     </>

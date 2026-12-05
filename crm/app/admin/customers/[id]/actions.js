@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin';
 
 export async function saveRates(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('rates');
   const cid = form.get('customer_id');
   const ids = form.getAll('service_id');
   for (const sid of ids) {

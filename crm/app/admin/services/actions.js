@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/admin';
 const n = (v) => { const s = (v ?? '').toString().trim(); return s === '' ? null : Number(s); };
 
 export async function saveService(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('services');
   const id = form.get('id');
   const { error } = await supabase.from('services').update({
     name: form.get('name')?.toString().trim(), description: form.get('description')?.toString().trim() || null,
@@ -18,7 +18,7 @@ export async function saveService(_, form) {
 }
 
 export async function saveAccess(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('services');
   const { error } = await supabase.from('settings').upsert({
     key: 'access_id', value: { link: form.get('link')?.toString().trim() || '', business_portfolio_id: form.get('bpid')?.toString().trim() || '' },
   });

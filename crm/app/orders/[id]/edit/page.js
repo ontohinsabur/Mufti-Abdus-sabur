@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
@@ -10,7 +11,7 @@ export default async function EditOrder({ params }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
   const { id } = await params;
-  if (profile.role === 'admin') redirect(`/admin/orders/${id}/edit`);
+  if (isStaff(profile)) redirect(`/admin/orders/${id}/edit`);
   const { data: o } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
   if (!o) notFound();
   if (!['pending', 'accepted'].includes(o.status)) redirect(`/orders/${id}`);

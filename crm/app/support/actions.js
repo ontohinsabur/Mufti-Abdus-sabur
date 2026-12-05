@@ -1,4 +1,5 @@
 'use server';
+import { isStaff } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/supabase/server';
@@ -12,7 +13,7 @@ export async function postMessage(_, form) {
     p_customer: form.get('customer_id')?.toString() || null,
   });
   if (error) return { err: error.message.replace(/^.*?ERROR:\s*/, '') };
-  const base = profile.role === 'admin' ? '/admin/support' : '/support';
+  const base = isStaff(profile) ? '/admin/support' : '/support';
   revalidatePath(`${base}/${data}`); revalidatePath(base);
   if (!ticket) redirect(`${base}/${data}`);
   return { ok: 'পাঠানো হয়েছে।', t: Date.now() };

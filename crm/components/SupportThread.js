@@ -4,7 +4,7 @@ import ChatScroll from '@/components/ChatScroll';
 
 // চ্যাটের বার্তা: দিন অনুযায়ী ভাগ, নিজের বার্তা ডানে, অন্যের বাঁয়ে; একই জনের পরপর বার্তা একসাথে
 // otherReadAt: অন্য পক্ষ শেষ কখন পড়েছেন — নিজের বার্তায় ✓✓ দেখাতে
-export default function SupportThread({ msgs, me, orders = {}, admin = false, otherReadAt }) {
+export default function SupportThread({ msgs, me, orders = {}, admin = false, otherReadAt, showStaff = false, customerId }) {
   const list = msgs || [];
   const read = otherReadAt ? new Date(otherReadAt) : null;
   return (
@@ -23,7 +23,8 @@ export default function SupportThread({ msgs, me, orders = {}, admin = false, ot
             {newDay && <div className="chat-day"><span>{chatDay(m.created_at)}</span></div>}
             <div className={`msg ${mine ? 'me' : 'them'} ${first ? 'first' : ''} ${last ? 'last' : ''}`}>
               <div className="msg-b">
-                {!admin && !mine && first && <div className="msg-who">MAS সাপোর্ট</div>}
+                {!admin && !mine && first && <div className="msg-who">{showStaff && m.sender_name ? `${m.sender_name} · MAS সাপোর্ট` : 'MAS সাপোর্ট'}</div>}
+                {admin && !mine && customerId && m.sender !== customerId && first && <div className="msg-who">{m.sender_name || 'টিম'}</div>}
                 {o && (
                   <Link className="msg-order" href={`${admin ? '/admin/orders' : '/orders'}/${m.order_id}`}>
                     <span>📦</span><span><b>অর্ডার #{o.order_no}</b>{o.service_name && <small>{o.service_name}</small>}</span>

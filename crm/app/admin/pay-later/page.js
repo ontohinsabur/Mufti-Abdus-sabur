@@ -22,7 +22,7 @@ function when(d) {
 }
 
 export default async function PayLater({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('reports');
   const sp = (await searchParams) || {};
   const [{ data: custRaw }, due] = await Promise.all([
     supabase.from('profiles').select('id, full_name, email, phone, pay_later_enabled, pay_later_limit, pay_later_due_days').eq('role', 'customer').eq('status', 'approved'),

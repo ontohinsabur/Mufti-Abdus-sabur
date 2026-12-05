@@ -1,34 +1,40 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin';
+import { isSuper } from '@/lib/perms';
 
 const clean = (e) => e.message.replace(/^.*?ERROR:\s*/, '');
 const n = (v) => { const s = (v ?? '').toString().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim(); return s === '' ? null : Number(s); };
 const touch = () => revalidatePath('/', 'layout');
 
 export async function reviewPayment(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('pay.verify');
   const { error } = await supabase.rpc('review_payment', { p_payment: form.get('id'), p_ok: form.get('ok') === '1', p_note: form.get('note') || null });
   if (error) return { err: clean(error) };
   touch(); return { ok: form.get('ok') === '1' ? 'পেমেন্ট যাচাই হয়েছে।' : 'পেমেন্ট বাতিল করা হয়েছে।' };
 }
 
 export async function processWithdraw(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('pay.verify');
+  if (form.get('ok') === '1' && !isSuper(profile)) {
+    const { error } = await supabase.rpc('request_approval', { p_kind: 'wallet_payout', p_target: String(form.get('id')), p_payload: { trx: form.get('trx') || null, note: form.get('note') || null }, p_note: form.get('note') || null });
+    if (error) return { err: clean(error) };
+    touch(); return { ok: 'টাকা পাঠানোর অনুরোধ অ্যাডমিনের অনুমোদনের জন্য পাঠানো হয়েছে।' };
+  }
   const { error } = await supabase.rpc('process_wallet_request', { p_id: Number(form.get('id')), p_ok: form.get('ok') === '1', p_trx: form.get('trx') || null, p_note: form.get('note') || null });
   if (error) return { err: clean(error) };
   touch(); return { ok: 'অনুরোধ আপডেট হয়েছে।' };
 }
 
 export async function walletAdjust(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('wallet');
   const { error } = await supabase.rpc('admin_wallet_adjust', { p_customer: form.get('customer_id'), p_amount: n(form.get('amount')), p_note: form.get('note')?.toString() || '' });
   if (error) return { err: clean(error) };
   touch(); return { ok: 'ওয়ালেট সমন্বয় হয়েছে।' };
 }
 
 export async function savePayLater(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('wallet');
   const { error } = await supabase.from('profiles').update({
     pay_later_enabled: form.get('enabled') === 'on', pay_later_limit: n(form.get('limit')) || 0, pay_later_due_days: n(form.get('days')) || 7,
   }).eq('id', form.get('customer_id'));
@@ -37,14 +43,19 @@ export async function savePayLater(_, form) {
 }
 
 export async function settleUnused(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('orders.unused');
+  if (form.get('mode') === 'refund' && !isSuper(profile)) {
+    const { error } = await supabase.rpc('request_approval', { p_kind: 'refund_unused', p_target: form.get('id'), p_payload: { spent_usd: n(form.get('spent')), note: form.get('note') || null }, p_note: form.get('note') || null });
+    if (error) return { err: clean(error) };
+    touch(); return { ok: 'নগদ ফেরতের অনুরোধ অ্যাডমিনের অনুমোদনের জন্য পাঠানো হয়েছে।' };
+  }
   const { error } = await supabase.rpc('settle_unused_budget', { p_order: form.get('id'), p_spent_usd: n(form.get('spent')), p_mode: form.get('mode'), p_note: form.get('note') || null });
   if (error) return { err: clean(error) };
   touch(); return { ok: 'হিসাব মেলানো হয়েছে।' };
 }
 
 export async function savePaymentSettings(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('settings');
   const m = (k) => ({ enabled: form.get(`${k}_enabled`) === 'on', number: form.get(`${k}_number`)?.toString().trim() || '', account_type: form.get(`${k}_type`)?.toString() || 'Personal', instructions: form.get(`${k}_ins`)?.toString().trim() || '' });
   const value = {
     bkash: m('bkash'), nagad: m('nagad'), rocket: m('rocket'),

@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
@@ -8,7 +9,7 @@ import WaButton from '@/components/WaButton';
 export default async function Support() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (profile.role === 'admin') redirect('/admin/support');
+  if (isStaff(profile)) redirect('/admin/support');
   const { data: mine } = await supabase.from('support_tickets').select('id').eq('customer_id', user.id).maybeSingle();
   if (mine) redirect(`/support/${mine.id}`);
   const [{ data: tickets }, { data: biz }, { data: adminSeen }] = await Promise.all([

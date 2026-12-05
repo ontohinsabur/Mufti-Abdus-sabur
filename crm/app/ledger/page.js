@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
@@ -7,7 +8,7 @@ import { buildLedger } from '@/lib/money';
 export default async function Ledger() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (profile.role === 'admin') redirect('/admin/customers');
+  if (isStaff(profile)) redirect('/admin/customers');
   const ledger = await buildLedger(supabase, user.id);
   return (
     <>

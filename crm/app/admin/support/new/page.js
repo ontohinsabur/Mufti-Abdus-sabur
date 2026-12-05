@@ -9,14 +9,14 @@ export const metadata = { title: 'কাস্টমারকে মেসেজ
 
 // অ্যাডমিন যেকোনো কাস্টমারকে নতুন মেসেজ দেন — কাস্টমার নোটিফিকেশন পান ও সাপোর্ট থেকে উত্তর দিতে পারেন
 export default async function NewAdminMessage({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('support');
   const sp = (await searchParams) || {};
   if (sp.c) {
     const { data: ex } = await supabase.from('support_tickets').select('id').eq('customer_id', sp.c).maybeSingle();
     if (ex) redirect(`/admin/support/${ex.id}${sp.o ? `?o=${sp.o}` : ''}`);
   }
   const [{ data: customers }, { data: orders }] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, email, phone, status, role').neq('role', 'admin').order('full_name'),
+    supabase.from('profiles').select('id, full_name, email, phone, status, role').eq('role', 'customer').order('full_name'),
     supabase.from('orders').select('id, order_no, service_name, customer_id').order('created_at', { ascending: false }).limit(1000),
   ]);
   return (

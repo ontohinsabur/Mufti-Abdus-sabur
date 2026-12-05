@@ -5,7 +5,7 @@ import { toggle, remove } from './actions';
 import { bnDate } from '@/lib/format';
 
 export default async function Notices() {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('notices');
   const { data: list } = await supabase.from('notices').select('*').order('created_at', { ascending: false });
   return (
     <>

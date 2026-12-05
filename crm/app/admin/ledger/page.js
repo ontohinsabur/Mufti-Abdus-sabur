@@ -9,7 +9,7 @@ const tk = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFracti
 
 // Every customer's account at a glance (billed, paid, due, balance); open one for the full ledger.
 export default async function Ledgers({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('reports');
   const sp = (await searchParams) || {};
   const q = (sp.q || '').trim().toLowerCase();
   const sort = sp.sort === 'due' ? 'due' : 'orders';

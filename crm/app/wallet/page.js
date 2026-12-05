@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
@@ -8,7 +9,7 @@ import { bnNum } from '@/lib/format';
 export default async function Wallet() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (profile.role === 'admin') redirect('/admin/wallet');
+  if (isStaff(profile)) redirect('/admin/wallet');
   const [{ data: sum }, { data: tx }, { data: requests }] = await Promise.all([
     supabase.rpc('customer_summary').single(),
     supabase.from('wallet_tx').select('*').order('created_at', { ascending: false }).limit(200),

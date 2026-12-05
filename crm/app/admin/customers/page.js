@@ -8,7 +8,7 @@ import VerifiedBadge from '@/components/VerifiedBadge';
 const TABS = [['pending', 'অপেক্ষমাণ'], ['approved', 'অনুমোদিত'], ['rejected', 'বাতিল'], ['all', 'সবাই']];
 
 export default async function Customers({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('customers.view');
   const sp = await searchParams;
   let status = sp?.status;
   if (!status) {

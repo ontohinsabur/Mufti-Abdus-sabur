@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 // SMS লেনদেনের CSV (Excel-এ খোলা যায়) — পাতার একই ফিল্টার মেনে
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/supabase/server';
@@ -13,7 +14,7 @@ const cell = (v) => {
 
 export async function GET(req) {
   const { supabase, profile } = await getSession();
-  if (profile?.role !== 'admin') return new NextResponse('Forbidden', { status: 403 });
+  if (!isStaff(profile)) return new NextResponse('Forbidden', { status: 403 });
   const sp = Object.fromEntries(new URL(req.url).searchParams);
   const { rows } = await loadSms(supabase, sp, 10000);
   const head = ['Date', 'Time', 'Provider', 'Type', 'Amount (BDT)', 'TrxID', 'Number', 'Fee', 'Balance', 'Manual'];

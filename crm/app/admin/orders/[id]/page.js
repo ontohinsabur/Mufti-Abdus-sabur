@@ -20,6 +20,9 @@ import OdNote from '@/components/od/Note';
 import { orderTickets } from '@/lib/orderTalk';
 import { presence } from '@/lib/chatTime';
 import { STATUS, bnNum } from '@/lib/format';
+import { can } from '@/lib/perms';
+import { staffList } from '@/lib/staff';
+import AssignBox from '@/components/AssignBox';
 
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const when = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Dhaka' });
@@ -32,19 +35,22 @@ function left(o) {
 }
 
 export default async function AdminOrder({ params, searchParams }) {
-  const { supabase, user, profile } = await requireAdmin();
+  const { supabase, user, profile } = await requireAdmin('orders.view');
   const { id } = await params; const sp = await searchParams;
   const { data: o } = await supabase.from('orders').select('*, profiles!orders_customer_id_fkey(id, full_name, email, phone, whatsapp, status, role)').eq('id', id).maybeSingle();
   if (!o) notFound();
-  const [{ data: events }, { data: allocs }, { data: payRows }, tickets, { data: pres }] = await Promise.all([
+  const [{ data: events }, { data: allocs }, { data: payRows }, tickets, { data: pres }, staff, { data: pendCancel }] = await Promise.all([
     supabase.from('order_events').select('*').eq('order_id', id).order('created_at'),
     supabase.from('payment_allocations').select('amount, payments!inner(method, status, created_at)').eq('order_id', id).eq('payments.status', 'verified'),
     supabase.from('payment_allocations').select(PAY_SELECT).eq('order_id', id),
     orderTickets(supabase, id),
     supabase.from('presence').select('last_seen_at').eq('user_id', o.customer_id).maybeSingle(),
+    staffList(supabase),
+    supabase.from('approval_requests').select('id').eq('kind', 'cancel_order').eq('target', id).eq('status', 'pending').maybeSingle(),
   ]);
   const c = o.profiles || {};
-  const phone = c.whatsapp || c.phone;
+  const phone = can(profile, 'customers.contact') ? c.whatsapp || c.phone : null;
+  const manage = can(profile, 'orders.manage');
   const total = Number(o.total_bdt || 0), paid = Number(o.paid_amount || 0);
   const due = o.status === 'cancelled' ? 0 : Math.max(0, total - paid);
   const lastPay = [...(allocs || [])].sort((a, b) => (a.payments.created_at < b.payments.created_at ? 1 : -1))[0]?.payments;
@@ -95,10 +101,10 @@ export default async function AdminOrder({ params, searchParams }) {
           <dt>মাধ্যম</dt><dd>{method}</dd>
           {o.pay_later && o.due_date && <><dt>Pay Later শেষ তারিখ</dt><dd>{day(o.due_date)}</dd></>}
         </dl>
-        {due > 0.009 && <div className="od-btnrow" style={{ marginTop: 12 }}><Link href={`/admin/payments?tab=record&customer=${o.customer_id}`} className="btn sm">＋ পেমেন্ট রেকর্ড করুন</Link></div>}
+        {due > 0.009 && can(profile, 'pay.record') && <div className="od-btnrow" style={{ marginTop: 12 }}><Link href={`/admin/payments?tab=record&customer=${o.customer_id}`} className="btn sm">＋ পেমেন্ট রেকর্ড করুন</Link></div>}
         <OrderPayments rows={payRows} admin />
       </section>
-      {o.pricing_type === 'per_usd' && <UnusedPanel o={o} />}
+      {o.pricing_type === 'per_usd' && can(profile, 'orders.unused') && <UnusedPanel o={o} />}
       {o.total_bdt != null && (
         <section className="od-card">
           <div className="panel-h" style={{ marginBottom: 12 }}><h2 style={{ margin: 0 }}>ইনভয়েস</h2><span className="mono muted">{o.invoice_no}</span></div>
@@ -120,19 +126,20 @@ export default async function AdminOrder({ params, searchParams }) {
         <OdHero o={o} customer={c} online={presence(pres?.last_seen_at).online} admin back="/admin/orders" backLabel="সব অর্ডার" />
 
         <div className="oda">
-          <Link href={`/admin/orders/${o.id}/edit`} className="oda-b"><span>✏</span>এডিট</Link>
+          {manage ? <Link href={`/admin/orders/${o.id}/edit`} className="oda-b"><span>✏</span>এডিট</Link> : <span className="oda-b dim"><span>✏</span>এডিট</span>}
           <Link href={`/admin/support/new?c=${o.customer_id}&o=${o.id}`} className="oda-b"><span>💬</span>মেসেজ</Link>
           {phone ? <WaButton number={phone} text={sendText} className="oda-b wa" title="WhatsApp"><span>🟢</span>WhatsApp</WaButton> : <span className="oda-b dim"><span>🟢</span>WhatsApp</span>}
           {o.total_bdt != null ? <a href={invUrl} className="oda-b"><span>🧾</span>ইনভয়েস</a> : <span className="oda-b dim"><span>🧾</span>ইনভয়েস</span>}
           <OdMenu>
             <CopyText text={copyText} label="📋 বিস্তারিত কপি" className="" />
-            <Link href={`/admin/orders/new?from=${o.id}`}>🔃 আবার অর্ডার</Link>
+            {manage && <Link href={`/admin/orders/new?from=${o.id}`}>🔃 আবার অর্ডার</Link>}
             {phone && <a href={`tel:${phone}`}>📞 কল করুন</a>}
             <Link href={`/admin/customers/${o.customer_id}`}>👤 কাস্টমারের প্রোফাইল</Link>
             {o.total_bdt != null && <ShareLink url={invUrl} title={`ইনভয়েস ${o.invoice_no || ''}`} className="" />}
           </OdMenu>
         </div>
 
+        {pendCancel && <div className="alert warn">🛡 এই অর্ডার বাতিলের অনুরোধ অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।</div>}
         {sp?.new && <div className="alert ok">অর্ডার তৈরি হয়েছে।</div>}
         {sp?.split && <div className="alert ok">বাকি বাজেট দিয়ে এই নতুন অর্ডার তৈরি হয়েছে।</div>}
         {sp?.edited && <div className="alert ok">অর্ডারের পরিবর্তন সেভ হয়েছে।</div>}
@@ -149,6 +156,8 @@ export default async function AdminOrder({ params, searchParams }) {
             </div>
           )}
         </StatusPanel>
+
+        <AssignBox id={o.id} current={o.assigned_to} staff={staff} canEdit={manage} />
 
         <OdTabs initial={sp?.tab} tabs={[
           { key: 'info', label: 'বিবরণ', content: details },

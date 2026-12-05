@@ -1,4 +1,5 @@
 'use server';
+import { isStaff } from '@/lib/perms';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/supabase/server';
 
@@ -13,11 +14,11 @@ export async function payOrders(_, form) {
   const { data, error } = await supabase.rpc('submit_payment', {
     p_orders: ids, p_method: form.get('method')?.toString(), p_sender: form.get('sender')?.toString() || null,
     p_trx: form.get('trx')?.toString() || null, p_note: form.get('note')?.toString() || null,
-    p_amount: profile?.role === 'admin' ? n(form.get('amount')) : null,
+    p_amount: isStaff(profile) ? n(form.get('amount')) : null,
   });
   if (error) return { err: clean(error) };
   touch();
-  return { ok: profile?.role === 'admin' ? `পেমেন্ট #${data.payment_no} রেকর্ড হয়েছে (৳${data.amount})।` : `পেমেন্ট #${data.payment_no} জমা হয়েছে (৳${data.amount})। যাচাইয়ের পর অর্ডারে পরিশোধিত দেখাবে।` };
+  return { ok: isStaff(profile) ? `পেমেন্ট #${data.payment_no} রেকর্ড হয়েছে (৳${data.amount})।` : `পেমেন্ট #${data.payment_no} জমা হয়েছে (৳${data.amount})। যাচাইয়ের পর অর্ডারে পরিশোধিত দেখাবে।` };
 }
 
 export async function payWithWallet(_, form) {

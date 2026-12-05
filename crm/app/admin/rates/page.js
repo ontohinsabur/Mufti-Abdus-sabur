@@ -9,7 +9,7 @@ const tk = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFracti
 
 // Which customers have their own price, per service; change one from the customer's page.
 export default async function CustomRates({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('rates');
   const q = ((await searchParams)?.q || '').trim().toLowerCase();
   const [{ data: custRaw }, { data: services }, { data: rates }] = await Promise.all([
     supabase.from('profiles').select('id, full_name, email, phone').eq('role', 'customer').eq('status', 'approved'),

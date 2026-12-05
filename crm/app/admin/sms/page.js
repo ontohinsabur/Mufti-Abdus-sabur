@@ -14,7 +14,7 @@ const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFra
 const PSTAT = { submitted: ['যাচাই বাকি', 'warn'], verified: ['যাচাই হয়েছে', 'ok'], rejected: ['বাতিল', 'bad'] };
 
 export default async function AdminSms({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('sms');
   const sp = (await searchParams) || {};
   const [{ range, rows }, { data: devices }, { data: smsSet }] = await Promise.all([
     loadSms(supabase, sp),

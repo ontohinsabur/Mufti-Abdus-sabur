@@ -4,7 +4,7 @@ import TopBar from '@/components/TopBar';
 import ChatList from '@/components/ChatList';
 
 export default async function AdminSupport({ searchParams }) {
-  const { supabase, user, profile } = await requireAdmin();
+  const { supabase, user, profile } = await requireAdmin('support');
   const sp = (await searchParams) || {}; const st = sp.status === 'closed' ? 'closed' : 'open';
   const q = (sp.q || '').trim().toLowerCase();
   const { data } = await supabase.from('support_tickets').select('*, profiles(full_name, email, phone, status, role)').eq('status', st).order('last_message_at', { ascending: false });

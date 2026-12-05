@@ -5,6 +5,7 @@ import Tile from '@/components/Tile';
 import { orderMenu } from '@/lib/adminMenu';
 import OrderCard, { left } from '@/components/OrderCard';
 import { bnNum } from '@/lib/format';
+import { menuFor, can, isSuper, ROLE_LABEL } from '@/lib/perms';
 
 const n = (x) => (x || 0).toLocaleString('bn-BD');
 const tk0 = (x) => '৳' + Math.round(Number(x || 0)).toLocaleString('en-US');
@@ -24,11 +25,13 @@ const LOOK = {
   '/admin/payments?tab=record': ['emerald', 'slide'], '/admin/customers': ['violet', 'wave'], '/admin/pay-later': ['rose', 'tick'],
   '/admin/invoices': ['amber', 'flip'], '/admin/rates': ['cyan', 'swing'], '/admin/ledger': ['indigo', 'open'], '/admin/wallet': ['lime', 'shake'],
   '/admin/support': ['sky', 'float'], '/notifications': ['orange', 'ring'], '/admin/reports': ['teal', 'rise'],
-  '/admin/services': ['pink', 'swing'], '/admin/notices': ['red', 'blast'], '/admin/settings': ['slate', 'spin'],
+  '/admin/services': ['pink', 'swing'], '/admin/notices': ['red', 'blast'], '/admin/settings': ['slate', 'spin'], '/admin/my': ['blue', 'tick'], '/admin/team': ['violet', 'wave'], '/admin/activity': ['indigo', 'rise'],
 };
 
-export default async function AdminHome() {
+export default async function AdminHome({ searchParams }) {
+  const sp = (await searchParams) || {};
   const { supabase, profile } = await requireAdmin();
+  const money = can(profile, 'reports');
   const { day, month } = dhakaStarts();
   const head = { count: 'exact', head: true };
   const P = 'profiles!orders_customer_id_fkey(full_name, email, phone, whatsapp, status, role)';
@@ -48,7 +51,11 @@ export default async function AdminHome() {
     supabase.from('payments').select('amount').eq('status', 'verified').gte('created_at', day),
     supabase.from('profiles').select('*', head).eq('role', 'customer').eq('status', 'approved'),
     supabase.from('support_tickets').select('*', head).eq('status', 'open'),
-    supabase.from('settings').select('value').in('key', ['admin_menu', 'admin_tiles']),
+    supabase.from('settings').select('key, value').in('key', ['admin_menu', 'admin_tiles']),
+  ]);
+  const [{ count: myCount }, { count: apprCount }] = await Promise.all([
+    supabase.from('orders').select('*', head).eq('assigned_to', profile.id).in('status', ['pending', 'accepted', 'running']),
+    isSuper(profile) ? supabase.from('approval_requests').select('*', head).eq('status', 'pending') : Promise.resolve({ count: 0 }),
   ]);
   const dueCust = new Set((open.data || []).filter((o) => Number(o.total_bdt || 0) - Number(o.paid_amount || 0) > 0.009).map((o) => o.customer_id)).size;
   const soon = (running.data || []).filter((o) => o.run_end && new Date(o.run_end) - Date.now() < 864e5).length;
@@ -59,7 +66,8 @@ export default async function AdminHome() {
   const date = new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
   const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count, '/admin/wallet': wreq.count, '/admin/support': openTk.count };
   const saved = Object.fromEntries((menuSet.data || []).map((r) => [r.key, r.value?.order]));
-  const tiles = orderMenu(saved.admin_tiles || saved.admin_menu).filter(([h]) => h !== '/admin');
+  counts['/admin/my'] = myCount; counts['/admin/team'] = apprCount;
+  const tiles = menuFor(profile, orderMenu(saved.admin_tiles || saved.admin_menu)).filter(([h]) => h !== '/admin');
 
   return (
     <>
@@ -68,25 +76,27 @@ export default async function AdminHome() {
         <section className="hero adm">
           <div className="hero-txt">
             <h1>আসসালামু আলাইকুম, {profile.full_name || 'অ্যাডমিন'}</h1>
-            <p>{date}</p>
+            <p>{date}{profile.role !== 'admin' ? ` · ${ROLE_LABEL[profile.role]}` : ''}</p>
           </div>
           <div className="hero-chips dash4">
             <Link href="/admin/orders?status=running"><span>🟢 এড চলছে</span><b>{n((running.data || []).length)}</b></Link>
-            <Link href="/admin/payments?tab=verified"><span>💰 আজ আদায়</span><b>{tk0(gotToday)}</b></Link>
-            <Link href="/admin/payments" className={dueCust ? 'warn' : ''}><span>🧾 বকেয়া কাস্টমার</span><b>{n(dueCust)}</b></Link>
+            {money ? <Link href="/admin/payments?tab=verified"><span>💰 আজ আদায়</span><b>{tk0(gotToday)}</b></Link> : <Link href="/admin/my"><span>📌 আমার কাজ</span><b>{n(myCount)}</b></Link>}
+            {money ? <Link href="/admin/payments" className={dueCust ? 'warn' : ''}><span>🧾 বকেয়া কাস্টমার</span><b>{n(dueCust)}</b></Link> : <Link href="/admin/orders?status=pending"><span>⏳ অপেক্ষমাণ</span><b>{n(waiting.count)}</b></Link>}
             <Link href="/admin/support"><span>💬 খোলা সাপোর্ট</span><b>{n(openTk.count)}</b></Link>
           </div>
         </section>
 
-        {pendingCust.count > 0 && <div className="alert warn">{n(pendingCust.count)} জন নতুন গ্রাহক অনুমোদনের অপেক্ষায়। <Link href="/admin/customers?status=pending">এখনই দেখুন →</Link></div>}
-        {wreq.count > 0 && <div className="alert warn">{n(wreq.count)}টি টাকা তোলার অনুরোধ আছে। <Link href="/admin/wallet">দেখুন →</Link></div>}
+        {sp.denied && <div className="alert err">এই পাতাটি দেখার অনুমতি আপনার পদে নেই।</div>}
+        {apprCount > 0 && <div className="alert warn">🛡 {n(apprCount)}টি অনুরোধ আপনার অনুমোদনের অপেক্ষায়। <Link href="/admin/team?tab=approvals">দেখুন →</Link></div>}
+        {pendingCust.count > 0 && can(profile, 'customers.approve') && <div className="alert warn">{n(pendingCust.count)} জন নতুন গ্রাহক অনুমোদনের অপেক্ষায়। <Link href="/admin/customers?status=pending">এখনই দেখুন →</Link></div>}
+        {wreq.count > 0 && can(profile, 'pay.verify') && <div className="alert warn">{n(wreq.count)}টি টাকা তোলার অনুরোধ আছে। <Link href="/admin/wallet">দেখুন →</Link></div>}
 
-        <div className="stats dash4">
+        {money && <div className="stats dash4">
           <Link href="/admin/orders?status=pending" className="stat"><span>অপেক্ষমাণ অর্ডার</span><b className={waiting.count ? 'warn' : ''}>{n(waiting.count)}</b></Link>
           <Link href="/admin/payments" className="stat"><span>যাচাই বাকি</span><b className={verify.count ? 'warn' : ''}>{n(verify.count)}</b></Link>
           <Link href="/admin/payments" className="stat"><span>মোট বকেয়া</span><b>{tk0(due)}</b></Link>
           <Link href="/admin/reports" className="stat"><span>এ মাসে আদায়</span><b className="ok">{tk0(got)}</b></Link>
-        </div>
+        </div>}
 
         <h3 className="sec-h">দ্রুত কাজ</h3>
         <div className="tiles">

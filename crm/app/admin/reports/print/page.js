@@ -10,7 +10,7 @@ const dbn = (ymd) => new Date(ymd + 'T12:00:00+06:00').toLocaleDateString('bn-BD
 const day = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
 
 export default async function ReportPrint({ searchParams }) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('reports');
   const sp = await searchParams;
   const now = new Date();
   const ok = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');

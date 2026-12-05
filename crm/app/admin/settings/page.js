@@ -11,7 +11,7 @@ import { ADMIN_MENU, orderMenu } from '@/lib/adminMenu';
 const TABS = [['general', 'সাধারণ'], ['payment', 'পেমেন্ট সেটিং'], ['menu', 'মেনু সাজান'], ['access', 'এক্সেস আইডি']];
 
 export default async function Settings({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('settings');
   const want = (await searchParams)?.tab;
   const tab = TABS.some(([k]) => k === want) ? want : 'general';
   let body;
@@ -51,7 +51,7 @@ export default async function Settings({ searchParams }) {
     <>
       <TopBar profile={profile} active="/admin/settings" />
       <main className="wrap narrow"><h1>সেটিং</h1>
-        <div className="tabs">{TABS.map(([k, l]) => <Link key={k} href={k === 'general' ? '/admin/settings' : `/admin/settings?tab=${k}`} className={tab === k ? 'active' : ''}>{l}</Link>)}</div>
+        <div className="tabs">{TABS.map(([k, l]) => <Link key={k} href={k === 'general' ? '/admin/settings' : `/admin/settings?tab=${k}`} className={tab === k ? 'active' : ''}>{l}</Link>)}<Link href="/admin/team">টিম ও পদ ↗</Link></div>
         {body}
       </main>
     </>

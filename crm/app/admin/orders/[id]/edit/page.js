@@ -8,7 +8,7 @@ import { PriceNote } from '../controls';
 import { bnNum } from '@/lib/format';
 
 export default async function AdminEditOrder({ params }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('orders.manage');
   const { id } = await params;
   const { data: o } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
   if (!o) notFound();

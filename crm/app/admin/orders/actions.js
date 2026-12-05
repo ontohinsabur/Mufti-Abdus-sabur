@@ -2,13 +2,20 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
+import { isSuper } from '@/lib/perms';
 
 const clean = (e) => e.message.replace(/^.*?ERROR:\s*/, '');
 const n = (v) => { const s = (v ?? '').toString().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim(); return s === '' ? null : Number(s); };
 
 export async function changeStatus(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('orders.status');
   const id = form.get('id');
+  if (form.get('status') === 'cancelled' && !isSuper(profile)) {
+    const { error } = await supabase.rpc('request_approval', { p_kind: 'cancel_order', p_target: id, p_payload: {}, p_note: form.get('note') || null });
+    if (error) return { err: clean(error) };
+    revalidatePath(`/admin/orders/${id}`);
+    return { ok: 'বাতিলের অনুরোধ অ্যাডমিনের কাছে পাঠানো হয়েছে। অনুমোদন পেলে বাতিল হবে।' };
+  }
   const { error } = await supabase.rpc('set_order_status', { p_order: id, p_status: form.get('status'), p_note: form.get('note') || null });
   if (error) return { err: clean(error) };
   revalidatePath(`/admin/orders/${id}`); revalidatePath('/admin/orders');
@@ -16,7 +23,7 @@ export async function changeStatus(_, form) {
 }
 
 export async function setPrice(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('orders.manage');
   const id = form.get('id');
   const { error } = await supabase.rpc('set_order_price', { p_order: id, p_total: n(form.get('total')) });
   if (error) return { err: clean(error) };
@@ -25,7 +32,7 @@ export async function setPrice(_, form) {
 }
 
 export async function saveNote(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('orders.status');
   const id = form.get('id');
   const { error } = await supabase.from('orders').update({ admin_note: form.get('admin_note')?.toString().trim() || null }).eq('id', id);
   if (error) return { err: clean(error) };
@@ -34,7 +41,7 @@ export async function saveNote(_, form) {
 }
 
 export async function splitOrder(_, form) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin('orders.manage');
   const { data, error } = await supabase.rpc('split_off_order', { p_order: form.get('id'), p_spent_usd: n(form.get('spent')) });
   if (error) return { err: clean(error) };
   revalidatePath('/admin/orders');

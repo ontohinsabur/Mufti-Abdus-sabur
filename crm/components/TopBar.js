@@ -1,3 +1,4 @@
+import { isStaff, can, menuFor, ROLE_LABEL, MENU_PERM } from '@/lib/perms';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Icon from './Icon';
@@ -6,6 +7,7 @@ import Presence from '@/components/Presence';
 import PushPrompt from '@/components/PushPrompt';
 import NotifyLive from './NotifyLive';
 import InstallApp from './InstallApp';
+import DeviceCheck from './DeviceCheck';
 import { orderMenu } from '@/lib/adminMenu';
 
 // App shell in the old MAS CRM style: left sidebar, top actions, mobile bottom bar.
@@ -16,7 +18,7 @@ const CUSTOMER = [
 ];
 
 export default async function TopBar({ profile, active }) {
-  const admin = profile?.role === 'admin';
+  const admin = isStaff(profile);
   const base = (h) => h.split(/[?#]/)[0];
   const isOn = (h) => active === h || (active && active === base(h) && h === base(h));
   let unread = 0, chatUnread = 0, links = CUSTOMER;
@@ -30,14 +32,14 @@ export default async function TopBar({ profile, active }) {
     // না দেখা আলোচনা: শেষ বার্তা অন্যজনের, আর আমি তার পরে খুলিনি
     chatUnread = (tk || []).filter((t) => { const r = admin ? t.admin_read_at : t.customer_read_at; return t.last_sender && (!r || new Date(r) < new Date(t.last_message_at)); }).length;
     unread = count || 0;
-    if (admin) links = orderMenu(menu.data?.value?.order);
-  } else if (admin) links = orderMenu();
+    if (admin) links = menuFor(profile, orderMenu(menu.data?.value?.order));
+  } else if (admin) links = menuFor(profile, orderMenu());
   const name = profile?.full_name || profile?.email || '';
   const ini = (name.trim().slice(0, 2) || 'M').toUpperCase();
   const home = admin ? '/admin' : '/dashboard';
   const newOrder = admin ? '/admin/orders/new' : '/orders/new';
   const bottom = admin
-    ? [['/admin', 'হোম', 'home'], ['/admin/orders', 'অর্ডার', 'orders'], [newOrder, 'অর্ডার করুন', 'plus'], ['/admin/payments', 'পেমেন্ট', 'pay'], ['/admin/support', 'সাপোর্ট', 'chat']]
+    ? [['/admin', 'হোম', 'home'], ['/admin/orders', 'অর্ডার', 'orders'], can(profile, 'orders.manage') ? [newOrder, 'অর্ডার করুন', 'plus'] : ['/admin/my', 'আমার কাজ', 'check'], can(profile, 'pay.verify') ? ['/admin/payments', 'পেমেন্ট', 'pay'] : ['/admin/customers', 'কাস্টমার', 'users'], ['/admin/support', 'সাপোর্ট', 'chat']]
     : [['/dashboard', 'হোম', 'home'], ['/orders', 'অর্ডার', 'orders'], [newOrder, 'অর্ডার করুন', 'plus'], ['/payments', 'পেমেন্ট', 'pay'], ['/support', 'সাপোর্ট', 'chat']];
 
   return (
@@ -47,7 +49,7 @@ export default async function TopBar({ profile, active }) {
       <aside className="sidebar noprint">
         <Link href={home} className="sb-brand">
           <span className="sb-logo">m</span>
-          <span><b>MAS CRM</b><small>{admin ? 'অ্যাডমিন প্যানেল' : 'কাস্টমার প্যানেল'}</small></span>
+          <span><b>MAS CRM</b><small>{admin ? (profile.role === 'admin' ? 'অ্যাডমিন প্যানেল' : ROLE_LABEL[profile.role] + ' প্যানেল') : 'কাস্টমার প্যানেল'}</small></span>
         </Link>
         <nav className="sb-nav">
           {links.map(([href, label, icon]) => (
@@ -60,7 +62,7 @@ export default async function TopBar({ profile, active }) {
         </nav>
         <div className="sb-user">
           <span className="sb-av">{ini}</span>
-          <span className="sb-who"><b>{name}</b><small>{admin ? 'অ্যাডমিন' : 'কাস্টমার'}</small></span>
+          <span className="sb-who"><b>{name}</b><small>{ROLE_LABEL[profile?.role] || 'কাস্টমার'}</small></span>
           <form action="/auth/signout" method="post"><button className="icon-plain" aria-label="লগআউট" title="লগআউট"><Icon name="logout" /></button></form>
         </div>
       </aside>
@@ -74,11 +76,12 @@ export default async function TopBar({ profile, active }) {
         <Link href="/notifications" className="icon-btn bell" aria-label="নোটিফিকেশন">
           <Icon name="bell" />{unread > 0 && <span className="count">{unread > 99 ? '৯৯+' : unread.toLocaleString('bn-BD')}</span>}
         </Link>
-        <Link href={newOrder} className="btn-new"><Icon name="plus" size={20} /><span>নতুন অর্ডার</span></Link>
+        {(!admin || can(profile, 'orders.manage')) && <Link href={newOrder} className="btn-new"><Icon name="plus" size={20} /><span>নতুন অর্ডার</span></Link>}
       </header>
 
       <NotifyLive userId={profile?.id} />
       <Presence userId={profile?.id} />
+      {admin && <DeviceCheck />}
       {profile?.id && <PushPrompt admin={admin} />}
       <nav className="bottombar noprint">
         {bottom.map(([href, label, icon], i) => (

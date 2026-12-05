@@ -17,7 +17,7 @@ const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFra
 const PS = { unpaid: ['অপরিশোধিত', 'bad'], partial: ['আংশিক', 'warn'], paid: ['পরিশোধিত', 'ok'] };
 
 export default async function AdminPayments({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('pay.verify');
   const sp = await searchParams;
   if (sp?.tab === 'due') redirect('/admin/pay-later'); // Pay Later has its own page now
   const tab = sp?.tab || 'overview';

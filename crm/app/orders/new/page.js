@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
@@ -7,7 +8,7 @@ import { loadOrderFormData } from '@/lib/orderData';
 export default async function NewOrder({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (profile.role === 'admin') redirect('/admin/orders/new');
+  if (isStaff(profile)) redirect('/admin/orders/new');
   if (profile.status !== 'approved') redirect('/pending');
   const sp = await searchParams;
   const data = await loadOrderFormData(supabase, { admin: false, userId: user.id });

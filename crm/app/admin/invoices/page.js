@@ -9,7 +9,7 @@ export const metadata = { title: 'ইনভয়েস | MAS CRM' };
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 export default async function Invoices({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('orders.view');
   const sp = await searchParams;
   const tab = ['due', 'paid'].includes(sp?.tab) ? sp.tab : 'all';
   const q = (sp?.q || '').trim().toLowerCase().replace(/^#/, '');

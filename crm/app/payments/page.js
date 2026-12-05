@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
@@ -11,7 +12,7 @@ const PS = { submitted: ['যাচাই চলছে', 'pending'], verified: [
 export default async function Payments() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (profile.role === 'admin') redirect('/admin/payments');
+  if (isStaff(profile)) redirect('/admin/payments');
   if (profile.status !== 'approved') redirect('/pending');
   const [due, { data: pays }, { data: pay }] = await Promise.all([
     dueOrders(supabase, user.id),

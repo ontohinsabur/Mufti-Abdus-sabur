@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
@@ -7,7 +8,7 @@ import SupportForm from '@/components/SupportForm';
 export default async function NewSupport({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (profile.role === 'admin') redirect('/admin/support/new');
+  if (isStaff(profile)) redirect('/admin/support/new');
   const sp = (await searchParams) || {};
   const { data: mine } = await supabase.from('support_tickets').select('id').eq('customer_id', user.id).maybeSingle();
   if (mine) redirect(`/support/${mine.id}${sp.o ? `?o=${sp.o}` : ''}`);

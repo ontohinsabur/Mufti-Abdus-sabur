@@ -1,7 +1,7 @@
 // Facebook-style blue "Verified" badge (same design as the old CRM).
 // Shown after an approved customer's name; never for admins, pending or rejected accounts.
 export function isVerified(p) {
-  return !!p && p.status === 'approved' && p.role !== 'admin';
+  return !!p && p.status === 'approved' && !['admin','manager','assistant'].includes(p.role);
 }
 
 export default function VerifiedBadge({ profile, size = 16 }) {

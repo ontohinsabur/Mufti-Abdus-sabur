@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin';
 
 export async function setStatus(form) {
-  const { supabase, user } = await requireAdmin();
+  const { supabase, user } = await requireAdmin('customers.approve');
   const id = form.get('id'); const status = form.get('status');
   if (!['approved', 'pending', 'rejected'].includes(status)) return;
   await supabase.from('profiles').update({
@@ -16,7 +16,7 @@ export async function setStatus(form) {
 
 // admin edits a customer's account details (name, mobile, WhatsApp, note)
 export async function updateCustomer(_, form) {
-  const { supabase, user } = await requireAdmin();
+  const { supabase, user } = await requireAdmin('customers.edit');
   const id = form.get('id');
   const v = (k) => form.get(k)?.toString().trim() || null;
   const name = v('full_name');

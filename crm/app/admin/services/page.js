@@ -3,7 +3,7 @@ import TopBar from '@/components/TopBar';
 import { ServiceForm } from './forms';
 
 export default async function Services() {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('services');
   const { data: services } = await supabase.from('services').select('*').order('sort');
   return (
     <>

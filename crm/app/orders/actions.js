@@ -1,4 +1,5 @@
 'use server';
+import { isStaff } from '@/lib/perms';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/supabase/server';
@@ -9,7 +10,7 @@ const num = (v) => { const s = (v ?? '').toString().replace(/[০-৯]/g, (d) =>
 export async function placeOrder(_, form) {
   const { supabase, user, profile } = await getSession();
   if (!user) return { err: 'আবার লগইন করুন।' };
-  const admin = profile?.role === 'admin';
+  const admin = isStaff(profile);
   const pageId = form.get('page_id')?.toString() || null;
   const budget = num(form.get('budget_usd')); const days = num(form.get('duration_days'));
   if (budget !== null && Number.isNaN(budget)) return { err: 'বাজেট সংখ্যায় লিখুন।' };

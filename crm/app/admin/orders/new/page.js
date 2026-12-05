@@ -4,7 +4,7 @@ import OrderForm from '@/components/OrderForm';
 import { loadOrderFormData } from '@/lib/orderData';
 
 export default async function AdminNewOrder({ searchParams }) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin('orders.manage');
   const sp = await searchParams;
   const data = await loadOrderFormData(supabase, { admin: true });
   let initial = sp?.customer ? { customer_id: sp.customer } : {};
