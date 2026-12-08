@@ -77,6 +77,22 @@ class SmsParserTest {
         assertEquals(TxnType.RECEIVED, t.type); assertEquals(650.0, t.amount, 0.001); assertEquals("01HXYZ1234", t.trxId)
     }
 
+    @Test fun tallyPayReceived() {
+        val t = ok(Provider.TALLYPAY, "You have received Tk 1,200.00 from 01812345678. Balance Tk 3,450.00. TrxID TP9K2M7Q1X at 08/12/2026 10:15")
+        assertEquals(TxnType.RECEIVED, t.type); assertEquals(1200.0, t.amount, 0.001); assertEquals("TP9K2M7Q1X", t.trxId)
+    }
+
+    @Test fun tallyPayTransactionIdLabel() {
+        val t = ok(Provider.TALLYPAY, "Money received successfully. Amount: BDT 850.00. From: 01712345678. Transaction ID: TLY12345678. Balance: BDT 2,000.00")
+        assertEquals(TxnType.RECEIVED, t.type); assertEquals(850.0, t.amount, 0.001); assertEquals("TLY12345678", t.trxId)
+    }
+
+    @Test fun tallyPayBangla() {
+        val t = ok(Provider.TALLYPAY, "আপনি ০১৮১২৩৪৫৬৭৮ থেকে ১,৫০০ টাকা পেয়েছেন। ব্যালেন্স ৩,০০০ টাকা। ট্রানজেকশন আইডি: TP77AB12CD")
+        assertEquals(TxnType.RECEIVED, t.type); assertEquals(1500.0, t.amount, 0.001)
+        assertEquals("TP77AB12CD", t.trxId); assertEquals("01812345678", t.counterparty)
+    }
+
     @Test fun otpIgnored() {
         val r = SmsParser.parse(Provider.BKASH, "Your bKash verification code is 123456. Never share this code with anyone.")
         assertTrue(r is ParseResult.Ignored)
@@ -95,6 +111,8 @@ class SmsParserTest {
         assertEquals(Provider.NAGAD, Provider.bySender("NAGAD"))
         assertEquals(Provider.ROCKET, Provider.bySender("16216"))
         assertEquals(Provider.UPAY, Provider.bySender("upay"))
+        assertEquals(Provider.TALLYPAY, Provider.bySender("TallyPay"))
+        assertEquals(Provider.TALLYPAY, Provider.bySender("Tally Pay"))
         assertNull(Provider.bySender("+8801712345678"))
         assertNull(Provider.bySender("bKash-Offer"))
     }

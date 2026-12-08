@@ -1,5 +1,5 @@
-// SMS লেনদেন (Android অ্যাপ থেকে আসা bKash/Nagad/Rocket/Upay SMS) — নাম ও মিলানোর সাহায্যকারী
-export const SMS_PROVIDER = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট', upay: 'উপায়', other: 'অন্যান্য' };
+// SMS লেনদেন (Android অ্যাপ থেকে আসা bKash/Nagad/Rocket/Upay/TallyPay SMS) — নাম ও মিলানোর সাহায্যকারী
+export const SMS_PROVIDER = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট', upay: 'উপায়', tallypay: 'টালি পে', other: 'অন্যান্য' };
 export const SMS_TYPE = {
   received: 'টাকা এসেছে', cashin: 'ক্যাশ ইন', sent: 'সেন্ড মানি', payment: 'পেমেন্ট', cashout: 'ক্যাশ আউট', other: 'অন্যান্য',
 };
