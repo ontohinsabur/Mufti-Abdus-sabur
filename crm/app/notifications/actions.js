@@ -24,8 +24,10 @@ export async function markAllRead() {
   await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', user.id).is('read_at', null);
   revalidatePath('/', 'layout');
 }
-export async function sendTest() {
+export async function sendTest(delaySec = 0) {
   const { supabase } = await getSession();
+  // দেরিতে পাঠালে এর মধ্যে স্ক্রিন বন্ধ/অন্য অ্যাপে গিয়ে পপ-আপ ও শব্দ যাচাই করা যায়
+  if (delaySec > 0) await new Promise((r) => setTimeout(r, Math.min(15, delaySec) * 1000));
   const { error } = await supabase.rpc('send_test_notification');
   revalidatePath('/notifications');
   return error ? { err: error.message } : { ok: 'টেস্ট নোটিফিকেশন পাঠানো হয়েছে। কয়েক সেকেন্ডের মধ্যে ফোনে আসার কথা।' };
