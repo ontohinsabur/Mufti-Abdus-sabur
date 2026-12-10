@@ -263,6 +263,8 @@ body:has(.sidebar) .wrap { max-width: 1200px; }
 .oc-money em.due { background: rgba(139,92,246,.18); color: #a78bfa; }
 :root:not([data-theme="dark"]) .oc-money em.due { color: #6d28d9; }
 .oc-money em.paid { background: var(--ok-bg); color: var(--ok); }
+.oc-money em.void { background: rgba(148,163,184,.16); color: var(--muted); }
+.oc-money b.cut { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); opacity: .75; }
 .oc-actions { display: flex; gap: 10px; margin-top: 16px; }
 .oc-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 14px; font-weight: 700; font-size: 1.05rem;
   border: 1px solid var(--line); background: var(--card); color: var(--text); }

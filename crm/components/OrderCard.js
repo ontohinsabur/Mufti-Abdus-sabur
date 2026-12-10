@@ -30,6 +30,7 @@ export default function OrderCard({ o, admin = true }) {
   const due = Math.max(0, Number(o.total_bdt || 0) - Number(o.paid_amount || 0));
   const t = (o.status === 'running' || o.status === 'off') ? left(o) : null;
   const c = o.profiles || {};
+  const cancelled = o.status === 'cancelled';
   return (
     <article className={`oc st-${o.status}`}>
       <div className="oc-head">
@@ -58,8 +59,8 @@ export default function OrderCard({ o, admin = true }) {
       {t && <p className="oc-time">⏱ {t.text} বাকি{o.paused_at ? ' (থেমে আছে)' : ''} · শেষ {short(o.run_end)}</p>}
 
       <div className="oc-money">
-        <span>মোট <b>{o.total_bdt == null ? 'কোটেশন বাকি' : money(o.total_bdt)}</b></span>
-        {o.total_bdt != null && (due > 0.009
+        <span>মোট <b className={cancelled ? 'cut' : ''}>{o.total_bdt == null ? 'কোটেশন বাকি' : money(o.total_bdt)}</b></span>
+        {cancelled ? <em className="void">বাতিল · বাকি নেই</em> : o.total_bdt != null && (due > 0.009
           ? <em className="due">বাকি {money(due)}{o.due_date ? ` · ${short(o.due_date)}` : ''}</em>
           : <em className="paid">পরিশোধিত</em>)}
       </div>
