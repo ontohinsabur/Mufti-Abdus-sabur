@@ -26,7 +26,8 @@ function nextActions(o) {
 export function StatusPanel({ o, children }) {
   const [s, act, busy] = useActionState(changeStatus, null);
   const step = STEP_I[o.status] ?? -1;
-  const acts = nextActions(o);
+  const paidLock = Number(o.paid_amount || 0) > 0; // পেমেন্ট হলে বাতিল নয়
+  const acts = nextActions(o).filter(([a]) => !(paidLock && a === 'cancelled'));
   const others = ORDER.filter((st) => st !== o.status && !acts.some(([a]) => a === st));
   return (
     <section className="od-card ods">
@@ -39,8 +40,8 @@ export function StatusPanel({ o, children }) {
             {others.map((st) => (
               <form key={st} action={act}>
                 <input type="hidden" name="id" value={o.id} /><input type="hidden" name="status" value={st} />
-                <button className={st === 'cancelled' ? 't-bad' : ''} disabled={busy}
-                  onClick={(e) => { if (st === 'cancelled' && !window.confirm('অর্ডারটি বাতিল করবেন?')) e.preventDefault(); }}>{STATUS[st].label}</button>
+                <button className={st === 'cancelled' ? 't-bad' : ''} disabled={busy || (st === 'cancelled' && paidLock)} title={st === 'cancelled' && paidLock ? 'পেমেন্ট হয়ে যাওয়ায় বাতিল করা যাবে না' : undefined}
+                  onClick={(e) => { if (st === 'cancelled' && !window.confirm('অর্ডারটি বাতিল করবেন?')) e.preventDefault(); }}>{STATUS[st].label}{st === 'cancelled' && paidLock ? ' 🔒' : ''}</button>
               </form>
             ))}
           </div>
