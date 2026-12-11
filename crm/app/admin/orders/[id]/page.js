@@ -81,14 +81,15 @@ export default async function AdminOrder({ params, searchParams }) {
         <OdNote label="কাস্টমারের নোট" text={o.customer_note} />
         <OdNote label="অ্যাডমিন নোট" text={o.admin_note} tone="admin" />
       </section>
-      <section className="od-card">
-        <div className="panel-h" style={{ marginBottom: 6 }}><h2 style={{ margin: 0 }}>কাস্টমার</h2><Link href={`/admin/customers/${o.customer_id}`}>প্রোফাইল ›</Link></div>
+      <details className="od-card od-fold">
+        <summary><h2>কাস্টমার</h2><span className="od-fold-name">{c.full_name || c.email}</span><span className="od-fold-ar" aria-hidden="true">⌄</span></summary>
         <dl className="od-kv">
           <dt>নাম</dt><dd>{c.full_name || '—'}<VerifiedBadge profile={c} /></dd>
           <dt>মোবাইল</dt><dd>{phone ? <a href={`tel:${phone}`}>{phone}</a> : '—'}</dd>
           <dt>ইমেইল</dt><dd>{c.email}</dd>
         </dl>
-      </section>
+        <Link href={`/admin/customers/${o.customer_id}`} className="od-fold-link">কাস্টমারের প্রোফাইল দেখুন ›</Link>
+      </details>
       {o.post_url && <section className="od-card"><h2>ফেসবুক পোস্টের প্রিভিউ</h2><PostPreview url={o.post_url} /></section>}
     </>
   );

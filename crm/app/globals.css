@@ -1400,3 +1400,18 @@ html.splash-off #mas-splash { display: none; }
 .sg-how summary { cursor: pointer; font-weight: 600; }
 .sg-how ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.6; }
 .sg-dl { display: inline-block; margin-top: 6px; padding: 5px 12px; border-radius: 999px; background: #2563eb; color: #fff !important; text-decoration: none; font-size: .85rem; }
+
+/* অর্ডার নম্বর কপি + ভাঁজ করা কাস্টমার কার্ড */
+.odh-no { display: flex; align-items: center; gap: 6px; }
+.odh-copy { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(96,165,250,.35); background: rgba(37,99,235,.12); color: #60a5fa; cursor: pointer; padding: 0; }
+.odh-copy svg { width: 16px; height: 16px; }
+.odh-copy.ok { background: rgba(22,163,74,.15); border-color: rgba(22,163,74,.4); color: #22c55e; }
+.od-fold > summary { list-style: none; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.od-fold > summary::-webkit-details-marker { display: none; }
+.od-fold > summary h2 { margin: 0; }
+.od-fold-name { flex: 1; min-width: 0; text-align: right; color: var(--muted, #94a3b8); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-fold-ar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(37,99,235,.12); color: #60a5fa; font-size: 1.2rem; line-height: 1; transition: transform .2s; }
+.od-fold[open] .od-fold-ar { transform: rotate(180deg); }
+.od-fold[open] .od-fold-name { visibility: hidden; }
+.od-fold[open] > summary { margin-bottom: 8px; }
+.od-fold-link { display: inline-block; margin-top: 10px; font-size: .9rem; }
