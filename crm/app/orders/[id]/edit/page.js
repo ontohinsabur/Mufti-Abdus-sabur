@@ -14,7 +14,7 @@ export default async function EditOrder({ params }) {
   if (isStaff(profile)) redirect(`/admin/orders/${id}/edit`);
   const { data: o } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
   if (!o) notFound();
-  if (!['pending', 'accepted'].includes(o.status)) redirect(`/orders/${id}`);
+  if (o.status !== 'pending') redirect(`/orders/${id}`);
   const [{ data: pages }, { data: pend }] = await Promise.all([
     supabase.from('facebook_pages').select('id, name').eq('archived', false).order('name'),
     supabase.rpc('order_pending_amount', { p_order: id }),
@@ -32,7 +32,7 @@ export default async function EditOrder({ params }) {
       <main className="wrap narrow">
         <Link href={`/orders/${id}`} className="od-back">‹ অর্ডার #{bnNum(o.order_no)}</Link>
         <h1>অর্ডার এডিট</h1>
-        <p className="muted">{o.service_name} · এড রানিং শুরু হওয়ার আগ পর্যন্ত অর্ডার ও পেমেন্টের তথ্য বদলানো যাবে।</p>
+        <p className="muted">{o.service_name} · অর্ডার গৃহীত হওয়ার আগ পর্যন্ত অর্ডার ও পেমেন্টের তথ্য বদলানো যাবে।</p>
         {payments.length > 0 && <h2 className="eo-h">পেমেন্টের তথ্য</h2>}
         {payments.map((p) => <EditPaymentForm key={p.id} payment={p} methods={methods} back={`/orders/${id}`} />)}
         {payments.length > 0 && <h2 className="eo-h">অর্ডারের তথ্য</h2>}

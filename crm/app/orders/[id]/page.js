@@ -57,7 +57,7 @@ export default async function OrderPage({ params, searchParams }) {
   const lastPay = (allocs || []).filter((a) => a.payments.status === 'verified').sort((a, b) => (a.payments.created_at < b.payments.created_at ? 1 : -1))[0]?.payments;
   const step = STEP[o.status] ?? -1;
   const live = (o.status === 'running' || o.status === 'off') && o.run_start && o.run_end;
-  const editable = ['pending', 'accepted'].includes(o.status);
+  const editable = o.status === 'pending'; // গৃহীত হওয়ার আগ পর্যন্ত
   const ad = o.pricing_type === 'per_usd';
   const unreadTalk = tickets.filter((t) => t.last_sender && t.last_sender !== user.id && (!t.customer_read_at || new Date(t.customer_read_at) < new Date(t.last_message_at))).length;
 
@@ -130,7 +130,7 @@ export default async function OrderPage({ params, searchParams }) {
         <OdHero o={o} back="/orders" backLabel="আমার অর্ডার" />
 
         <div className="oda">
-          {editable ? <Link href={`/orders/${o.id}/edit`} className="oda-b"><span>✏</span>এডিট</Link> : <span className="oda-b dim" title="এড রানিং শুরু হওয়ায় আর এডিট করা যায় না"><span>🔒</span>এডিট</span>}
+          {editable ? <Link href={`/orders/${o.id}/edit`} className="oda-b"><span>✏</span>এডিট</Link> : <span className="oda-b dim" title="অর্ডার গৃহীত হওয়ায় আর এডিট করা যায় না"><span>🔒</span>এডিট</span>}
           <Link href={`/support/new?o=${o.id}`} className="oda-b"><span>💬</span>সাপোর্ট</Link>
           {left > 0.009 && !waiting && o.total_bdt != null ? <a href="#pay" className="oda-b hot"><span>💳</span>পেমেন্ট</a>
             : o.total_bdt != null ? <a href={`/invoice/${o.id}`} className="oda-b"><span>🧾</span>ইনভয়েস</a> : <span className="oda-b dim"><span>🧾</span>ইনভয়েস</span>}
