@@ -3,7 +3,7 @@ import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { placeOrder } from '@/app/orders/actions';
 import { bnNum, usd } from '@/lib/format';
 import PayTiles from '@/components/PayTiles';
-import { CustomerPicker, ServicePicker } from '@/components/OrderPickers';
+import { CustomerPicker } from '@/components/OrderPickers';
 import { FbEmbed } from '@/components/OrderBits';
 import { SVC, GOALS, WEBSITE_ORDER, linkKind, splitNote } from '@/lib/orderExtras';
 import { WHATSAPP } from '@/lib/config';
@@ -14,6 +14,38 @@ const BUDGETS = [5, 10, 20, 50, 100];
 const DAYS = [3, 5, 7, 10, 15, 30];
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const shortUrl = (u) => u.replace(/^https?:\/\/(www\.|web\.|m\.)?/, '').slice(0, 32) + (u.length > 40 ? '…' : '');
+
+const I = (d) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">{d}</svg>;
+const SICON = {
+  [SVC.adCampaign]: I(<path d="M3 11v2l13 5V6L3 11zM16 9a3 3 0 0 1 0 6M7 13l1 6h3l-1-5" />),
+  [SVC.sale]: I(<><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.5 12h11L21 7H6" /></>),
+  [SVC.promotion]: I(<path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" />),
+  [SVC.pageSetup]: I(<><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>),
+  [SVC.pixel]: I(<><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h7v7h-7z" /></>),
+};
+const ROCKET = I(<><path d="M5 15c-1.5 1.5-2 4-2 6 2 0 4.5-.5 6-2M9 18l-3-3 9-9c2-2 5-3 6-3 0 1-1 4-3 6z" /><circle cx="15" cy="9" r="1.5" /></>);
+
+function ServiceCards({ services, value, onChange, priceOf }) {
+  return (
+    <div className="nf-svcs" role="radiogroup" aria-label="সার্ভিস">
+      {services.map((s) => (
+        <button type="button" key={s.id} role="radio" aria-checked={s.id === value} className={`nf-svc ${s.id === value ? 'on' : ''}`} onClick={() => onChange(s.id)}>
+          <span className="nf-svc-i">{SICON[s.id] || ROCKET}</span>
+          <b>{s.name}</b><small>{priceOf(s)}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Pills({ list, value, onPick, fmt, other }) {
+  return (
+    <div className="nf-pills">
+      {list.map((v) => <button type="button" key={v} className={String(value) === String(v) ? 'on' : ''} onClick={() => onPick(String(v))}>{fmt(v)}</button>)}
+      {other}
+    </div>
+  );
+}
 
 function Sec({ n, title, sub, children }) {
   return (
@@ -45,6 +77,8 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const [copied, setCopied] = useState('');
   const [useWallet, setUseWallet] = useState(false);
   const [payMode, setPayMode] = useState(admin ? 'none' : 'now');
+  const [noteOpen, setNoteOpen] = useState(!!init.note);
+  const budgetRef = useRef(null), daysRef = useRef(null);
 
   const svc = services.find((s) => s.id === svcId);
   const isAd = svc?.pricing_type === 'per_usd';
@@ -102,11 +136,20 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
     }, 600);
   }, [post]); // eslint-disable-line
 
+  const s1 = !!svc && (!goals || !!goal) && !pixelNo && (!admin || !!cust);
+  const s2 = !isAd || (Number(budget) > 0 && Number(days) > 0 && !minErr && !!post.trim() && (pageId !== NEW || !!newPage.trim()));
+  const daily = isAd && Number(budget) > 0 && Number(days) > 0 ? Number(budget) / Number(days) : null;
+  const paste = async () => { try { const t = await navigator.clipboard.readText(); if (t) setPost(t.trim()); } catch {} };
   const copy = async (txt, k) => { try { await navigator.clipboard.writeText(txt); setCopied(k); setTimeout(() => setCopied(''), 1500); } catch {} };
   let n = 0; const no = () => (++n).toLocaleString('bn-BD');
 
   return (
-    <form action={act} className="of" ref={topRef}>
+    <form action={act} className="of nf" ref={topRef}>
+      <div className="nf-steps" aria-hidden="true">
+        <span className={s1 ? 'done' : 'cur'}><i />১ {admin ? 'কাস্টমার ও সেবা' : 'সেবা'}</span>
+        {isAd && <span className={s1 && s2 ? 'done' : s1 ? 'cur' : ''}><i />২ বিবরণ</span>}
+        <span className={s1 && s2 ? 'cur' : ''}><i />{isAd ? '৩' : '২'} পেমেন্ট</span>
+      </div>
       {state?.err && <div className="alert err">{state.err}</div>}
 
       <Sec n={no()} title="অর্ডারের তথ্য" sub={admin ? 'কাস্টমার ও সার্ভিস বেছে নিন' : 'কোন সার্ভিস নেবেন বেছে নিন'}>
@@ -120,17 +163,15 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           )}
           <div className="of-field full">
             <span className="of-lbl">সার্ভিস *</span>
-            <ServicePicker services={services} value={svcId} onChange={setSvcId} priceOf={priceOf} />
+            <ServiceCards services={services} value={svcId} onChange={setSvcId} priceOf={priceOf} />
             <input type="hidden" name="service_id" value={svcId} />
             {admin && <small className="of-help">কাস্টমারের নিজস্ব রেট থাকলে সেটাই আগে ধরা হয়।</small>}
           </div>
           {goals && (
             <div className="of-field full">
               <span className="of-lbl">উদ্দেশ্য কি? *</span>
-              <select name="goal" value={goal} onChange={(e) => setGoal(e.target.value)} required>
-                <option value="" disabled>— বেছে নিন —</option>
-                {goals.map((g) => <option key={g} value={g}>{g}</option>)}
-              </select>
+              <div className="nf-goals">{goals.map((g) => <button type="button" key={g} className={goal === g ? 'on' : ''} aria-pressed={goal === g} onClick={() => setGoal(g)}>{g}</button>)}</div>
+              <input type="hidden" name="goal" value={goal} />
             </div>
           )}
           {svcId === SVC.sale && goal === WEBSITE_ORDER && (
@@ -164,8 +205,10 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
             <small className="of-help full">আরও কিছু জানাতে চাইলে অর্ডার নোট-এ লিখুন।</small>
           </>)}
           <div className="of-field full">
-            <span className="of-lbl">অর্ডার নোট <em>(ঐচ্ছিক)</em></span>
-            <textarea name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="কাস্টম অডিয়েন্স / গ্রেটিং মেসেজ / FAQ / অন্যান্য তথ্য" />
+            {noteOpen ? (<>
+              <span className="of-lbl">অর্ডার নোট <em>(ঐচ্ছিক)</em></span>
+              <textarea name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="কাস্টম অডিয়েন্স / এলাকা / বয়স / গ্রেটিং মেসেজ / FAQ / অন্যান্য তথ্য" autoFocus={!init.note} />
+            </>) : <button type="button" className="nf-addnote" onClick={() => setNoteOpen(true)}>＋ নোট যোগ করুন <small>(অডিয়েন্স, এলাকা, বয়স, গ্রেটিং মেসেজ…)</small></button>}
           </div>
         </div>
       </Sec>
@@ -175,21 +218,22 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           <div className="of-grid">
             <div className="of-field">
               <span className="of-lbl">কত ডলারের বিজ্ঞাপন? *</span>
-              <input name="budget_usd" value={budget} onChange={(e) => setBudget(e.target.value)} inputMode="decimal" placeholder="যেমন: ২০" />
-              <div className="of-quick">{BUDGETS.map((b) => <button type="button" key={b} className={Number(budget) === b ? 'on' : ''} onClick={() => setBudget(String(b))}>${bnNum(b)}</button>)}</div>
+              <Pills list={BUDGETS} value={budget} onPick={setBudget} fmt={(b) => `$${bnNum(b)}`} />
+              <input ref={budgetRef} name="budget_usd" value={budget} onChange={(e) => setBudget(e.target.value)} inputMode="decimal" placeholder="অন্য পরিমাণ লিখুন (ডলার)" className="nf-custom" />
               {rate ? <b className="of-rate">প্রতি ডলার {money(rate)}</b> : null}
-              <small className="of-help">দিনে কমপক্ষে $1 খরচ করতে হবে (Meta-র নিয়ম)।</small>
             </div>
             <div className="of-field">
               <span className="of-lbl">কতদিন চলবে? *</span>
-              <input name="duration_days" value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" placeholder="দিন সংখ্যা" />
-              <div className="of-quick">{DAYS.map((d) => <button type="button" key={d} className={Number(days) === d ? 'on' : ''} onClick={() => setDays(String(d))}>{bnNum(d)} দিন</button>)}</div>
+              <Pills list={DAYS} value={days} onPick={setDays} fmt={(d) => `${bnNum(d)} দিন`} />
+              <input ref={daysRef} name="duration_days" value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" placeholder="অন্য দিন সংখ্যা লিখুন" className="nf-custom" />
             </div>
+            {daily != null && !minErr && <div className="nf-daily full"><span>দৈনিক প্রায় <b>${daily.toFixed(2)}</b></span><span>Meta-র নিয়ম: দিনে কমপক্ষে $১ ✓</span></div>}
             {minErr && <div className="alert warn full">Meta-র নিয়মে প্রতিদিন কমপক্ষে ১ ডলার লাগে। {bnNum(days)} দিনের জন্য কমপক্ষে {usd(days)} দিন।</div>}
 
             <div className="of-field">
               <span className="of-lbl">{pageLink ? 'ফেসবুক পেজের লিংক *' : 'ফেসবুক পোস্টের লিংক *'}</span>
-              <input name="post_url" value={post} onChange={(e) => setPost(e.target.value)} placeholder="https://www.facebook.com/..." inputMode="url" />
+              <div className="nf-url"><input name="post_url" value={post} onChange={(e) => setPost(e.target.value)} placeholder="https://www.facebook.com/..." inputMode="url" />
+                <button type="button" onClick={paste} className="nf-paste">পেস্ট</button></div>
               <small className="of-help">{pageLink ? 'আপনার Facebook পেজের URL দিন।' : 'Facebook Post, Reel বা Video URL দিন।'}</small>
               {prevPosts.length > 0 && (<>
                 <small className="of-help">আগের লিংক:</small>
@@ -215,7 +259,13 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
 
             <div className="of-field full">
               <span className="of-lbl">ফেসবুক পেজ</span>
-              <div className="of-select">
+              {custPages.length > 0 && custPages.length <= 8 && (
+                <div className="nf-pages">
+                  {custPages.map((p) => <button type="button" key={p.id} className={pageId === p.id ? 'on' : ''} aria-pressed={pageId === p.id} onClick={() => setPageId(p.id)}><i>f</i>{p.name}</button>)}
+                  <button type="button" className={`add ${pageId === NEW ? 'on' : ''}`} onClick={() => setPageId(NEW)}>＋ নতুন পেজ</button>
+                </div>
+              )}
+              <div className="of-select" style={custPages.length > 0 && custPages.length <= 8 ? { display: 'none' } : undefined}>
                 <span className="of-select-f" aria-hidden="true">f</span>
                 <select value={pageId || ''} onChange={(e) => setPageId(e.target.value)} aria-label="ফেসবুক পেজ">
                   <option value="" disabled>— পেজ বেছে নিন{custPages.length ? ` (${custPages.length.toLocaleString('bn-BD')}টি)` : ''} —</option>
@@ -286,11 +336,22 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
         </Sec>
       )}
 
-      <div className="of-submit">
-        <button className="btn-new" disabled={busy || (admin && !cust) || pixelNo}>
-          {busy ? 'অর্ডার হচ্ছে…' : admin && !cust ? 'আগে কাস্টমার বেছে নিন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন'}
+      {admin && (
+        <section className="of-sec nf-opts">
+          <label><input type="checkbox" name="accept_now" defaultChecked={false} /> অর্ডার হলেই "গৃহীত" করে দিন</label>
+          <label><input type="checkbox" name="notify" defaultChecked /> কাস্টমারকে নোটিফিকেশন পাঠান</label>
+        </section>
+      )}
+
+      <div className="nf-bar">
+        <span className="nf-bar-t">
+          <small>{[admin && customers.find((c) => c.id === cust)?.full_name, svc?.name, isAd && Number(budget) > 0 ? `$${bnNum(budget)}${Number(days) > 0 ? ` × ${bnNum(days)} দিন` : ''}` : null].filter(Boolean).join(' · ') || 'সার্ভিস বেছে নিন'}</small>
+          <b>{priced ? money(total) : 'কোটেশন'}</b>
+        </span>
+        <a href={admin ? '/admin/orders' : '/orders'} className="nf-cancel">বাতিল</a>
+        <button className="nf-go" disabled={busy || (admin && !cust) || pixelNo}>
+          {busy ? 'অর্ডার হচ্ছে…' : admin && !cust ? 'কাস্টমার বাছুন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন ›'}
         </button>
-        <a href={admin ? '/admin/orders' : '/orders'} className="oc-btn">বাতিল</a>
       </div>
     </form>
   );

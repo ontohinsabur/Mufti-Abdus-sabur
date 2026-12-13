@@ -1653,3 +1653,44 @@ html.dark .mt-bkash, [data-theme=dark] .mt-bkash { color: #f472b6; } html.dark .
 .ol-mini .ok { background: var(--ok-bg); } .ol-mini .ok b { color: var(--ok); }
 .ol-mini .warn { background: var(--warn-bg); } .ol-mini .warn b { color: var(--warn); }
 .ol-mini .bad { background: var(--bad-bg); } .ol-mini .bad b { color: var(--bad); }
+
+/* ===== নতুন অর্ডার ফর্ম (নতুন ডিজাইন) ===== */
+.nf { padding-bottom: 96px; }
+.nf-steps { display: flex; gap: 6px; margin: 0 0 14px; }
+.nf-steps > span { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: .76rem; color: var(--muted); }
+.nf-steps > span > i { display: block; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 25%, transparent); }
+.nf-steps > span.done { color: var(--text); font-weight: 600; } .nf-steps > span.done > i { background: #22c55e; }
+.nf-steps > span.cur { color: var(--text); font-weight: 600; } .nf-steps > span.cur > i { background: var(--brand); }
+.nf-svcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.nf-svc { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; padding: 12px; min-height: 96px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+.nf-svc b { font-size: .9rem; line-height: 1.3; } .nf-svc small { font-size: .74rem; color: var(--muted); }
+.nf-svc-i { width: 34px; height: 34px; border-radius: 10px; background: rgba(24,119,242,.12); color: var(--brand); display: grid; place-items: center; }
+.nf-svc.on { border: 2px solid var(--brand); background: rgba(24,119,242,.08); padding: 11px; }
+.nf-svc.on::after { content: '✓'; position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: #fff; font-size: .7rem; display: grid; place-items: center; }
+.nf-goals, .nf-pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.nf-pills { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); margin-bottom: 8px; }
+.nf-goals button, .nf-pills button { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; padding: 4px 6px; }
+.nf-goals button.on, .nf-pills button.on { border: 2px solid var(--brand); background: rgba(24,119,242,.1); color: var(--brand); }
+.nf-custom { font-size: .88rem; }
+.nf-daily { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: .8rem; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+.nf-daily b { color: var(--text); }
+.nf-url { display: flex; gap: 8px; } .nf-url input { flex: 1; min-width: 0; }
+.nf-paste { flex: 0 0 auto; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
+.nf-pages { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.nf-pages button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: .86rem; cursor: pointer; min-height: 40px; }
+.nf-pages button i { width: 16px; height: 16px; border-radius: 4px; background: #1877f2; color: #fff; font: 700 10px/16px system-ui; text-align: center; font-style: normal; }
+.nf-pages button.on { border: 2px solid var(--brand); background: rgba(24,119,242,.1); }
+.nf-pages button.add { border-style: dashed; color: var(--brand); }
+.nf-addnote { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); background: transparent; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
+.nf-addnote small { color: var(--muted); font-weight: 400; }
+.nf-opts { display: flex; flex-direction: column; gap: 10px; }
+.nf-opts label { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 0; }
+.nf-opts input { width: 20px; height: 20px; accent-color: var(--brand); margin: 0; }
+.nf-bar { position: sticky; bottom: 0; z-index: 20; margin: 16px -4px 0; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px 18px 0 0; background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -8px 24px rgba(0,0,0,.12); }
+@media (max-width: 999px) { .nf-bar { bottom: calc(58px + env(safe-area-inset-bottom)); } }
+.nf-bar-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nf-bar-t small { font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-bar-t b { font-size: 1.3rem; font-family: system-ui, 'SolaimanLipi', sans-serif; line-height: 1.2; }
+.nf-cancel { color: var(--muted) !important; font-size: .85rem; padding: 0 4px; }
+.nf-go { min-height: 50px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; white-space: nowrap; }
+.nf-go:disabled { opacity: .55; cursor: not-allowed; }

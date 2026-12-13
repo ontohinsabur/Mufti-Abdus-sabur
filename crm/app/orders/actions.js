@@ -25,7 +25,7 @@ export async function placeOrder(_, form) {
   });
   if (ex.err) return { err: ex.err };
 
-  const { data, error } = await supabase.rpc('place_order', {
+  const { data, error } = await supabase.rpc(admin ? 'place_order_admin' : 'place_order', {
     p_service: serviceId,
     p_page_id: pageId,
     p_page_name: form.get('page_name')?.toString() || null,
@@ -38,6 +38,7 @@ export async function placeOrder(_, form) {
     p_method: form.get('method')?.toString() || null,
     p_sender: form.get('sender')?.toString() || null,
     p_trx: form.get('trx')?.toString() || null,
+    ...(admin ? { p_notify: form.get('notify') === 'on', p_accept: form.get('accept_now') === 'on' } : {}),
   });
   if (error) return { err: error.message.replace(/^.*?ERROR:\s*/, '') };
   // remember the access confirmation for this page (valid for 3 days)
