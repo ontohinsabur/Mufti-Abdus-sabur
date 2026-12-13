@@ -12,10 +12,11 @@ export default async function Invoice({ params, searchParams }) {
   const { id } = await params;
   const { data: o } = await supabase.from('orders').select('*, profiles!orders_customer_id_fkey(full_name, email, phone, whatsapp)').eq('id', id).maybeSingle();
   if (!o) notFound();
-  const [{ data: biz }, { data: allocs }] = await Promise.all([
+  const [{ data: biz }, { data: allocs }, { data: pay }] = await Promise.all([
     supabase.from('settings').select('value').eq('key', 'business').maybeSingle(),
     supabase.from('payment_allocations').select('amount, payments!inner(payment_no, method, trx_id, status, verified_at, created_at)').eq('order_id', id).eq('payments.status', 'verified'),
+    supabase.from('settings').select('value').eq('key', 'payment').maybeSingle(),
   ]);
   const sp = (await searchParams) || {};
-  return <>{sp.download && <AutoPrint />}<InvoiceView o={o} allocs={allocs} biz={biz?.value} admin={isStaff(profile)} /></>;
+  return <>{sp.download && <AutoPrint />}<InvoiceView o={o} allocs={allocs} biz={biz?.value} admin={isStaff(profile)} pay={pay?.value} /></>;
 }

@@ -1547,3 +1547,41 @@ html.dark .mt-bkash, [data-theme=dark] .mt-bkash { color: #f472b6; } html.dark .
 .pm-num { font-size: 1.35rem; font-family: ui-monospace, monospace; letter-spacing: 1px; word-break: break-all; }
 .pm-copy { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
 .pm-copy.ok { color: var(--ok); }
+
+/* ===== ইনভয়েস তালিকা (নতুন ডিজাইন) ===== */
+.ivl-rep { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text) !important; }
+.ivl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 761px) { .ivl-stats { grid-template-columns: 1fr 1fr 1.4fr; } }
+.ivl-wide { grid-column: 1 / -1; flex-direction: row !important; justify-content: space-between; align-items: center; }
+@media (min-width: 761px) { .ivl-wide { grid-column: auto; flex-direction: column !important; align-items: flex-start; } }
+.ivl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.ivl-grid.one { grid-template-columns: 1fr; }
+.ivl-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ivl-top { display: flex; align-items: flex-start; gap: 12px; color: var(--text) !important; }
+.ivl-ic { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; background: rgba(24,119,242,.12); color: var(--brand); display: grid; place-items: center; }
+.ivl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ivl-no { font-family: ui-monospace, monospace; font-size: .88rem; color: var(--brand); }
+.ivl-info small { color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ivl-amt { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ivl-amt b { font-size: 1.12rem; font-family: system-ui, 'SolaimanLipi', sans-serif; white-space: nowrap; }
+.ivl-amt em { font-style: normal; font-size: .7rem; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.ivl-amt em.ok { background: var(--ok-bg); color: var(--ok); } .ivl-amt em.warn { background: var(--warn-bg); color: var(--warn); }
+.ivl-amt em.bad { background: var(--bad-bg); color: var(--bad); } .ivl-amt em.x { background: color-mix(in srgb, var(--muted) 15%, transparent); color: var(--muted); }
+.ivl-prog { display: flex; align-items: center; gap: 8px; }
+.ivl-prog > span { flex: 1; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 20%, transparent); overflow: hidden; }
+.ivl-prog.big > span { height: 8px; }
+.ivl-prog i { display: block; height: 100%; border-radius: 99px; background: #22c55e; }
+.ivl-prog i.warn { background: #f59e0b; } .ivl-prog i.bad { background: #ef4444; }
+.ivl-prog small { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.ivl-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.ivl-acts > a { min-height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: .86rem; font-weight: 600; background: var(--bg); border: 1px solid var(--line); color: var(--text) !important; }
+.ivl-acts > a.ivl-wa { background: var(--ok-bg); border-color: rgba(22,163,74,.35); color: var(--ok) !important; }
+.ivl-acts > a.ivl-pay { background: var(--brand); border-color: var(--brand); color: #fff !important; }
+.ivc-hero { gap: 14px; }
+.ivc-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.ivc-three small { display: block; font-size: .78rem; color: var(--muted); }
+.ivc-three b { font-size: 1.15rem; font-family: system-ui, 'SolaimanLipi', sans-serif; }
+.ivc-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ivc-btns .cpay-btn { font-size: .95rem; min-height: 46px; }
+.ivc-stm { min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text) !important; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.ivc-ok { min-height: 46px; border-radius: 14px; background: var(--ok-bg); color: var(--ok); display: flex; align-items: center; justify-content: center; font-weight: 700; }

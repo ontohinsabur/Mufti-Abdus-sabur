@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
-import Icon from '@/components/Icon';
+import InvoiceCard from '@/components/InvoiceCard';
 import Pager, { paginate } from '@/components/Pager';
 import { bnNum } from '@/lib/format';
-import { myInvoices, money, invDate } from '@/lib/invoiceList';
+import { myInvoices } from '@/lib/invoiceList';
 
 export const metadata = { title: 'আমার ইনভয়েস | MAS CRM' };
+const tk = (x) => '৳' + bnNum(Math.round(Number(x || 0)));
 
 export default async function MyInvoices({ searchParams }) {
   const { supabase, user, profile } = await getSession();
@@ -24,57 +25,40 @@ export default async function MyInvoices({ searchParams }) {
   const total = live.reduce((a, o) => a + Number(o.total_bdt || 0), 0);
   const paid = live.reduce((a, o) => a + Math.min(Number(o.paid_amount || 0), Number(o.total_bdt || 0)), 0);
   const due = all.reduce((a, o) => a + o.due, 0);
+  const pct = total > 0 ? Math.round((paid / total) * 100) : 0;
   const pg = paginate(rows, sp, 10);
   const qs = sp.q ? `&q=${encodeURIComponent(sp.q)}` : '';
+  const cnt = { all: found.length, due: found.filter((o) => o.due > 0.009).length };
+  cnt.paid = cnt.all - cnt.due;
 
   return (
     <>
       <TopBar profile={profile} active="/invoices" />
-      <main className="wrap" style={{ maxWidth: 900 }}>
-        <div className="ph col"><h1>ইনভয়েস</h1><span>আপনার সব অর্ডারের ইনভয়েস — দেখুন, ডাউনলোড করুন, শেয়ার করুন</span></div>
-
-        <div className="inv-sum">
-          <div><small>মোট ইনভয়েস</small><b>{bnNum(live.length)}টি</b></div>
-          <div><small>মোট বিল</small><b>{money(total)}</b></div>
-          <div><small>পরিশোধিত</small><b className="t-ok">{money(paid)}</b></div>
-          <div><small>বকেয়া</small><b className={due > 0.009 ? 't-bad' : ''}>{money(due)}</b></div>
-        </div>
-        {due > 0.009 && <div className="alert warn" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span>আপনার মোট বকেয়া {money(due)}।</span><Link href="/payments" className="btn sm">💳 বকেয়া পরিশোধ</Link></div>}
-
-        <form className="searchbar">
-          <Icon name="search" />
+      <main className="wrap narrow pp">
+        <div className="pp-head"><div><h1>ইনভয়েস</h1><p>আপনার সব অর্ডারের বিল ও রসিদ</p></div></div>
+        <section className="cpay-hero ivc-hero">
+          <div className="ivc-three">
+            <div><small>মোট বিল</small><b>{tk(total)}</b></div>
+            <div><small>পরিশোধ</small><b className="t-ok">{tk(paid)}</b></div>
+            <div><small>বাকি</small><b className={due > 0.009 ? 't-bad' : ''}>{tk(due)}</b></div>
+          </div>
+          <div className="ivl-prog big"><span><i className="ok" style={{ width: `${pct}%` }} /></span></div>
+          <div className="ivc-btns">
+            {due > 0.009 ? <Link href="/payments" className="cpay-btn">বাকি পরিশোধ করুন</Link> : <span className="ivc-ok">✓ সব পরিশোধিত</span>}
+            {all.length > 0 && <Link href="/invoices/statement" className="ivc-stm">হিসাব বিবরণী</Link>}
+          </div>
+        </section>
+        <form className="ph-search">
           <input type="hidden" name="tab" value={tab} />
-          <input name="q" defaultValue={sp.q || ''} placeholder="ইনভয়েস নম্বর, অর্ডার # বা পেজ" />
+          <label htmlFor="ivq" className="sr-only">খুঁজুন</label>
+          <input id="ivq" name="q" defaultValue={sp.q || ''} placeholder="ইনভয়েস নম্বর, অর্ডার # বা পেজ" />
+          <button className="btn">খুঁজুন</button>
         </form>
-        <div className="inv-bar">
-          <div className="chips">{[['all', 'সব'], ['due', 'বকেয়া'], ['paid', 'পরিশোধিত']].map(([k, l]) => <Link key={k} href={`/invoices?tab=${k}${qs}`} className={`chip ${tab === k ? 'on' : ''}`}>{l}</Link>)}</div>
-          {all.length > 0 && <Link href="/invoices/statement" className="btn sm ghost">📄 স্টেটমেন্ট</Link>}
-        </div>
-
-        {rows.length === 0 ? <div className="chat-empty">🧾<p>{q ? 'কিছু পাওয়া যায়নি।' : 'এখনো কোনো ইনভয়েস নেই।'}</p></div> : (
-          <div className="inv-list">
-            {pg.rows.map((o) => {
-              const st = o.status === 'cancelled' ? ['বাতিল', 'mute'] : o.due > 0.009 ? [`বকেয়া ${money(o.due)}`, 'bad'] : ['পরিশোধিত', 'ok'];
-              return (
-                <article key={o.id} className="inv-card">
-                  <Link href={`/invoice/${o.id}`} className="inv-card-main">
-                    <span className="inv-ic">🧾</span>
-                    <span className="inv-card-info">
-                      <b className="mono">{o.invoice_no || `#${o.order_no}`}</b>
-                      <small>{o.service_name}{o.page_name ? ` · ${o.page_name}` : ''}</small>
-                      <small>অর্ডার #{bnNum(o.order_no)} · {invDate(o.created_at)}</small>
-                    </span>
-                    <span className="inv-card-amt"><b>{money(o.total_bdt)}</b><em className={`inv-st ${st[1]}`}>{st[0]}</em></span>
-                  </Link>
-                  <div className="inv-card-acts">
-                    <Link href={`/invoice/${o.id}`}>👁 দেখুন</Link>
-                    <Link href={`/invoice/${o.id}?download=1`}>⬇ PDF ডাউনলোড</Link>
-                    {o.due > 0.009 && <Link href={`/orders/${o.id}#pay`} className="hot">💳 পরিশোধ</Link>}
-                  </div>
-                </article>
-              );
-            })}
+        <nav className="pp-chips">{[['all', 'সব'], ['due', 'বাকি'], ['paid', 'পরিশোধিত']].map(([k, l]) => <Link key={k} href={`/invoices?tab=${k}${qs}`} className={tab === k ? 'on' : ''}>{l} {bnNum(cnt[k])}</Link>)}</nav>
+        {!rows.length ? <div className="pp-empty"><b>∅</b><h2>{q ? 'কিছু পাওয়া যায়নি' : 'এখনো কোনো ইনভয়েস নেই'}</h2><p>অর্ডারের দাম ঠিক হলে ইনভয়েস এখানে আসবে।</p></div> : (
+          <div className="ivl-grid one">
+            {pg.rows.map((o) => <InvoiceCard key={o.id} o={o} who={`অর্ডার #${bnNum(o.order_no)}`}
+              extra={o.due > 0.009 ? <Link href="/payments" className="ivl-pay">{tk(o.due)} দিন</Link> : null} />)}
           </div>
         )}
         <Pager page={pg.page} pages={pg.pages} base="/invoices" sp={sp} />
