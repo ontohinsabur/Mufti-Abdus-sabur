@@ -1784,3 +1784,8 @@ html.dark .mt-bkash, [data-theme=dark] .mt-bkash { color: #f472b6; } html.dark .
 .dh-wa > span { flex: 1; display: flex; flex-direction: column; } .dh-wa b { font-size: .95rem; } .dh-wa small { font-size: .8rem; color: var(--muted); }
 .dh-wa a { min-height: 42px; padding: 0 16px; border-radius: 12px; background: #25d366; color: #05230f !important; font-weight: 700; font-size: .85rem; display: flex; align-items: center; }
 @media (min-width: 1000px) { .dh-hero { padding: 24px 28px; } .dh-big { font-size: 2.3rem; } .dh-hero-act { max-width: 420px; } }
+
+/* পাতার "pp" ক্লাসটি পোস্ট-প্রিভিউর পুরনো .pp (মাঝে সাজানো flex) এর সাথে মিলে যাচ্ছিল — পাতার ভেতরের সব অংশ পুরো চওড়া হবে */
+main.wrap.pp { display: block; }
+main.wrap.pp > * + * { margin-top: 0; }
+.ol-chips { max-width: 100%; }
