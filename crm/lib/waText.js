@@ -53,8 +53,12 @@ export function waPayment(p, c = {}) {
 
 // বকেয়া রিমাইন্ডার
 export function waDue(c = {}, { amount, orders = [], dueDate } = {}) {
-  return join([hi(c), '', `আপনার ${orders.length ? orders.map((o) => '#' + o.order_no).join(', ') + ' অর্ডারে ' : ''}মোট ${tk(amount)} বাকি আছে${dueDate ? ` (শেষ তারিখ ${day(dueDate)})` : ''}।`,
-    'সুবিধামতো পরিশোধ করে দিলে কৃতজ্ঞ থাকবো। একসাথে পরিশোধ করতে পারবেন এখান থেকে:', `${SITE_URL}/payments`, '', SIGN]);
+  const late = dueDate && new Date(dueDate) < new Date();
+  const n = orders.length;
+  return join([hi(c), '',
+    `আপনার ${n ? `${n}টি অর্ডারে (${orders.map((o) => '#' + o.order_no).join(', ')}) ` : ''}মোট *${tk(amount)}* বাকি আছে${dueDate ? (late ? `, যার শেষ তারিখ (${day(dueDate)}) পেরিয়ে গেছে` : ` (শেষ তারিখ ${day(dueDate)})`) : ''}।`,
+    late ? 'অনুগ্রহ করে আজকের মধ্যে বাকি টাকা পরিশোধ করুন।' : 'অনুগ্রহ করে দ্রুত বাকি টাকা পরিশোধ করুন।',
+    'একসাথে পরিশোধ করতে পারবেন এখান থেকে:', `${SITE_URL}/payments`, '', SIGN]);
 }
 
 // কাস্টমার প্রোফাইল থেকে — বকেয়া থাকলে সেটা, না থাকলে সাধারণ শুভেচ্ছা

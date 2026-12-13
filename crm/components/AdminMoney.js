@@ -17,6 +17,24 @@ export function ReviewButtons({ id }) {
   );
 }
 
+// যাচাইয়ের কার্ডের বড় বোতাম (নোট ঐচ্ছিক, ভাঁজ করা)
+export function ReviewBig({ id, children }) {
+  const [s, act, busy] = useActionState(reviewPayment, null);
+  if (s?.ok) return <div className="alert ok" style={{ margin: 0 }}>{s.ok}</div>;
+  return (
+    <form action={act} className="pv-act">
+      <input type="hidden" name="id" value={id} />
+      <div className="pv-btns">
+        <button className="pv-ok" name="ok" value="1" disabled={busy}>✓ যাচাই</button>
+        <button className="pv-bad" name="ok" value="0" disabled={busy}>✕ বাতিল</button>
+        {children}
+      </div>
+      <details className="pv-note"><summary>নোট যোগ করুন</summary><input name="note" placeholder="নোট (ঐচ্ছিক) — বাতিলের কারণ লিখলে কাস্টমার দেখবেন" /></details>
+      <Msg s={s} />
+    </form>
+  );
+}
+
 export function WithdrawButtons({ id }) {
   const [s, act, busy] = useActionState(processWithdraw, null);
   return (

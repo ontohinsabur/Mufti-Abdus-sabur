@@ -7,6 +7,42 @@ import { bnNum } from '@/lib/format';
 const Msg = ({ s }) => (s?.err ? <div className="alert err">{s.err}</div> : s?.ok ? <div className="alert ok">{s.ok}</div> : null);
 
 // due orders with checkboxes -> one payment ("একসাথে পেমেন্ট"); also used for a single order
+// কাস্টমারের পেমেন্ট পাতার ৩ ধাপের ফর্ম
+export function PaySteps({ orders, pay }) {
+  const [s, act, busy] = useActionState(payOrders, null);
+  const [sel, setSel] = useState(() => new Set(orders.map((o) => o.id)));
+  const total = useMemo(() => orders.filter((o) => sel.has(o.id)).reduce((a, o) => a + o.remaining, 0), [sel, orders]);
+  const toggle = (id) => { const x = new Set(sel); x.has(id) ? x.delete(id) : x.add(id); setSel(x); };
+  if (s?.ok) return <div className="ps-done"><b>✓</b><h2>পেমেন্ট জমা হয়েছে</h2><p>{s.ok}</p><a href="/payments" className="btn">ঠিক আছে</a></div>;
+  return (
+    <form action={act} className="ps">
+      <section className="ps-step">
+        <h2><span>১</span>কোন অর্ডারের টাকা দেবেন</h2>
+        {orders.map((o) => (
+          <label key={o.id} className={`ps-ord ${sel.has(o.id) ? 'on' : ''}`}>
+            <input type="checkbox" checked={sel.has(o.id)} onChange={() => toggle(o.id)} />
+            <span className="ps-ord-t"><b>অর্ডার #{bnNum(o.order_no)}</b><small>{o.service_name}{o.page_name ? ` · ${o.page_name}` : ''}{o.pay_later && o.due_date ? ` · শেষ তারিখ ${new Date(o.due_date).toLocaleDateString('bn-BD')}` : ''}</small></span>
+            <b>৳{bnNum(o.remaining)}</b>
+          </label>
+        ))}
+        {[...sel].map((id) => <input key={id} type="hidden" name="order_id" value={id} />)}
+        <div className="ps-sum"><span>মোট পাঠাবেন</span><b>৳{bnNum(total)}</b></div>
+      </section>
+      <section className="ps-step">
+        <h2><span>২</span>টাকা পাঠান ও তথ্য দিন</h2>
+        <PayMethod pay={pay} noLabel />
+      </section>
+      <section className="ps-step ps-last">
+        <h2><span>৩</span>জমা দিন</h2>
+        <label>নোট <span className="muted">(ঐচ্ছিক)</span></label><input name="note" />
+        <Msg s={s} />
+        <button className="ps-submit" disabled={busy || sel.size === 0}>{busy ? 'জমা হচ্ছে…' : `৳${bnNum(total)} জমা দিন`}</button>
+        <small className="muted">SMS মিলে গেলে কয়েক সেকেন্ডেই যাচাই হয়ে যাবে।</small>
+      </section>
+    </form>
+  );
+}
+
 export function PayTogether({ orders, pay, admin, single }) {
   const [s, act, busy] = useActionState(payOrders, null);
   const [sel, setSel] = useState(() => new Set(orders.map((o) => o.id)));
