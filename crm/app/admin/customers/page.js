@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
@@ -49,7 +50,7 @@ export default async function Customers({ searchParams }) {
                 {contactFlags(c).length > 0 && <div className="tagrow">{contactFlags(c).map((f) => <span key={f} className="tag warn">⚠ {f}</span>)}</div>}
                 {(c.tags || []).length > 0 && <div className="tagrow">{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
               </Link>
-              {contact && (c.whatsapp || c.phone) && <WaButton number={c.whatsapp || c.phone} text={c.status === 'approved' && !c.order_count ? waApproved(c) : waCustomer(c)} className="btn sm wa-mini" title="WhatsApp">🟢</WaButton>}
+              {contact && (c.whatsapp || c.phone) && <WaButton number={c.whatsapp || c.phone} text={c.status === 'approved' && !c.order_count ? waApproved(c) : waCustomer(c)} className="btn sm wa-mini" title="WhatsApp"><WaIcon /></WaButton>}
               <Link href={`/admin/customers/${c.id}`} className="cust-go" aria-hidden="true">›</Link>
             </div>
           ))}

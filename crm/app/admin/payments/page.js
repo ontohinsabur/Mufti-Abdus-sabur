@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -29,7 +30,7 @@ export default async function AdminPayments({ searchParams }) {
   const cname = Object.fromEntries((customers || []).map((c) => [c.id, c.full_name || c.email]));
   const cby = Object.fromEntries((custRaw || []).map((c) => [c.id, c]));
   const contact = can(profile, 'customers.contact');
-  const wa = (id, text) => { const c = cby[id]; const n = contact && (c?.whatsapp || c?.phone); return n ? <WaButton number={n} text={text} className="btn sm wa-mini" title="WhatsApp">🟢</WaButton> : null; };
+  const wa = (id, text) => { const c = cby[id]; const n = contact && (c?.whatsapp || c?.phone); return n ? <WaButton number={n} text={text} className="btn sm wa-mini" title="WhatsApp"><WaIcon /></WaButton> : null; };
   let body;
   if (tab === 'record') {
     const cust = sp?.customer || '';

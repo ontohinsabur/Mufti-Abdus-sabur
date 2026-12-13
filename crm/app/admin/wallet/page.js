@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
@@ -27,7 +28,7 @@ export default async function AdminWallet() {
         <div className="card"><h2>টাকা তোলার অনুরোধ ({bnNum(pending.length)})</h2>
           {!pending.length ? <p className="muted">নতুন কোনো অনুরোধ নেই।</p> : <div className="list">{pending.map((r) => (
             <div className="row" key={r.id}><div><b>৳{bnNum(r.amount)}</b> · {cname[r.customer_id]} · {r.method} <b>{r.account}</b><div className="muted">{bnDate(r.created_at)}{r.note ? ` · ${r.note}` : ''} · ওয়ালেটে আছে ৳{bnNum(bal[r.customer_id] || 0)}</div></div>
-              <span className="pl-acts">{(cby[r.customer_id]?.whatsapp || cby[r.customer_id]?.phone) && <WaButton number={cby[r.customer_id].whatsapp || cby[r.customer_id].phone} text={waWallet(r, cby[r.customer_id])} className="btn sm wa-mini" title="WhatsApp">🟢</WaButton>}<WithdrawButtons id={r.id} /></span></div>
+              <span className="pl-acts">{(cby[r.customer_id]?.whatsapp || cby[r.customer_id]?.phone) && <WaButton number={cby[r.customer_id].whatsapp || cby[r.customer_id].phone} text={waWallet(r, cby[r.customer_id])} className="btn sm wa-mini" title="WhatsApp"><WaIcon /></WaButton>}<WithdrawButtons id={r.id} /></span></div>
           ))}</div>}
         </div>
         <div className="card"><h2>যাদের ওয়ালেটে টাকা আছে</h2>

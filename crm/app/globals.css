@@ -1416,3 +1416,5 @@ html.splash-off #mas-splash { display: none; }
 .od-fold[open] > summary { margin-bottom: 8px; }
 .od-fold-link { display: inline-block; margin-top: 10px; font-size: .9rem; }
 .tag.warn { background: rgba(245,158,11,.12); color: #d97706; border-color: rgba(245,158,11,.35); }
+.wa-ic { display: inline-block; vertical-align: middle; object-fit: contain; flex: 0 0 auto; }
+.wa-mini { padding: 4px 7px !important; display: inline-flex; align-items: center; }

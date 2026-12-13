@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
@@ -47,7 +48,7 @@ export default async function AdminTicket({ params, searchParams }) {
             <summary aria-label="আরও">⋮</summary>
             <div className="chat-menu-pop">
               <Link href={`/admin/customers/${c.id}`}>👤 কাস্টমারের প্রোফাইল</Link>
-              <WaButton number={c.whatsapp || c.phone} text={waSupport(c, t.id)} className="" title="WhatsApp">🟢 WhatsApp-এ মেসেজ</WaButton>
+              <WaButton number={c.whatsapp || c.phone} text={waSupport(c, t.id)} className="" title="WhatsApp"><WaIcon size={18} /> WhatsApp-এ মেসেজ</WaButton>
               <form action={setTicketStatus}>
                 <input type="hidden" name="id" value={t.id} /><input type="hidden" name="status" value={t.status === 'open' ? 'closed' : 'open'} />
                 <button>{t.status === 'open' ? '✓ আলোচনা বন্ধ করুন' : '↺ আলোচনা আবার খুলুন'}</button>

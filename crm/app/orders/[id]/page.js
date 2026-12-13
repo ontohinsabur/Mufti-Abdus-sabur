@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -136,7 +137,7 @@ export default async function OrderPage({ params, searchParams }) {
             : o.total_bdt != null ? <a href={`/invoice/${o.id}`} className="oda-b"><span>🧾</span>ইনভয়েস</a> : <span className="oda-b dim"><span>🧾</span>ইনভয়েস</span>}
           <Link href={`/orders/new?from=${o.id}`} className="oda-b"><span>🔃</span>আবার</Link>
           <OdMenu>
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">🟢 WhatsApp-এ জিজ্ঞেস করুন</a>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer"><WaIcon size={18} /> WhatsApp-এ জিজ্ঞেস করুন</a>
             {o.total_bdt != null && <a href={`/invoice/${o.id}`}>🧾 ইনভয়েস দেখুন</a>}
             {o.total_bdt != null && <ShareLink url={`/invoice/${o.id}`} title={`ইনভয়েস ${o.invoice_no || ''}`} className="" />}
           </OdMenu>

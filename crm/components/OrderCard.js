@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import Link from 'next/link';
 import Icon from './Icon';
 import PostThumb from './PostThumb';
@@ -72,7 +73,7 @@ export default function OrderCard({ o, admin = true }) {
         {admin && (c.whatsapp || c.phone) && (
           <WaButton number={c.whatsapp || c.phone} className="oc-ic" title="হোয়াটসঅ্যাপ"
             text={o.status === 'running' && o.run_end && new Date(o.run_end) - Date.now() < 864e5 ? waRenew(o, c) : waOrder(o, c)}>
-            <Icon name="bubble" size={20} />
+            <WaIcon size={22} />
           </WaButton>
         )}
       </div>

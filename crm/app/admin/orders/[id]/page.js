@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
@@ -132,7 +133,7 @@ export default async function AdminOrder({ params, searchParams }) {
         <div className="oda">
           {manage ? <Link href={`/admin/orders/${o.id}/edit`} className="oda-b"><span>✏</span>এডিট</Link> : <span className="oda-b dim"><span>✏</span>এডিট</span>}
           <Link href={`/admin/support/new?c=${o.customer_id}&o=${o.id}`} className="oda-b"><span>💬</span>মেসেজ</Link>
-          {phone ? <WaButton number={phone} text={sendText} className="oda-b wa" title="WhatsApp"><span>🟢</span>WhatsApp</WaButton> : <span className="oda-b dim"><span>🟢</span>WhatsApp</span>}
+          {phone ? <WaButton number={phone} text={sendText} className="oda-b wa" title="WhatsApp"><span><WaIcon size={26} /></span>WhatsApp</WaButton> : <span className="oda-b dim"><span><WaIcon size={26} /></span>WhatsApp</span>}
           {o.total_bdt != null ? <a href={invUrl} className="oda-b"><span>🧾</span>ইনভয়েস</a> : <span className="oda-b dim"><span>🧾</span>ইনভয়েস</span>}
           <OdMenu>
             <CopyText text={copyText} label="📋 বিস্তারিত কপি" className="" />

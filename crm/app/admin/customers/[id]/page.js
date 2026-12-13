@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
@@ -86,7 +87,7 @@ export default async function Customer({ params, searchParams }) {
           </div>
           <div className="cph-contact">
             {contact && c.phone && <a href={`tel:${c.phone}`}>📞 {c.phone}</a>}
-            {contact && c.whatsapp && c.whatsapp !== c.phone && <span>🟢 {c.whatsapp}</span>}
+            {contact && c.whatsapp && c.whatsapp !== c.phone && <span><WaIcon size={16} /> {c.whatsapp}</span>}
             <span className="cph-mail">✉ {c.email}</span>
           </div>
           <div className="odh-money cph-money">
@@ -100,7 +101,7 @@ export default async function Customer({ params, searchParams }) {
         <div className="oda">
           {can(profile, 'orders.manage') ? <Link href={`/admin/orders/new?customer=${c.id}`} className="oda-b hot"><span>＋</span>অর্ডার</Link> : <span className="oda-b dim"><span>＋</span>অর্ডার</span>}
           <Link href={`/admin/support/new?c=${c.id}`} className="oda-b"><span>💬</span>মেসেজ</Link>
-          {phone ? <WaButton number={phone} text={waCustomer(c, { due, running: (orders || []).filter((x) => x.status === 'running').length })} className="oda-b wa" title="WhatsApp"><span>🟢</span>WhatsApp</WaButton> : <span className="oda-b dim"><span>🟢</span>WhatsApp</span>}
+          {phone ? <WaButton number={phone} text={waCustomer(c, { due, running: (orders || []).filter((x) => x.status === 'running').length })} className="oda-b wa" title="WhatsApp"><span><WaIcon size={26} /></span>WhatsApp</WaButton> : <span className="oda-b dim"><span><WaIcon size={26} /></span>WhatsApp</span>}
           {can(profile, 'pay.record') ? <Link href={`/admin/payments?tab=record&customer=${c.id}`} className="oda-b"><span>💳</span>পেমেন্ট</Link> : <span className="oda-b dim"><span>💳</span>পেমেন্ট</span>}
           <OdMenu>
             {edit && <a href="?tab=settings#settings">✏ তথ্য এডিট</a>}

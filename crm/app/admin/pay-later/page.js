@@ -1,3 +1,4 @@
+import WaIcon from '@/components/WaIcon';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import WaButton from '@/components/WaButton';
@@ -68,7 +69,7 @@ export default async function PayLater({ searchParams }) {
                   <div key={o.id} className={`pl-item ${tone}`}>
                     <Link href={`/admin/orders/${o.id}`} className="pl-main"><b>{c.full_name || c.email || '—'}</b><small>অর্ডার #{bnNum(o.order_no)} · {o.service_name}{o.page_name ? ` · ${o.page_name}` : ''}</small></Link>
                     <span className="pl-side"><b>{money(o.remaining)}</b><em>{o.due_date ? dd(o.due_date) : '—'} · {lbl}</em></span>
-                    {can(profile, 'customers.contact') && (c.whatsapp || c.phone) && <WaButton number={c.whatsapp || c.phone} text={waDue(c, { amount: o.remaining, orders: [o], dueDate: o.due_date })} className="btn sm wa-mini" title="WhatsApp-এ রিমাইন্ডার">🟢</WaButton>}
+                    {can(profile, 'customers.contact') && (c.whatsapp || c.phone) && <WaButton number={c.whatsapp || c.phone} text={waDue(c, { amount: o.remaining, orders: [o], dueDate: o.due_date })} className="btn sm wa-mini" title="WhatsApp-এ রিমাইন্ডার"><WaIcon /></WaButton>}
                   </div>
                 );
               })}
