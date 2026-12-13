@@ -1,4 +1,5 @@
 import { isStaff } from '@/lib/perms';
+import { hasValidPhone } from '@/lib/contact';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getSession } from '@/lib/supabase/server';
@@ -16,6 +17,7 @@ export default async function Dashboard() {
   if (!user) redirect('/login');
   if (isStaff(profile)) redirect('/admin');
   if (profile && ['manager', 'assistant'].includes(profile.role)) redirect('/suspended');
+  if (profile && !hasValidPhone(profile)) redirect('/profile?edit=1&need=phone'); // সঠিক মোবাইল নম্বর বাধ্যতামূলক
   if (profile?.status !== 'approved') redirect('/pending');
   const [{ count: pages }, { count: running }, { data: sum }, { data: notices }, { data: recent }] = await Promise.all([
     supabase.from('facebook_pages').select('*', { count: 'exact', head: true }).eq('archived', false),

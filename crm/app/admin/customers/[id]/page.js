@@ -23,6 +23,7 @@ import { can, isSuper } from '@/lib/perms';
 import { staffList } from '@/lib/staff';
 import AssignBox from '@/components/AssignBox';
 import TagEditor from '@/components/TagEditor';
+import { contactFlags, emailProblem } from '@/lib/contact';
 
 const tk = (x) => '৳' + Math.round(Number(x || 0)).toLocaleString('en-US');
 const ST = { approved: ['অনুমোদিত', 'ok'], pending: ['অনুমোদনের অপেক্ষায়', 'warn'], rejected: ['বাতিল', 'bad'] };
@@ -80,6 +81,7 @@ export default async function Customer({ params, searchParams }) {
               <h1>{name}<VerifiedBadge profile={c} size={20} /></h1>
               <div className="od-pills"><em className={`cph-st ${stTone}`}>● {stLabel}</em>{c.pay_later_enabled && <em className="due">Pay Later</em>}</div>
               <small className={st.online ? 'is-on cph-seen' : 'cph-seen'}>{st.text}</small>
+              {contactFlags(c).length > 0 && <div className="tagrow">{contactFlags(c).map((f) => <span key={f} className="tag warn" title={f === 'ইমেইলে বানান ভুল' ? emailProblem(c.email)?.fix : undefined}>⚠ {f}</span>)}</div>}
             </div>
           </div>
           <div className="cph-contact">

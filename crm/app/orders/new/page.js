@@ -1,4 +1,5 @@
 import { isStaff } from '@/lib/perms';
+import { hasValidPhone } from '@/lib/contact';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
@@ -9,6 +10,7 @@ export default async function NewOrder({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
   if (isStaff(profile)) redirect('/admin/orders/new');
+  if (!hasValidPhone(profile)) redirect('/profile?edit=1&need=phone');
   if (profile.status !== 'approved') redirect('/pending');
   const sp = await searchParams;
   const data = await loadOrderFormData(supabase, { admin: false, userId: user.id });

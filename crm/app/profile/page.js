@@ -61,6 +61,7 @@ export default async function Profile({ searchParams }) {
             </Link>
           </div>
           {sp.saved === '1' && !edit && <div className="alert ok">✔ প্রোফাইল সংরক্ষণ হয়েছে।</div>}
+          {sp.need === 'phone' && edit && <div className="alert warn">📱 এগিয়ে যেতে আপনার সঠিক মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)। জরুরি প্রয়োজনে আমরা এই নম্বরে যোগাযোগ করবো।</div>}
           {edit ? <ProfileForm profile={profile} /> : (
             <ul className="pf-info">
               <li><i>✉️</i><span><small>ইমেইল</small>{profile.email}</span></li>

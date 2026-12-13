@@ -7,6 +7,7 @@ import VerifiedBadge from '@/components/VerifiedBadge';
 import WaButton from '@/components/WaButton';
 import { waCustomer, waApproved } from '@/lib/waText';
 import { can } from '@/lib/perms';
+import { contactFlags } from '@/lib/contact';
 
 const TABS = [['pending', 'অপেক্ষমাণ'], ['approved', 'অনুমোদিত'], ['rejected', 'বাতিল'], ['all', 'সবাই']];
 
@@ -45,6 +46,7 @@ export default async function Customers({ searchParams }) {
                 <b>{c.full_name || '(নাম নেই)'}</b><VerifiedBadge profile={c} /> <StatusBadge status={c.status} />
                 <div className="muted">{c.email}{c.phone ? ` · ${c.phone}` : ''} · অর্ডার: {(c.order_count || 0).toLocaleString('bn-BD')} · পেজ: {(c.facebook_pages?.[0]?.count || 0).toLocaleString('bn-BD')}</div>
                 <div className="muted">যোগ দিয়েছেন: {new Date(c.created_at).toLocaleDateString('bn-BD')}</div>
+                {contactFlags(c).length > 0 && <div className="tagrow">{contactFlags(c).map((f) => <span key={f} className="tag warn">⚠ {f}</span>)}</div>}
                 {(c.tags || []).length > 0 && <div className="tagrow">{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
               </Link>
               {contact && (c.whatsapp || c.phone) && <WaButton number={c.whatsapp || c.phone} text={c.status === 'approved' && !c.order_count ? waApproved(c) : waCustomer(c)} className="btn sm wa-mini" title="WhatsApp">🟢</WaButton>}

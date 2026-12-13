@@ -1415,3 +1415,4 @@ html.splash-off #mas-splash { display: none; }
 .od-fold[open] .od-fold-name { visibility: hidden; }
 .od-fold[open] > summary { margin-bottom: 8px; }
 .od-fold-link { display: inline-block; margin-top: 10px; font-size: .9rem; }
+.tag.warn { background: rgba(245,158,11,.12); color: #d97706; border-color: rgba(245,158,11,.35); }

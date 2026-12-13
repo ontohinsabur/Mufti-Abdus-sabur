@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import GoogleButton from '@/components/GoogleButton';
 import { WHATSAPP } from '@/lib/config';
+import { emailProblem, bdPhone } from '@/lib/contact';
 
 const SITE = 'https://muftiabdussabur.com';
 const LOGO_M = 'M45 119V53h24v9c8-9 18-13 31-13 14 0 24 5 30 15 9-10 21-15 36-15 25 0 39 15 39 42v28h-25V92c0-15-6-22-18-22-13 0-21 9-21 24v25h-25V92c0-15-6-22-18-22-13 0-21 9-21 24v25z';
@@ -22,6 +23,7 @@ const MSG = {
   'Invalid login credentials': 'ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।',
   'Email not confirmed': 'আপনার ইমেইল এখনো নিশ্চিত করা হয়নি। ইমেইলে পাঠানো লিংকে চাপুন।',
   'User already registered': 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।',
+  'Database error saving new user': 'এই ইমেইল দিয়ে অ্যাকাউন্ট খোলা যাবে না। আপনার আসল ইমেইল দিন (যেমন Gmail)।',
 };
 const bn = (m) => MSG[m] || (m?.includes('Password') ? 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।' : m);
 
@@ -33,17 +35,21 @@ export default function AuthForm({ mode }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
+  const [fix, setFix] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e) {
-    e.preventDefault(); setErr(''); setOk(''); setBusy(true);
+    e.preventDefault(); setErr(''); setOk(''); setFix(''); setBusy(true);
     try {
       if (mode === 'register') {
         if (!f.name.trim()) throw new Error('আপনার নাম লিখুন।');
-        if (!/^(\+?88)?01[3-9]\d{8}$/.test(f.phone.replace(/[\s-]/g, ''))) throw new Error('সঠিক মোবাইল নম্বর লিখুন (যেমন 01XXXXXXXXX)।');
+        const phone = bdPhone(f.phone);
+        if (!phone) throw new Error('সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন (যেমন 01XXXXXXXXX)।');
+        const ep = emailProblem(f.email);
+        if (ep) { if (ep.fix) setFix(ep.fix); throw new Error(ep.msg); }
         const { data, error } = await supabase.auth.signUp({
           email: f.email.trim(), password: f.password,
-          options: { data: { full_name: f.name.trim(), phone: f.phone.trim() }, emailRedirectTo: `${location.origin}/auth/callback` },
+          options: { data: { full_name: f.name.trim(), phone }, emailRedirectTo: `${location.origin}/auth/callback` },
         });
         if (error) throw error;
         if (!data.session) { setOk('অ্যাকাউন্ট খোলা হয়েছে! আপনার ইমেইলে একটি লিংক পাঠানো হয়েছে, সেটায় চেপে ইমেইল নিশ্চিত করুন।'); return; }
@@ -101,7 +107,7 @@ export default function AuthForm({ mode }) {
           </div>
 
           <form onSubmit={submit} className="au-form">
-            {err && <div className="alert err">{err}</div>}
+            {err && <div className="alert err">{err}{fix && <> <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => { setF({ ...f, email: fix }); setErr(''); setFix(''); }}>হ্যাঁ, {fix} ব্যবহার করুন</button></>}</div>}
             {ok && <div className="alert ok">{ok}</div>}
 
             <GoogleButton register={reg} onError={setErr}

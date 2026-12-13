@@ -2,15 +2,20 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
+import { bdPhone } from '@/lib/contact';
 
 export async function saveProfile(_, form) {
   const { supabase, user } = await getSession();
   if (!user) return { err: 'আবার লগইন করুন।' };
   const pw = form.get('password')?.toString() || '';
+  const rawPhone = form.get('phone')?.toString().trim() || '', rawWa = form.get('whatsapp')?.toString().trim() || '';
+  const phone = bdPhone(rawPhone), wa = rawWa ? bdPhone(rawWa) : null;
+  if (!phone) return { err: 'সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন (যেমন 01XXXXXXXXX)। মোবাইল নম্বর বাধ্যতামূলক।' };
+  if (rawWa && !wa) return { err: 'হোয়াটসঅ্যাপ নম্বরটি সঠিক নয় (যেমন 01XXXXXXXXX)। না থাকলে ঘরটি ফাঁকা রাখুন।' };
+  if (!form.get('full_name')?.toString().trim()) return { err: 'আপনার নাম লিখুন।' };
   const { error } = await supabase.from('profiles').update({
     full_name: form.get('full_name')?.toString().trim(),
-    phone: form.get('phone')?.toString().trim() || null,
-    whatsapp: form.get('whatsapp')?.toString().trim() || null,
+    phone, whatsapp: wa,
   }).eq('id', user.id);
   if (error) return { err: 'সংরক্ষণ করা যায়নি: ' + error.message };
   if (pw) {
