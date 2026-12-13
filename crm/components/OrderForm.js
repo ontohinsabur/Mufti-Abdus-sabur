@@ -25,20 +25,43 @@ const SICON = {
 };
 const ROCKET = I(<><path d="M5 15c-1.5 1.5-2 4-2 6 2 0 4.5-.5 6-2M9 18l-3-3 9-9c2-2 5-3 6-3 0 1-1 4-3 6z" /><circle cx="15" cy="9" r="1.5" /></>);
 
+const CHEV = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>;
+const TICK = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>;
+
+// সার্ভিস ড্রপডাউন — বন্ধ থাকলে বাছাই করা সার্ভিস এক লাইনে; চাপলে আইকন, বিবরণ ও দামসহ তালিকা
 function ServiceCards({ services, value, onChange, priceOf }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const cur = services.find((s) => s.id === value);
   return (
-    <div className="nf-rlist" role="radiogroup" aria-label="সার্ভিস">
-      {services.map((s) => {
-        const on = s.id === value;
-        return (
-          <button type="button" key={s.id} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChange(s.id)}>
-            <span className="nf-radio" aria-hidden="true" />
-            <span className="nf-svc-i">{SICON[s.id] || ROCKET}</span>
-            <span className="nf-rlist-t"><b>{s.name}</b>{s.description && <small>{s.description}</small>}</span>
-            <em>{priceOf(s)}</em>
-          </button>
-        );
-      })}
+    <div className={`nf-dd ${open ? 'open' : ''}`} ref={box}>
+      <button type="button" className="nf-dd-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {cur ? <span className="nf-svc-i">{SICON[cur.id] || ROCKET}</span> : <span className="nf-svc-i">{ROCKET}</span>}
+        <span className="nf-dd-t"><b>{cur ? cur.name : 'সার্ভিস বেছে নিন'}</b><small>{cur ? [priceOf(cur), cur.description].filter(Boolean).join(' · ') : 'চাপ দিয়ে তালিকা খুলুন'}</small></span>
+        <span className="nf-dd-chev">{CHEV}</span>
+      </button>
+      {open && (
+        <div className="nf-dd-list" role="listbox" aria-label="সার্ভিস">
+          {services.map((s) => {
+            const on = s.id === value;
+            return (
+              <button type="button" key={s.id} role="option" aria-selected={on} className={on ? 'on' : ''} onClick={() => { onChange(s.id); setOpen(false); }}>
+                <span className="nf-svc-i">{SICON[s.id] || ROCKET}</span>
+                <span className="nf-dd-t"><b>{s.name}</b>{s.description && <small>{s.description}</small>}</span>
+                <em>{priceOf(s)}</em>
+                <span className="nf-dd-ck">{on ? TICK : null}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
