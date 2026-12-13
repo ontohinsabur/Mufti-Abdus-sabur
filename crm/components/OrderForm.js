@@ -27,13 +27,18 @@ const ROCKET = I(<><path d="M5 15c-1.5 1.5-2 4-2 6 2 0 4.5-.5 6-2M9 18l-3-3 9-9c
 
 function ServiceCards({ services, value, onChange, priceOf }) {
   return (
-    <div className="nf-svcs" role="radiogroup" aria-label="সার্ভিস">
-      {services.map((s) => (
-        <button type="button" key={s.id} role="radio" aria-checked={s.id === value} className={`nf-svc ${s.id === value ? 'on' : ''}`} onClick={() => onChange(s.id)}>
-          <span className="nf-svc-i">{SICON[s.id] || ROCKET}</span>
-          <b>{s.name}</b><small>{priceOf(s)}</small>
-        </button>
-      ))}
+    <div className="nf-rlist" role="radiogroup" aria-label="সার্ভিস">
+      {services.map((s) => {
+        const on = s.id === value;
+        return (
+          <button type="button" key={s.id} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChange(s.id)}>
+            <span className="nf-radio" aria-hidden="true" />
+            <span className="nf-svc-i">{SICON[s.id] || ROCKET}</span>
+            <span className="nf-rlist-t"><b>{s.name}</b>{s.description && <small>{s.description}</small>}</span>
+            <em>{priceOf(s)}</em>
+          </button>
+        );
+      })}
     </div>
   );
 }

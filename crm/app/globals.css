@@ -1789,3 +1789,17 @@ html.dark .mt-bkash, [data-theme=dark] .mt-bkash { color: #f472b6; } html.dark .
 main.wrap.pp { display: block; }
 main.wrap.pp > * + * { margin-top: 0; }
 .ol-chips { max-width: 100%; }
+
+/* সার্ভিস বাছাই — রেডিও তালিকা (অপশন C) */
+.nf-rlist { border-radius: 16px; border: 1px solid var(--line); background: var(--card); overflow: hidden; }
+.nf-rlist button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; min-height: 60px; }
+.nf-rlist button + button { border-top: 1px solid var(--line); }
+.nf-rlist button.on { background: rgba(24,119,242,.1); box-shadow: inset 3px 0 0 var(--brand); }
+.nf-radio { width: 22px; height: 22px; flex: 0 0 auto; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--muted) 60%, transparent); display: grid; place-items: center; }
+.nf-rlist button.on .nf-radio { border-color: var(--brand); }
+.nf-rlist button.on .nf-radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }
+.nf-rlist .nf-svc-i { flex: 0 0 auto; }
+.nf-rlist-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nf-rlist-t b { font-size: .95rem; line-height: 1.3; }
+.nf-rlist-t small { font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nf-rlist em { font-style: normal; font-size: .82rem; font-weight: 600; white-space: nowrap; color: var(--text); }
