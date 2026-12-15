@@ -1895,3 +1895,11 @@ main.wrap.pp > * + * { margin-top: 0; }
   .ax-more { display: block; }
 }
 :root:not([data-theme="dark"]) .ax-card { box-shadow: 0 20px 44px rgba(8,15,61,.1); }
+
+/* কার্ডের দ্রুত বাটন (গ্রহণ / চালু) — আইকন + ছোট লেখা, ঘরের বাইরে যাবে না */
+.ocx-b { overflow: hidden; }
+.ocx-b > span { overflow: hidden; text-overflow: ellipsis; }
+.ocx-b svg { flex: 0 0 auto; }
+.ocx-qs .ocx-b.ok { background: #16a34a; border-color: #16a34a; box-shadow: 0 4px 12px rgba(22,163,74,.28); font-weight: 700; }
+.ocx-qs .ocx-b.pri { box-shadow: 0 4px 12px rgba(24,119,242,.28); font-weight: 700; }
+.ocx-qs .ocx-b:hover:not(:disabled) { filter: brightness(1.08); }

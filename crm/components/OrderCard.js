@@ -60,8 +60,8 @@ export default function OrderCard({ o, admin = true, staffName, canStatus = true
   else if (o.status === 'completed') note = rv ? [`${'★'.repeat(rv.rating)}${'☆'.repeat(5 - rv.rating)}${rv.comment ? ` “${rv.comment}”` : ''}`, 'star'] : admin ? ['সম্পন্ন · রিভিউ আসেনি', 'mute'] : null;
 
   let primary;
-  if (admin && canStatus && o.status === 'pending') primary = <QuickStatus id={o.id} status="accepted" label="✓ গ্রহণ করুন" />;
-  else if (admin && canStatus && o.status === 'accepted' && !quote) primary = <QuickStatus id={o.id} status="running" label="▶ চালু করুন" tone="pri" />;
+  if (admin && canStatus && o.status === 'pending') primary = <QuickStatus id={o.id} status="accepted" label="গ্রহণ" icon="check" />;
+  else if (admin && canStatus && o.status === 'accepted' && !quote) primary = <QuickStatus id={o.id} status="running" label="চালু" icon="play" tone="pri" />;
   else if (!admin && !cancelled && !quote && due > 0.009) primary = <Link href="/payments" className="ocx-b pri">{money(due)} দিন</Link>;
   else if (!admin && o.status === 'pending') primary = <Link href={`/orders/${o.id}/edit`} className="ocx-b pri">এডিট করুন</Link>;
   else primary = <Link href={`${base}/${o.id}`} className="ocx-b pri"><Icon name="eye" size={18} />বিস্তারিত</Link>;
