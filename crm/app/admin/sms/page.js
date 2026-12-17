@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import PrintButton from '@/components/PrintButton';
+import CopyButton from '@/components/CopyButton';
 import Pager, { paginate } from '@/components/Pager';
 import { SMS_PROVIDER, SMS_TYPE, INCOMING, normTrx } from '@/lib/sms';
 import { PERIODS, loadSms, smsTotals } from '@/lib/smsQuery';
@@ -99,7 +100,7 @@ export default async function AdminSms({ searchParams }) {
                   <div className="pl-row sms-row" key={x.id}>
                     <span>
                       <b className={inc ? 't-ok' : ''}>{inc ? '+' : '−'}{money(x.amount)} · {SMS_PROVIDER[x.provider]} · {SMS_TYPE[x.txn_type]}</b>
-                      <small>TrxID <b style={{ display: 'inline' }}>{x.trx_id}</b>{x.counterparty ? ` · ${x.counterparty}` : ''}{x.fee ? ` · চার্জ ${money(x.fee)}` : ''}{x.manual ? ' · হাতে যোগ' : ''}</small>
+                      <small className="sms-ids">TrxID <b style={{ display: 'inline' }}>{x.trx_id}</b>{x.trx_id && <CopyButton text={x.trx_id} className="sms-cp" title="TrxID কপি" size={14} />}{x.counterparty ? <> · {x.counterparty}<CopyButton text={x.counterparty} className="sms-cp" title="নম্বর কপি" size={14} /></> : ''}{x.fee ? ` · চার্জ ${money(x.fee)}` : ''}{x.manual ? ' · হাতে যোগ' : ''}</small>
                       <small>{bnDate(x.sms_at)}</small>
                       {x.payment_id && <small><span className="sms-badge ok">✓ এই SMS দিয়ে পেমেন্ট নিজে থেকে যাচাই হয়েছে</span></small>}
                       {inc && (p
