@@ -21,7 +21,7 @@ export default function OdHero({ o, customer, online, admin, back, backLabel }) 
       <div className="odh-main">
         {o.post_url && <div className="odh-thumb"><PostThumb url={o.post_url} /></div>}
         <div className="odh-info">
-          <div className="odh-no">অর্ডার #{bnNum(o.order_no)}<CopyButton text={`#${o.order_no}`} className="odh-copy" title="অর্ডার নম্বর কপি" /></div>
+          <div className="odh-no">অর্ডার <span className="en-no">#{o.order_no}</span><CopyButton text={`#${o.order_no}`} className="odh-copy" title="অর্ডার নম্বর কপি" /></div>
           <h1>{o.service_name}</h1>
           <div className="od-pills">
             <em className={`s-${o.status}`}>● {STATUS[o.status]?.label}</em>
