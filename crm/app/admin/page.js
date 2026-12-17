@@ -159,7 +159,7 @@ export default async function AdminHome({ searchParams }) {
           </section>
         )}
 
-        <div className="dh-h"><h2>দ্রুত কাজ</h2><Link href="/admin/settings?tab=menu">সাজান ›</Link></div>
+        <div className="dh-h"><h2>দ্রুত কাজ</h2></div>
         <div className="tiles">
           {tiles.map(([href, label, icon], i) => { const [tone, fx, solid] = LOOK[href] || ['slate', 'pop']; return <Tile key={href} href={href} label={label} icon={icon} tone={tone} solid={solid} fx={fx} i={i} count={counts[href]} />; })}
         </div>
