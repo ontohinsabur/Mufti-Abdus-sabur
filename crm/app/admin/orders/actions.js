@@ -54,7 +54,7 @@ export async function deleteOrder(_, form) {
   const id = form.get('id')?.toString();
   const { error } = await supabase.rpc('delete_order', { p_order: id });
   if (error) {
-    if (/delete_order/.test(error.message) && /function|schema cache/i.test(error.message)) return { err: 'ডিলিটের ব্যবস্থা ডাটাবেসে এখনো চালু হয়নি (delete_order.sql চালাতে হবে)।' };
+    if (/delete_order/.test(error.message) && /function|schema cache/i.test(error.message)) return { err: 'ডিলিটের ব্যবস্থা ডাটাবেসে পাওয়া যায়নি।' };
     return { err: clean(error) };
   }
   revalidatePath('/admin/orders'); revalidatePath('/orders');
