@@ -80,7 +80,8 @@ export default async function OrderPage({ params, searchParams }) {
         <h2>অর্ডারের তথ্য</h2>
         <dl className="od-kv">
           <dt>সার্ভিস</dt><dd>{o.service_name}</dd>
-          {o.budget_usd != null && <><dt>ডলার বাজেট</dt><dd>${Number(o.budget_usd).toFixed(2)}{o.spent_usd != null ? ` (খরচ $${Number(o.spent_usd).toFixed(2)})` : ''}</dd></>}
+          {o.budget_usd != null && <><dt>ডলার বাজেট</dt><dd>${+Number(o.budget_usd).toFixed(2)}{Number(o.rate_bdt_per_usd) > 0 && <> / ৳{Math.round(Number(o.budget_usd) * Number(o.rate_bdt_per_usd)).toLocaleString('en-US')}</>}{o.spent_usd != null ? ` (খরচ $${Number(o.spent_usd).toFixed(2)})` : ''}</dd></>}
+          {o.budget_usd != null && Number(o.duration_days) > 0 && <><dt>দৈনিক বাজেট</dt><dd>${+(Number(o.budget_usd) / Number(o.duration_days)).toFixed(2)} / দিন{Number(o.rate_bdt_per_usd) > 0 && <> · ৳{Math.round(Number(o.budget_usd) * Number(o.rate_bdt_per_usd) / Number(o.duration_days)).toLocaleString('en-US')}</>}</dd></>}
           {o.rate_bdt_per_usd != null && <><dt>রেট</dt><dd>{money(o.rate_bdt_per_usd)} / ডলার</dd></>}
           {o.duration_days != null && <><dt>সময়কাল</dt><dd>{bnNum(o.duration_days)} দিন</dd></>}
           {o.page_name && <><dt>ফেসবুক পেজ</dt><dd>{o.page_name}</dd></>}
