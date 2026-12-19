@@ -1921,3 +1921,34 @@ main.wrap.pp > * + * { margin-top: 0; }
 .odt-bar { top: var(--hdr, 0px) !important; box-shadow: 0 6px 14px -6px rgba(0,0,0,.35); }
 .odt { scroll-margin-top: calc(var(--hdr, 0px) + 8px) !important; }
 .odt-panel { scroll-margin-top: calc(var(--hdr, 0px) + 72px); }
+
+/* Pay Later কাস্টমার: শুধু Pay Later কার্ড + হিসাব, লিমিট শেষে নিচের বক্স */
+.pl-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 2px solid #7c3aed; background: color-mix(in srgb, #7c3aed 8%, var(--card)); }
+.pl-card i { width: 44px; height: 44px; border-radius: 12px; background: #7c3aed; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 1.2rem; flex: none; }
+.pl-card span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.pl-card small { color: var(--muted); }
+.pl-card em { width: 24px; height: 24px; border-radius: 50%; background: #7c3aed; color: #fff; display: grid; place-items: center; font-style: normal; font-size: .8rem; flex: none; }
+.pl-box { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
+.pl-box.over { background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+.pl-box hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
+.pl-row { display: flex; justify-content: space-between; gap: 12px; font-size: .92rem; }
+.pl-row span { color: var(--muted); }
+.pl-row.big { font-size: 1rem; } .pl-row.big span { color: var(--text); }
+.pl-v { color: #7c3aed; } .pl-ok { color: var(--ok); } .pl-badv { color: var(--bad); }
+.pl-bad { color: var(--bad); font-size: .95rem; }
+.pl-note { color: var(--muted); font-size: .8rem; }
+.pl-bar { height: 10px; border-radius: 999px; background: var(--line); display: flex; overflow: hidden; }
+.pl-bar i { background: #7c3aed; } .pl-bar em { background: #c4b5fd; }
+.pl-box.over .pl-bar i { background: var(--bad); }
+.ds-wrap { position: fixed; inset: 0; z-index: 100; background: rgba(11,18,32,.55); display: flex; align-items: flex-end; justify-content: center; }
+.ds { width: 100%; max-width: 520px; background: var(--card); color: var(--text); border-radius: 22px 22px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; animation: ds-up .22s ease-out; }
+@keyframes ds-up { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ds { animation: none; } }
+@media (min-width: 700px) { .ds-wrap { align-items: center; } .ds { border-radius: 22px; } }
+.ds-grip { align-self: center; width: 44px; height: 5px; border-radius: 999px; background: var(--line); }
+.ds-h { display: flex; gap: 12px; align-items: center; }
+.ds-h h2 { margin: 0; font-size: 1.15rem; } .ds-h small { color: var(--muted); }
+.ds-i { width: 46px; height: 46px; border-radius: 14px; background: var(--bad-bg); color: var(--bad); display: grid; place-items: center; font-size: 1.3rem; flex: none; }
+.ds .pl-box { margin-top: 0; }
+.ds-go { display: block; text-align: center; background: var(--brand); color: #fff !important; font-weight: 700; padding: 13px; border-radius: 14px; font-size: 1rem; }
+.ds-later { background: none; border: 0; color: var(--muted); font: inherit; padding: 8px; cursor: pointer; }

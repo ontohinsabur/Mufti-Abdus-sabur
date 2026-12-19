@@ -9,8 +9,10 @@ const LOGO = {
 // Old-CRM style payment picker: method tiles, account card, sender/trx fields.
 // Sends pay_mode (none | now | later) and, for "now", method + sender + trx.
 export default function PayTiles({ pay, admin, payLater, amount, money, laterBox, onMode }) {
+  // Pay Later চালু থাকা কাস্টমার বিকাশ/নগদ/রকেট/ব্যাংক দেখবেন না — শুধু Pay Later
+  const laterOnly = !admin && payLater;
   const methods = admin ? ['bkash', 'nagad', 'rocket', 'bank', 'cash']
-    : ['bkash', 'nagad', 'rocket', 'bank'].filter((k) => pay?.[k]?.enabled); // ক্যাশ শুধু অ্যাডমিনের জন্য
+    : laterOnly ? [] : ['bkash', 'nagad', 'rocket', 'bank'].filter((k) => pay?.[k]?.enabled); // ক্যাশ শুধু অ্যাডমিনের জন্য
   const tiles = [...(admin ? [['none', 'বাকি (পেমেন্ট হয়নি)']] : []), ...methods.map((k) => [k, METHOD[k]]), ...(payLater ? [['later', 'Pay Later (বাকি)']] : [])];
   const [sel, setSel] = useState(admin ? 'none' : methods[0] || (payLater ? 'later' : ''));
   const [copied, setCopied] = useState(false);
@@ -26,6 +28,12 @@ export default function PayTiles({ pay, admin, payLater, amount, money, laterBox
     <div className="pt">
       <input type="hidden" name="pay_mode" value={mode} />
       {mode === 'now' && <input type="hidden" name="method" value={sel} />}
+      {laterOnly ? (
+        <div className="pt-top">
+          <div className="pl-card"><i aria-hidden="true">⏱</i><span><b>Pay Later (বাকি)</b><small>এই অর্ডারের টাকা আপনার বাকিতে যোগ হবে</small></span><em aria-hidden="true">✓</em></div>
+          {laterBox}
+        </div>
+      ) : (
       <div className="pt-top">
         <div>
           <span className="of-lbl">{admin ? 'কীভাবে পেমেন্ট করেছে?' : 'কীভাবে পেমেন্ট করবেন?'}</span>
@@ -49,6 +57,7 @@ export default function PayTiles({ pay, admin, payLater, amount, money, laterBox
         )}
         {mode === 'later' && laterBox}
       </div>
+      )}
 
       {mode === 'now' && (
         <div className="of-grid" style={{ marginTop: 16 }}>

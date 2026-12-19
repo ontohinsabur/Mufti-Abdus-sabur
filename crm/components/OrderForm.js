@@ -106,6 +106,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const [useWallet, setUseWallet] = useState(false);
   const [payMode, setPayMode] = useState(admin ? 'none' : 'now');
   const [noteOpen, setNoteOpen] = useState(!!init.note);
+  const [sheet, setSheet] = useState(false);
   const budgetRef = useRef(null), daysRef = useRef(null);
 
   const svc = services.find((s) => s.id === svcId);
@@ -169,10 +170,23 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const daily = isAd && Number(budget) > 0 && Number(days) > 0 ? Number(budget) / Number(days) : null;
   const paste = async () => { try { const t = await navigator.clipboard.readText(); if (t) setPost(t.trim()); } catch {} };
   const copy = async (txt, k) => { try { await navigator.clipboard.writeText(txt); setCopied(k); setTimeout(() => setCopied(''), 1500); } catch {} };
+  // অর্ডার নোট — বিজ্ঞাপনে বিবরণের শেষে, অন্য সেবায় প্রথম অংশের শেষে (দুই ক্ষেত্রেই পেমেন্টের ঠিক আগে)
+  const noteField = (
+    <div className="of-field full">
+      {noteOpen ? (<>
+        <span className="of-lbl">অর্ডার নোট <em>(ঐচ্ছিক)</em></span>
+        <textarea name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="কাস্টম অডিয়েন্স / এলাকা / বয়স / গ্রেটিং মেসেজ / FAQ / অন্যান্য তথ্য" autoFocus={!init.note} />
+      </>) : <button type="button" className="nf-addnote" onClick={() => setNoteOpen(true)}>＋ নোট যোগ করুন <small>(অডিয়েন্স, এলাকা, বয়স, গ্রেটিং মেসেজ…)</small></button>}
+    </div>
+  );
+  // Pay Later কাস্টমার: লিমিট শেষ হলে অর্ডার না পাঠিয়ে বকেয়া পরিশোধের তাকিদ
+  const avail = Number(sm?.available_credit || 0);
+  const overLimit = !admin && payMode === 'later' && rest > 0 && rest > avail + 0.009;
+  const onSubmit = (e) => { if (overLimit) { e.preventDefault(); setSheet(true); } };
   let n = 0; const no = () => (++n).toLocaleString('bn-BD');
 
   return (
-    <form action={act} className="of nf" ref={topRef}>
+    <form action={act} onSubmit={onSubmit} className="of nf" ref={topRef}>
       <div className="nf-steps" aria-hidden="true">
         <span className={s1 ? 'done' : 'cur'}><i />১ {admin ? 'কাস্টমার ও সেবা' : 'সেবা'}</span>
         {isAd && <span className={s1 && s2 ? 'done' : s1 ? 'cur' : ''}><i />২ বিবরণ</span>}
@@ -232,17 +246,12 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
             </div>
             <small className="of-help full">আরও কিছু জানাতে চাইলে অর্ডার নোট-এ লিখুন।</small>
           </>)}
-          <div className="of-field full">
-            {noteOpen ? (<>
-              <span className="of-lbl">অর্ডার নোট <em>(ঐচ্ছিক)</em></span>
-              <textarea name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="কাস্টম অডিয়েন্স / এলাকা / বয়স / গ্রেটিং মেসেজ / FAQ / অন্যান্য তথ্য" autoFocus={!init.note} />
-            </>) : <button type="button" className="nf-addnote" onClick={() => setNoteOpen(true)}>＋ নোট যোগ করুন <small>(অডিয়েন্স, এলাকা, বয়স, গ্রেটিং মেসেজ…)</small></button>}
-          </div>
+          {!isAd && noteField}
         </div>
       </Sec>
 
       {isAd && (
-        <Sec n={no()} title="বিজ্ঞাপনের বিবরণ" sub={`বাজেট, সময় ও ${pageLink ? 'পেজের' : 'পোস্টের'} লিংক`}>
+        <Sec n={no()} title="বিজ্ঞাপনের বিবরণ" sub={`বাজেট, সময়, ${pageLink ? 'পেজের' : 'পোস্টের'} লিংক ও নোট`}>
           <div className="of-grid">
             <div className="of-field">
               <span className="of-lbl">কত ডলারের বিজ্ঞাপন? *</span>
@@ -332,6 +341,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
                 <input type="hidden" name="access_yes" value={accessYes ? '1' : ''} />
               </div>
             )}
+            {noteField}
           </div>
         </Sec>
       )}
@@ -342,7 +352,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           <div className="price-box" style={{ marginTop: 0 }}>এই সেবার দাম আলোচনা করে ঠিক হবে। {admin ? 'অর্ডারটি কোটেশন হিসেবে তৈরি হবে।' : 'অর্ডার দিলে আমরা যোগাযোগ করব।'}</div>
         </section>
       ) : (
-        <Sec n={no()} title="পেমেন্ট" sub={admin ? 'টাকা পেয়ে থাকলে মাধ্যম বেছে নিন, না পেলে বাকি রাখুন' : 'পুরো টাকা পরিশোধ করে অর্ডার নিশ্চিত করুন'}>
+        <Sec n={no()} title="পেমেন্ট" sub={admin ? 'টাকা পেয়ে থাকলে মাধ্যম বেছে নিন, না পেলে বাকি রাখুন' : sm?.pay_later_enabled ? 'আপনার জন্য Pay Later চালু আছে' : 'পুরো টাকা পরিশোধ করে অর্ডার নিশ্চিত করুন'}>
           {wallet > 0 && (
             <label className="of-wallet">
               <input type="checkbox" name="use_wallet" checked={useWallet} onChange={(e) => setUseWallet(e.target.checked)} />
@@ -352,13 +362,13 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           )}
           {rest > 0 ? (
             <PayTiles key={cust} onMode={setPayMode} pay={pay} admin={admin} payLater={!!sm?.pay_later_enabled} amount={rest} money={money}
-              laterBox={sm && (
+              laterBox={sm && (admin ? (
                 <div className="pt-acc later"><div>
                   <small>বাকির লিমিট {money(sm.pay_later_limit)} · বর্তমান বাকি {money(sm.due)}</small>
                   <b>আরও নেওয়া যাবে {money(sm.available_credit)}</b>
                   {rest > Number(sm.available_credit) && <small className="bad">{sm.name || 'আপনার'} বাকির লিমিট নেই, আগে পেমেন্ট করেন।</small>}
                 </div></div>
-              )} />
+              ) : <LaterInfo sm={sm} amount={rest} />)} />
           ) : <><input type="hidden" name="pay_mode" value="now" /><p className="muted">পুরো দাম ব্যালেন্স থেকে কাটা হবে।</p></>}
           <PaySummary mode={rest > 0 ? payMode : 'now'} total={total} rest={rest} fromWallet={fromWallet} isAd={isAd} budget={budget} rate={rate} />
         </Sec>
@@ -381,7 +391,58 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           {busy ? 'অর্ডার হচ্ছে…' : admin && !cust ? 'কাস্টমার বাছুন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন ›'}
         </button>
       </div>
+      {sheet && <DueSheet sm={sm} amount={rest} onClose={() => setSheet(false)} />}
     </form>
+  );
+}
+
+// Pay Later কাস্টমারের হিসাব: লিমিট, এখন বাকি, এই অর্ডার, অর্ডারের পর বাকি
+function LaterInfo({ sm, amount }) {
+  const limit = Number(sm.pay_later_limit || 0), due = Number(sm.due || 0), avail = Number(sm.available_credit || 0);
+  const over = amount > avail + 0.009;
+  const pct = (x) => (limit > 0 ? Math.max(0, Math.min(100, (x / limit) * 100)) : 0);
+  return (
+    <div className={`pl-box ${over ? 'over' : ''}`}>
+      <div className="pl-row"><span>বাকির লিমিট</span><b>{money(limit)}</b></div>
+      <div className="pl-bar" aria-hidden="true"><i style={{ width: pct(due) + '%' }} /><em style={{ width: (over ? 0 : pct(amount)) + '%' }} /></div>
+      <div className="pl-row"><span>এখন বাকি আছে</span><b>{money(due)}</b></div>
+      <div className="pl-row"><span>এই অর্ডার</span><b>{money(amount)}</b></div>
+      <hr />
+      {over ? (
+        <b className="pl-bad">লিমিটে জায়গা নেই — খালি আছে মাত্র {money(avail)}। আগে বকেয়া পরিশোধ করুন।</b>
+      ) : (<>
+        <div className="pl-row big"><span>অর্ডারের পর মোট বাকি</span><b className="pl-v">{money(due + amount)}</b></div>
+        <div className="pl-row"><span>তারপরও নেওয়া যাবে</span><b className="pl-ok">{money(Math.max(0, avail - amount))}</b></div>
+      </>)}
+      <small className="pl-note">বকেয়া শোধ করবেন "পেমেন্ট" পাতা থেকে।</small>
+    </div>
+  );
+}
+
+// লিমিট শেষ: অর্ডার দিতে চাইলে নিচ থেকে ওঠা বক্স
+function DueSheet({ sm, amount, onClose }) {
+  const limit = Number(sm?.pay_later_limit || 0), due = Number(sm?.due || 0), avail = Number(sm?.available_credit || 0);
+  const need = Math.max(0, amount - avail);
+  useEffect(() => { const esc = (e) => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc); }, [onClose]);
+  return (
+    <div className="ds-wrap" onClick={onClose}>
+      <div className="ds" role="dialog" aria-modal="true" aria-labelledby="ds-t" onClick={(e) => e.stopPropagation()}>
+        <span className="ds-grip" aria-hidden="true" />
+        <div className="ds-h">
+          <span className="ds-i" aria-hidden="true">⚠</span>
+          <div><h2 id="ds-t">বাকির লিমিট শেষ</h2><small>{sm?.name || 'আপনার'} বাকির লিমিট নেই, আগে পেমেন্ট করেন।</small></div>
+        </div>
+        <div className="pl-box">
+          <div className="pl-row"><span>বাকির লিমিট</span><b>{money(limit)}</b></div>
+          <div className="pl-row"><span>এখন বকেয়া</span><b className="pl-badv">{money(due)}</b></div>
+          <div className="pl-row"><span>এই অর্ডার</span><b>{money(amount)}</b></div>
+          <hr />
+          <div className="pl-row big"><span>অর্ডার দিতে কমপক্ষে শোধ করুন</span><b className="pl-badv">{money(need)}</b></div>
+        </div>
+        <a href="/payments" className="ds-go">বকেয়া পরিশোধ করুন ›</a>
+        <button type="button" className="ds-later" onClick={onClose}>পরে করব</button>
+      </div>
+    </div>
   );
 }
 
