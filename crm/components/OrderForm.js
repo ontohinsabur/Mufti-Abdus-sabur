@@ -104,7 +104,8 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const [preview, setPreview] = useState(null);
   const [copied, setCopied] = useState('');
   const [useWallet, setUseWallet] = useState(false);
-  const [payMode, setPayMode] = useState(admin ? 'none' : 'now');
+  const [payMode, setPayMode] = useState(admin ? '' : 'now');
+  const [payErr, setPayErr] = useState(false);
   const [noteOpen, setNoteOpen] = useState(!!init.note);
   const [sheet, setSheet] = useState(false);
   const [tab, setTab] = useState('order');
@@ -126,6 +127,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
 
   useEffect(() => { if (admin && !custPages.find((p) => p.id === pageId)) setPageId(custPages[0]?.id || NEW); }, [cust]); // eslint-disable-line
   useEffect(() => { setAccessYes(null); }, [pageId]);
+  useEffect(() => { if (payMode) setPayErr(false); }, [payMode]);
   useEffect(() => { if (goals && goal && !goals.includes(goal)) setGoal(''); }, [svcId]); // eslint-disable-line
   useEffect(() => {
     if (!state?.err) return;
@@ -211,13 +213,15 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
     isAd && !(Number(budget) > 0) && 'বাজেট', isAd && !(Number(days) > 0) && 'দিন', minErr && 'দৈনিক কমপক্ষে $১',
     isAd && !post.trim() && (pageLink ? 'পেজের লিংক' : 'পোস্টের লিংক'), isAd && pageId === NEW && !newPage.trim() && 'পেজের নাম',
   ].filter(Boolean);
-  const goPay = () => {
+  const goPay = (e) => {
+    e?.preventDefault?.();
     if (missing.length) { setTried(true); topRef.current?.scrollIntoView({ behavior: 'smooth' }); return; }
     setTried(false); setTab('pay'); topRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
-  const goOrder = () => { setTab('order'); topRef.current?.scrollIntoView({ behavior: 'smooth' }); };
+  const goOrder = (e) => { e?.preventDefault?.(); setTab('order'); topRef.current?.scrollIntoView({ behavior: 'smooth' }); };
   const onSubmit = (e) => {
     if (tabs && tab === 'order') { e.preventDefault(); goPay(); return; }
+    if (priced && rest > 0 && !payMode) { e.preventDefault(); setPayErr(true); return; }
     if (overLimit) { e.preventDefault(); setSheet(true); }
   };
   const showOrder = !tabs || tab === 'order', showPay = !tabs || tab === 'pay';
@@ -413,6 +417,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
                 <small>টিক দেওয়া থাকলে অর্ডারের দাম থেকে আগে ব্যালেন্সের টাকা কাটা হবে, শুধু বাকিটা পেমেন্ট করতে হবে।</small></span>
             </label>
           )}
+          {payErr && <div className="alert err">পেমেন্টের ধরন বাছুন: বাকি, Pay Later অথবা কোনো পেমেন্ট মাধ্যম।</div>}
           {rest > 0 ? (
             <PayTiles key={cust} onMode={setPayMode} pay={pay} admin={admin} payLater={!!sm?.pay_later_enabled} amount={rest} money={money}
               laterBox={sm && (admin ? (
@@ -441,12 +446,12 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           <b>{priced ? money(total) : 'কোটেশন'}</b>
         </span>
         {tabs && tab === 'pay'
-          ? <button type="button" className="nf-cancel ot-back" onClick={goOrder}>‹ পেছনে</button>
+          ? <button key="back" type="button" className="nf-cancel ot-back" onClick={goOrder}>‹ পেছনে</button>
           : <a href={admin ? '/admin/orders' : '/orders'} className="nf-cancel">বাতিল</a>}
         {tabs && tab === 'order' ? (
-          <button type="button" className="nf-go" onClick={goPay} disabled={pixelNo}>পরবর্তী: পেমেন্ট ›</button>
+          <button key="next" type="button" className="nf-go" onClick={goPay} disabled={pixelNo}>পরবর্তী: পেমেন্ট ›</button>
         ) : (
-          <button className="nf-go" disabled={busy || (admin && !cust) || pixelNo}>
+          <button key="submit" type="submit" className="nf-go" disabled={busy || (admin && !cust) || pixelNo}>
             {busy ? 'অর্ডার হচ্ছে…' : admin && !cust ? 'কাস্টমার বাছুন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন ›'}
           </button>
         )}

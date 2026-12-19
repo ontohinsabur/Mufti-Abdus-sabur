@@ -19,6 +19,8 @@ export async function placeOrder(_, form) {
   if (admin && !customer) return { err: 'গ্রাহক নির্বাচন করুন।' };
 
   const serviceId = form.get('service_id')?.toString();
+  const payMode = form.get('pay_mode')?.toString() || '';
+  if (admin && !payMode) return { err: 'পেমেন্টের ধরন বাছুন: বাকি, Pay Later অথবা কোনো পেমেন্ট মাধ্যম।' };
   const ex = extraLines(serviceId, {
     goal: form.get('goal')?.toString(), pixel: form.get('pixel')?.toString(),
     pageName: form.get('setup_page_name')?.toString(), category: form.get('setup_category')?.toString(),
@@ -33,7 +35,7 @@ export async function placeOrder(_, form) {
     p_budget_usd: budget, p_duration: days,
     p_note: composeNote(ex.lines, form.get('note')?.toString()),
     p_customer: customer,
-    p_pay_mode: form.get('pay_mode')?.toString() || (admin ? 'none' : 'now'),
+    p_pay_mode: payMode || 'now',
     p_use_wallet: form.get('use_wallet') === 'on',
     p_method: form.get('method')?.toString() || null,
     p_sender: form.get('sender')?.toString() || null,

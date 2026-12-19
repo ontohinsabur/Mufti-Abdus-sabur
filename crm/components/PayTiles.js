@@ -14,11 +14,12 @@ export default function PayTiles({ pay, admin, payLater, amount, money, laterBox
   const methods = admin ? ['bkash', 'nagad', 'rocket', 'bank', 'cash']
     : laterOnly ? [] : ['bkash', 'nagad', 'rocket', 'bank'].filter((k) => pay?.[k]?.enabled); // ক্যাশ শুধু অ্যাডমিনের জন্য
   const tiles = [...(admin ? [['none', 'বাকি (পেমেন্ট হয়নি)']] : []), ...methods.map((k) => [k, METHOD[k]]), ...(payLater ? [['later', 'Pay Later (বাকি)']] : [])];
-  const [sel, setSel] = useState(admin ? 'none' : methods[0] || (payLater ? 'later' : ''));
+  // এডমিনকে নিজে বাছতে হবে: বাকি, Pay Later বা নির্দিষ্ট মাধ্যম (আগে থেকে কিছু বাছাই থাকে না)
+  const [sel, setSel] = useState(admin ? '' : methods[0] || (payLater ? 'later' : ''));
   const [copied, setCopied] = useState(false);
-  const mode = sel === 'none' ? 'none' : sel === 'later' ? 'later' : 'now';
+  const mode = sel === 'none' ? 'none' : sel === 'later' ? 'later' : sel ? 'now' : '';
   useEffect(() => { onMode?.(mode); }, [mode]); // eslint-disable-line
-  const acc = pay?.[sel] || {};
+  const acc = (sel && pay?.[sel]) || {};
   const num = sel === 'bank' ? acc.account_number : acc.number;
   const copy = async () => { try { await navigator.clipboard.writeText(num); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {} };
   if (!tiles.length) return <div className="alert warn">এখন কোনো পেমেন্ট পদ্ধতি চালু নেই। হোয়াটসঅ্যাপে যোগাযোগ করুন।</div>;
