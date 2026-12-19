@@ -84,7 +84,7 @@ function Sec({ n, title, sub, children }) {
   );
 }
 
-export default function OrderForm({ services, pages, rates, access, pay, summary, summaries = {}, posts = {}, initial = {}, admin = false, customers = [], customerId }) {
+export default function OrderForm({ services, pages, rates, access, pay, summary, summaries = {}, posts = {}, notes = {}, initial = {}, admin = false, customers = [], customerId }) {
   const [state, act, busy] = useActionState(placeOrder, null);
   const topRef = useRef(null);
   const [cust, setCust] = useState(initial.customer_id || customerId || '');
@@ -107,6 +107,8 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const [payMode, setPayMode] = useState(admin ? 'none' : 'now');
   const [noteOpen, setNoteOpen] = useState(!!init.note);
   const [sheet, setSheet] = useState(false);
+  const [tab, setTab] = useState('order');
+  const [tried, setTried] = useState(false);
   const budgetRef = useRef(null), daysRef = useRef(null);
 
   const svc = services.find((s) => s.id === svcId);
@@ -119,12 +121,17 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const accessFresh = page?.access_confirmed_at && Date.now() - new Date(page.access_confirmed_at).getTime() < FRESH_MS;
   const needAccess = isAd && !admin && !accessFresh;
   const prevPosts = (admin ? posts[cust] : posts.me) || [];
+  const prevNotes = (admin ? notes[cust] : notes.me) || [];
   const sm = admin ? summaries[cust] : summary;
 
   useEffect(() => { if (admin && !custPages.find((p) => p.id === pageId)) setPageId(custPages[0]?.id || NEW); }, [cust]); // eslint-disable-line
   useEffect(() => { setAccessYes(null); }, [pageId]);
   useEffect(() => { if (goals && goal && !goals.includes(goal)) setGoal(''); }, [svcId]); // eslint-disable-line
-  useEffect(() => { if (state?.err) topRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [state]);
+  useEffect(() => {
+    if (!state?.err) return;
+    setTab(/পেমেন্ট|নম্বর|ট্রানজেকশন|TrxID|লিমিট|ব্যালেন্স|মাধ্যম|টাকা/i.test(state.err) ? 'pay' : 'order');
+    topRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [state]);
 
   // price preview (the server recalculates — this is only for display)
   const rate = useMemo(() => {
@@ -175,24 +182,60 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
     <div className="of-field full">
       {noteOpen ? (<>
         <span className="of-lbl">অর্ডার নোট <em>(ঐচ্ছিক)</em></span>
-        <textarea name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="কাস্টম অডিয়েন্স / এলাকা / বয়স / গ্রেটিং মেসেজ / FAQ / অন্যান্য তথ্য" autoFocus={!init.note} />
+        <textarea name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="কাস্টম অডিয়েন্স / এলাকা / বয়স / গ্রেটিং মেসেজ / FAQ / অন্যান্য তথ্য" autoFocus={!init.note && !prevNotes.length} />
       </>) : <button type="button" className="nf-addnote" onClick={() => setNoteOpen(true)}>＋ নোট যোগ করুন <small>(অডিয়েন্স, এলাকা, বয়স, গ্রেটিং মেসেজ…)</small></button>}
+      {prevNotes.length > 0 && (<>
+        <small className="of-help nt-h">আগের নোট — চাপলে বসে যাবে</small>
+        <div className="nt-chips">
+          {prevNotes.map((x) => {
+            const on = note.trim() === x.text;
+            return (
+              <button type="button" key={x.text} className={on ? 'on' : ''} aria-pressed={on} title={x.text} onClick={() => { setNote(x.text); setNoteOpen(true); }}>
+                <span>{on ? '✓ ' : ''}{x.text}</span>
+                <small>{bnNum(x.count)} বার ব্যবহার · শেষ: {new Date(x.last).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' })}</small>
+              </button>
+            );
+          })}
+        </div>
+      </>)}
     </div>
   );
   // Pay Later কাস্টমার: লিমিট শেষ হলে অর্ডার না পাঠিয়ে বকেয়া পরিশোধের তাকিদ
   const avail = Number(sm?.available_credit || 0);
   const overLimit = !admin && payMode === 'later' && rest > 0 && rest > avail + 0.009;
-  const onSubmit = (e) => { if (overLimit) { e.preventDefault(); setSheet(true); } };
+  // দুই ট্যাব: ১ অর্ডার, ২ পেমেন্ট (কোটেশনের সার্ভিসে ট্যাব নেই)
+  const tabs = !!priced;
+  const missing = [
+    admin && !cust && 'কাস্টমার', !svc && 'সার্ভিস', goals && !goal && 'উদ্দেশ্য',
+    svcId === SVC.sale && goal === WEBSITE_ORDER && pixel !== 'yes' && 'পিক্সেল সেটআপ',
+    isAd && !(Number(budget) > 0) && 'বাজেট', isAd && !(Number(days) > 0) && 'দিন', minErr && 'দৈনিক কমপক্ষে $১',
+    isAd && !post.trim() && (pageLink ? 'পেজের লিংক' : 'পোস্টের লিংক'), isAd && pageId === NEW && !newPage.trim() && 'পেজের নাম',
+  ].filter(Boolean);
+  const goPay = () => {
+    if (missing.length) { setTried(true); topRef.current?.scrollIntoView({ behavior: 'smooth' }); return; }
+    setTried(false); setTab('pay'); topRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+  const goOrder = () => { setTab('order'); topRef.current?.scrollIntoView({ behavior: 'smooth' }); };
+  const onSubmit = (e) => {
+    if (tabs && tab === 'order') { e.preventDefault(); goPay(); return; }
+    if (overLimit) { e.preventDefault(); setSheet(true); }
+  };
+  const showOrder = !tabs || tab === 'order', showPay = !tabs || tab === 'pay';
+  const hide = (v) => (v ? undefined : { display: 'none' });
   let n = 0; const no = () => (++n).toLocaleString('bn-BD');
 
   return (
     <form action={act} onSubmit={onSubmit} className="of nf" ref={topRef}>
-      <div className="nf-steps" aria-hidden="true">
-        <span className={s1 ? 'done' : 'cur'}><i />১ {admin ? 'কাস্টমার ও সেবা' : 'সেবা'}</span>
-        {isAd && <span className={s1 && s2 ? 'done' : s1 ? 'cur' : ''}><i />২ বিবরণ</span>}
-        <span className={s1 && s2 ? 'cur' : ''}><i />{isAd ? '৩' : '২'} পেমেন্ট</span>
-      </div>
+      {tabs && (
+        <div className="ot-tabs" role="tablist" aria-label="অর্ডার ফর্ম">
+          <button type="button" role="tab" aria-selected={tab === 'order'} className={tab === 'order' ? 'on' : missing.length ? '' : 'done'} onClick={goOrder}>{tab === 'pay' ? '✓ ' : ''}১ অর্ডার</button>
+          <button type="button" role="tab" aria-selected={tab === 'pay'} className={tab === 'pay' ? 'on' : ''} onClick={goPay}>২ পেমেন্ট{missing.length ? ' 🔒' : ''}</button>
+        </div>
+      )}
       {state?.err && <div className="alert err">{state.err}</div>}
+      {tried && tab === 'order' && missing.length > 0 && <div className="alert warn">পেমেন্টে যাওয়ার আগে পূরণ করুন: {missing.join(', ')}</div>}
+
+      <div className="ot-pane" style={hide(showOrder)}>
 
       <Sec n={no()} title="অর্ডারের তথ্য" sub={admin ? 'কাস্টমার ও সার্ভিস বেছে নিন' : 'কোন সার্ভিস নেবেন বেছে নিন'}>
         <div className="of-grid">
@@ -346,6 +389,16 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
         </Sec>
       )}
 
+      </div>
+
+      <div className="ot-pane" style={hide(showPay)}>
+      {tabs && (
+        <button type="button" className="ot-sum" onClick={goOrder}>
+          <span><b>{[svc?.name, goal].filter(Boolean).join(' · ')}</b>
+            <small>{[admin && customers.find((c) => c.id === cust)?.full_name, isAd && Number(budget) > 0 ? `$${bnNum(budget)} × ${bnNum(days || 0)} দিন` : null, isAd && (pageId === NEW ? newPage : page?.name), note.trim() && 'নোট আছে'].filter(Boolean).join(' · ')}</small></span>
+          <em>বদলান</em>
+        </button>
+      )}
       {!priced ? (
         <section className="of-sec">
           <input type="hidden" name="pay_mode" value="none" />
@@ -380,16 +433,23 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           <label><input type="checkbox" name="notify" defaultChecked /> কাস্টমারকে নোটিফিকেশন পাঠান</label>
         </section>
       )}
+      </div>
 
       <div className="nf-bar">
         <span className="nf-bar-t">
           <small>{[admin && customers.find((c) => c.id === cust)?.full_name, svc?.name, isAd && Number(budget) > 0 ? `$${bnNum(budget)}${Number(days) > 0 ? ` × ${bnNum(days)} দিন` : ''}` : null].filter(Boolean).join(' · ') || 'সার্ভিস বেছে নিন'}</small>
           <b>{priced ? money(total) : 'কোটেশন'}</b>
         </span>
-        <a href={admin ? '/admin/orders' : '/orders'} className="nf-cancel">বাতিল</a>
-        <button className="nf-go" disabled={busy || (admin && !cust) || pixelNo}>
-          {busy ? 'অর্ডার হচ্ছে…' : admin && !cust ? 'কাস্টমার বাছুন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন ›'}
-        </button>
+        {tabs && tab === 'pay'
+          ? <button type="button" className="nf-cancel ot-back" onClick={goOrder}>‹ পেছনে</button>
+          : <a href={admin ? '/admin/orders' : '/orders'} className="nf-cancel">বাতিল</a>}
+        {tabs && tab === 'order' ? (
+          <button type="button" className="nf-go" onClick={goPay} disabled={pixelNo}>পরবর্তী: পেমেন্ট ›</button>
+        ) : (
+          <button className="nf-go" disabled={busy || (admin && !cust) || pixelNo}>
+            {busy ? 'অর্ডার হচ্ছে…' : admin && !cust ? 'কাস্টমার বাছুন' : admin ? 'অর্ডার তৈরি করুন' : 'অর্ডার দিন ›'}
+          </button>
+        )}
       </div>
       {sheet && <DueSheet sm={sm} amount={rest} onClose={() => setSheet(false)} />}
     </form>
