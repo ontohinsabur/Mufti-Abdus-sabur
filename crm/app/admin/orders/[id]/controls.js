@@ -26,7 +26,8 @@ function nextActions(o) {
 export function StatusPanel({ o, children }) {
   const [s, act, busy] = useActionState(changeStatus, null);
   const [ds, del, deleting] = useActionState(deleteOrder, null);
-  const canDelete = o.status === 'pending' || o.status === 'accepted';
+  // এড কখনো চালু হয়নি: অপেক্ষমাণ, গৃহীত, বা চালুর আগেই বাতিল
+  const canDelete = o.status === 'pending' || o.status === 'accepted' || (o.status === 'cancelled' && !o.run_start);
   const step = STEP_I[o.status] ?? -1;
   const paidLock = Number(o.paid_amount || 0) > 0; // পেমেন্ট হলে বাতিল নয়
   const acts = nextActions(o).filter(([a]) => !(paidLock && a === 'cancelled'));

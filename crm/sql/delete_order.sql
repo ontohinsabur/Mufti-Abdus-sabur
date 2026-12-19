@@ -2,16 +2,17 @@
 -- অ্যাডমিন ও স্টাফ পারেন; কাস্টমার নোটিফিকেশন পান না।
 create or replace function public.delete_order(p_order text)
 returns void language plpgsql security definer set search_path = public as $$
-declare v_id uuid; v_role text; v_active boolean; v_status text; v_pay uuid[];
+declare v_id uuid; v_role text; v_active boolean; v_status text; v_run timestamptz; v_pay uuid[];
 begin
   select role::text, coalesce(staff_active, true) into v_role, v_active from profiles where id = auth.uid();
   if v_role is null or v_role not in ('admin', 'manager', 'assistant') or (v_role <> 'admin' and not v_active) then
     raise exception 'অর্ডার ডিলিটের অনুমতি নেই।';
   end if;
   begin v_id := p_order::uuid; exception when others then raise exception 'অর্ডারটি পাওয়া যায়নি।'; end;
-  select status::text into v_status from orders where id = v_id for update;
+  select status::text, run_start into v_status, v_run from orders where id = v_id for update;
   if not found then raise exception 'অর্ডারটি পাওয়া যায়নি।'; end if;
-  if v_status not in ('pending', 'accepted') then
+  -- এড কখনো চালু হয়নি: অপেক্ষমাণ, গৃহীত, বা চালুর আগেই বাতিল (migration delete_order_allow_cancelled_never_run)
+  if not (v_status in ('pending', 'accepted') or (v_status = 'cancelled' and v_run is null)) then
     raise exception 'এড রানিং শুরু হওয়ার পর অর্ডার ডিলিট করা যায় না।';
   end if;
   select coalesce(array_agg(distinct pa.payment_id), '{}') into v_pay
