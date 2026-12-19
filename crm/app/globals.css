@@ -1985,3 +1985,5 @@ main.wrap.pp > * + * { margin-top: 0; }
 .nav-progress.done { width: 100%; opacity: 0; transition: width .2s ease, opacity .3s ease .15s; }
 @keyframes navp-run { 0% { width: 0 } 10% { width: 35% } 40% { width: 65% } 100% { width: 92% } }
 @media (prefers-reduced-motion: reduce) { .nav-progress.run { animation: none; width: 70%; } }
+.pl-paynow { display: block; margin-top: 12px; padding: 10px 4px; background: none; border: 0; color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+.ds-alt { display: block; width: 100%; text-align: center; background: var(--bg); color: var(--text); border: 1px solid var(--line); font: inherit; font-weight: 700; padding: 12px; border-radius: 14px; cursor: pointer; }

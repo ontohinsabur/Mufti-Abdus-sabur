@@ -108,6 +108,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const [payErr, setPayErr] = useState(false);
   const [noteOpen, setNoteOpen] = useState(!!init.note);
   const [sheet, setSheet] = useState(false);
+  const [payNow, setPayNow] = useState(false);
   const [tab, setTab] = useState('order');
   const [tried, setTried] = useState(false);
   const budgetRef = useRef(null), daysRef = useRef(null);
@@ -419,7 +420,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           )}
           {payErr && <div className="alert err">পেমেন্টের ধরন বাছুন: বাকি, Pay Later অথবা কোনো পেমেন্ট মাধ্যম।</div>}
           {rest > 0 ? (
-            <PayTiles key={cust} onMode={setPayMode} pay={pay} admin={admin} payLater={!!sm?.pay_later_enabled} amount={rest} money={money}
+            <PayTiles key={cust} payNow={payNow} onPayNow={setPayNow} onMode={setPayMode} pay={pay} admin={admin} payLater={!!sm?.pay_later_enabled} amount={rest} money={money}
               laterBox={sm && (admin ? (
                 <div className="pt-acc later"><div>
                   <small>বাকির লিমিট {money(sm.pay_later_limit)} · বর্তমান বাকি {money(sm.due)}</small>
@@ -456,7 +457,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           </button>
         )}
       </div>
-      {sheet && <DueSheet sm={sm} amount={rest} onClose={() => setSheet(false)} />}
+      {sheet && <DueSheet sm={sm} amount={rest} onClose={() => setSheet(false)} onPayNow={['bkash', 'nagad', 'rocket', 'bank'].some((k) => pay?.[k]?.enabled) ? () => { setSheet(false); setPayNow(true); } : null} />}
     </form>
   );
 }
@@ -485,7 +486,7 @@ function LaterInfo({ sm, amount }) {
 }
 
 // লিমিট শেষ: অর্ডার দিতে চাইলে নিচ থেকে ওঠা বক্স
-function DueSheet({ sm, amount, onClose }) {
+function DueSheet({ sm, amount, onClose, onPayNow }) {
   const limit = Number(sm?.pay_later_limit || 0), due = Number(sm?.due || 0), avail = Number(sm?.available_credit || 0);
   const need = Math.max(0, amount - avail);
   useEffect(() => { const esc = (e) => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc); }, [onClose]);
@@ -505,6 +506,7 @@ function DueSheet({ sm, amount, onClose }) {
           <div className="pl-row big"><span>অর্ডার দিতে কমপক্ষে শোধ করুন</span><b className="pl-badv">{money(need)}</b></div>
         </div>
         <a href="/payments" className="ds-go">বকেয়া পরিশোধ করুন ›</a>
+        {onPayNow && <button type="button" className="ds-alt" onClick={onPayNow}>এই অর্ডারের টাকা এখনই দিন ({money(amount)})</button>}
         <button type="button" className="ds-later" onClick={onClose}>পরে করব</button>
       </div>
     </div>

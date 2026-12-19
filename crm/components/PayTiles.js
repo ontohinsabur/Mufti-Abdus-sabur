@@ -8,14 +8,16 @@ const LOGO = {
 
 // Old-CRM style payment picker: method tiles, account card, sender/trx fields.
 // Sends pay_mode (none | now | later) and, for "now", method + sender + trx.
-export default function PayTiles({ pay, admin, payLater, amount, money, laterBox, onMode }) {
-  // Pay Later চালু থাকা কাস্টমার বিকাশ/নগদ/রকেট/ব্যাংক দেখবেন না — শুধু Pay Later
-  const laterOnly = !admin && payLater;
-  const methods = admin ? ['bkash', 'nagad', 'rocket', 'bank', 'cash']
-    : laterOnly ? [] : ['bkash', 'nagad', 'rocket', 'bank'].filter((k) => pay?.[k]?.enabled); // ক্যাশ শুধু অ্যাডমিনের জন্য
+export default function PayTiles({ pay, admin, payLater, amount, money, laterBox, onMode, payNow = false, onPayNow }) {
+  // Pay Later কাস্টমার: আগে থেকে Pay Later; "এখনই পেমেন্ট করতে চাই" চাপলে বিকাশ/নগদ/রকেট/ব্যাংক খোলে
+  const allMethods = admin ? ['bkash', 'nagad', 'rocket', 'bank', 'cash']
+    : ['bkash', 'nagad', 'rocket', 'bank'].filter((k) => pay?.[k]?.enabled); // ক্যাশ শুধু অ্যাডমিনের জন্য
+  const laterOnly = !admin && payLater && !payNow;
+  const methods = laterOnly ? [] : allMethods;
   const tiles = [...(admin ? [['none', 'বাকি (পেমেন্ট হয়নি)']] : []), ...methods.map((k) => [k, METHOD[k]]), ...(payLater ? [['later', 'Pay Later (বাকি)']] : [])];
   // এডমিনকে নিজে বাছতে হবে: বাকি, Pay Later বা নির্দিষ্ট মাধ্যম (আগে থেকে কিছু বাছাই থাকে না)
-  const [sel, setSel] = useState(admin ? '' : methods[0] || (payLater ? 'later' : ''));
+  const [sel, setSel] = useState(admin ? '' : laterOnly ? 'later' : methods[0] || (payLater ? 'later' : ''));
+  useEffect(() => { if (!admin && payLater) setSel(payNow ? allMethods[0] || 'later' : 'later'); }, [payNow]); // eslint-disable-line
   const [copied, setCopied] = useState(false);
   const mode = sel === 'none' ? 'none' : sel === 'later' ? 'later' : sel ? 'now' : '';
   useEffect(() => { onMode?.(mode); }, [mode]); // eslint-disable-line
@@ -33,6 +35,7 @@ export default function PayTiles({ pay, admin, payLater, amount, money, laterBox
         <div className="pt-top">
           <div className="pl-card"><i aria-hidden="true">⏱</i><span><b>Pay Later (বাকি)</b><small>এই অর্ডারের টাকা আপনার বাকিতে যোগ হবে</small></span><em aria-hidden="true">✓</em></div>
           {laterBox}
+          {allMethods.length > 0 && <button type="button" className="pl-paynow" onClick={() => onPayNow?.(true)}>এখনই পেমেন্ট করতে চাই ›</button>}
         </div>
       ) : (
       <div className="pt-top">
@@ -57,6 +60,7 @@ export default function PayTiles({ pay, admin, payLater, amount, money, laterBox
           </div>
         )}
         {mode === 'later' && laterBox}
+        {!admin && payLater && payNow && <button type="button" className="pl-paynow" onClick={() => onPayNow?.(false)}>‹ শুধু Pay Later দেখান</button>}
       </div>
       )}
 
