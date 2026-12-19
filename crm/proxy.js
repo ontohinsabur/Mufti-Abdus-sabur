@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/config';
 
-const PUBLIC = ['/login', '/register', '/auth', '/manifest.webmanifest', '/icon', '/sw.js', '/ting.wav', '/api/sms'];
+const PUBLIC = ['/login', '/register', '/auth', '/manifest.webmanifest', '/icon', '/sw.js', '/ting.wav', '/fonts/', '/api/sms'];
 
 export async function proxy(request) {
   let response = NextResponse.next({ request });
@@ -32,4 +32,4 @@ export async function proxy(request) {
   return response;
 }
 
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|jpg|webp|ico|wav|mp3)$).*)'] };
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|jpg|webp|ico|wav|mp3|woff2)$).*)'] };

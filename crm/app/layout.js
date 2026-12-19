@@ -15,10 +15,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="bn" data-theme="dark" suppressHydrationWarning>
       <head>
-        {/* Bangla font: linked straight from <head> (not @import inside CSS) so it starts downloading at once */}
-        <link rel="preconnect" href="https://fonts.maateen.me" />
-        <link rel="preconnect" href="https://fonts.maateen.me" crossOrigin="anonymous" />
-        <link rel="stylesheet" href="https://fonts.maateen.me/solaiman-lipi/font.css" />
+        {/* Bangla font from this site: starts downloading with the page */}
+        <link rel="preload" href="/fonts/SolaimanLipi.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" }} />
         <script dangerouslySetInnerHTML={{ __html: splashScript }} />
       </head>
