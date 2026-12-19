@@ -16,7 +16,11 @@ export async function proxy(request) {
       },
     },
   });
-  const { data: { user } } = await supabase.auth.getUser();
+  // getClaims() checks the login token locally (no round trip to Supabase Auth
+  // when the project signs tokens with asymmetric keys) and refreshes it when needed.
+  // Pages still run the full getUser() check once, via getSession().
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC.some((p) => path.startsWith(p));
   if (!user && !isPublic) {

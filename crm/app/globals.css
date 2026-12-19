@@ -1,4 +1,4 @@
-@import url('https://fonts.maateen.me/solaiman-lipi/font.css');
+/* SolaimanLipi is linked from app/layout.js <head> (faster than @import here) */
 
 :root {
   --bg: #f4f6fb;
@@ -1971,3 +1971,10 @@ main.wrap.pp > * + * { margin-top: 0; }
 .nt-chips button small { color: var(--muted); font-size: .75rem; }
 .nt-chips button.on { border: 2px solid var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--card)); }
 .odm-pop form.odm-del { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+
+/* navigation progress bar (components/NavProgress.js) */
+.nav-progress { position: fixed; top: 0; left: 0; height: 3px; z-index: 9999; background: var(--brand); box-shadow: 0 0 8px rgba(24,119,242,.6); pointer-events: none; width: 0; }
+.nav-progress.run { animation: navp-run 8s cubic-bezier(.1,.7,.2,1) forwards; }
+.nav-progress.done { width: 100%; opacity: 0; transition: width .2s ease, opacity .3s ease .15s; }
+@keyframes navp-run { 0% { width: 0 } 10% { width: 35% } 40% { width: 65% } 100% { width: 92% } }
+@media (prefers-reduced-motion: reduce) { .nav-progress.run { animation: none; width: 70%; } }
