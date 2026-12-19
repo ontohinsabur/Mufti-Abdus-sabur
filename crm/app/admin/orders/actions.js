@@ -47,3 +47,16 @@ export async function splitOrder(_, form) {
   revalidatePath('/admin/orders');
   redirect(`/admin/orders/${data.id}?split=1`);
 }
+
+// এড রানিং-এর আগ পর্যন্ত অর্ডার ও তার সাথে যুক্ত সব কিছু মুছে ফেলা (কাস্টমার নোটিফিকেশন পান না)
+export async function deleteOrder(_, form) {
+  const { supabase } = await requireAdmin();
+  const id = form.get('id')?.toString();
+  const { error } = await supabase.rpc('delete_order', { p_order: id });
+  if (error) {
+    if (/delete_order/.test(error.message) && /function|schema cache/i.test(error.message)) return { err: 'ডিলিটের ব্যবস্থা ডাটাবেসে এখনো চালু হয়নি (delete_order.sql চালাতে হবে)।' };
+    return { err: clean(error) };
+  }
+  revalidatePath('/admin/orders'); revalidatePath('/orders');
+  redirect('/admin/orders?deleted=1');
+}

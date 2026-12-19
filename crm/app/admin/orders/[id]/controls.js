@@ -1,6 +1,6 @@
 'use client';
 import { useActionState, useState } from 'react';
-import { changeStatus, setPrice, saveNote, splitOrder } from '../actions';
+import { changeStatus, setPrice, saveNote, splitOrder, deleteOrder } from '../actions';
 import { STATUS, usd } from '@/lib/format';
 import { SettleForm } from '@/components/AdminMoney';
 import Icon from '@/components/Icon';
@@ -25,6 +25,8 @@ function nextActions(o) {
 
 export function StatusPanel({ o, children }) {
   const [s, act, busy] = useActionState(changeStatus, null);
+  const [ds, del, deleting] = useActionState(deleteOrder, null);
+  const canDelete = o.status === 'pending' || o.status === 'accepted';
   const step = STEP_I[o.status] ?? -1;
   const paidLock = Number(o.paid_amount || 0) > 0; // পেমেন্ট হলে বাতিল নয়
   const acts = nextActions(o).filter(([a]) => !(paidLock && a === 'cancelled'));
@@ -44,10 +46,19 @@ export function StatusPanel({ o, children }) {
                   onClick={(e) => { if (st === 'cancelled' && !window.confirm('অর্ডারটি বাতিল করবেন?')) e.preventDefault(); }}>{STATUS[st].label}{st === 'cancelled' && paidLock ? ' 🔒' : ''}</button>
               </form>
             ))}
+            {canDelete && (
+              <form action={del} className="odm-del">
+                <input type="hidden" name="id" value={o.id} />
+                <button className="t-bad" disabled={deleting}
+                  onClick={(e) => { if (!window.confirm('অর্ডারটি পুরোপুরি ডিলিট করবেন?\n\nইনভয়েস, পেমেন্ট ও এই অর্ডারের সব হিসাব মুছে যাবে। আর ফেরানো যাবে না। কাস্টমার কোনো নোটিফিকেশন পাবেন না।')) e.preventDefault(); }}>
+                  🗑 {deleting ? 'ডিলিট হচ্ছে…' : 'অর্ডার ডিলিট'}
+                </button>
+              </form>
+            )}
           </div>
         </details>
       </div>
-      <Msg s={s} />
+      <Msg s={s} /><Msg s={ds} />
       {o.status === 'cancelled' ? <p className="oc-cancel">এই অর্ডার বাতিল করা হয়েছে।</p> : (
         <div className="ods-steps">
           {STEPS.map(([k, l], i) => (

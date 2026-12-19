@@ -57,6 +57,7 @@ export default async function AdminOrders({ searchParams }) {
     <>
       <TopBar profile={profile} active="/admin/orders" />
       <main className="wrap pp">
+        {sp.deleted && <div className="alert ok">অর্ডারটি ডিলিট হয়েছে।</div>}
         <div className="pp-head">
           <div><h1>অর্ডার</h1><p>মোট {bnNum(cnt.all)}টি{today ? ` · আজ নতুন ${bnNum(today)}টি` : ''}</p></div>
           {can(profile, 'orders.manage') && <Link href="/admin/orders/new" className="pp-new">＋ নতুন অর্ডার</Link>}
