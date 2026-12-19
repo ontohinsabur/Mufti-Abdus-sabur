@@ -17,7 +17,24 @@ export default function OdTabs({ tabs, initial }) {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []); // eslint-disable-line
-  const pick = (k) => { setOn(k); try { history.replaceState(null, '', '#' + k); } catch {} };
+  // মোবাইলে উপরের হেডারের আসল উচ্চতা মেপে ট্যাব-বার ঠিক তার নিচে বসানো (যাতে ঢেকে না যায়)
+  useEffect(() => {
+    const set = () => {
+      const h = document.querySelector('.topactions');
+      const px = h && getComputedStyle(h).position === 'sticky' ? Math.ceil(h.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty('--hdr', px + 'px');
+    };
+    set();
+    window.addEventListener('resize', set);
+    return () => window.removeEventListener('resize', set);
+  }, []);
+  const pick = (k) => {
+    setOn(k);
+    try { history.replaceState(null, '', '#' + k); } catch {}
+    // নিচে স্ক্রল করা অবস্থায় ট্যাব বদলালে নতুন ট্যাবের শুরু যেন দেখা যায়
+    const el = document.querySelector('.odt');
+    if (el && el.getBoundingClientRect().top < 0) requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
   return (
     <div className="odt">
       <div className="odt-bar" role="tablist">

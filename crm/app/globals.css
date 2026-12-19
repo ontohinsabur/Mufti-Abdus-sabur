@@ -1916,3 +1916,8 @@ main.wrap.pp > * + * { margin-top: 0; }
 .ocx-cp { width: 26px; height: 26px; display: inline-grid; place-items: center; padding: 0; margin: -4px 0; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; vertical-align: middle; }
 .ocx-cp:hover { color: var(--brand); border-color: var(--brand); }
 .ocx-cp.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+
+/* অর্ডার পাতার ট্যাব-বার — হেডারের ঠিক নিচে লেগে থাকবে, কিছু ঢাকবে না */
+.odt-bar { top: var(--hdr, 0px) !important; box-shadow: 0 6px 14px -6px rgba(0,0,0,.35); }
+.odt { scroll-margin-top: calc(var(--hdr, 0px) + 8px) !important; }
+.odt-panel { scroll-margin-top: calc(var(--hdr, 0px) + 72px); }
