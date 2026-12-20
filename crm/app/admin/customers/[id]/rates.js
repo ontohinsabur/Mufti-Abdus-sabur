@@ -1,13 +1,21 @@
 'use client';
-import { useActionState } from 'react';
+import { useActionState, useRef } from 'react';
 import { saveRates } from './actions';
 
-export default function Rates({ customerId, services, rates }) {
+export default function Rates({ customerId, services, rates, compact = false }) {
   const [s, act, busy] = useActionState(saveRates, null);
+  const ref = useRef(null);
+  const hasAny = (rates || []).some((r) => Number(r.rate_bdt_per_usd) > 0 || Number(r.fixed_price_bdt) > 0);
+  // সব আলাদা রেট মুছে সাধারণ দামে ফেরত
+  const clearAll = () => {
+    if (!confirm('এই গ্রাহকের সব আলাদা রেট বাতিল করবেন? এরপর তিনি সাধারণ দামে অর্ডার করবেন।')) return;
+    ref.current.querySelectorAll('input[name^="rate_"], input[name^="fixed_"]').forEach((i) => { i.value = ''; });
+    ref.current.requestSubmit();
+  };
   const by = Object.fromEntries((rates || []).map((r) => [r.service_id, r]));
   return (
-    <form action={act} className="card">
-      <h2>এই গ্রাহকের আলাদা রেট</h2>
+    <form action={act} ref={ref} className={compact ? 'cr-form' : 'card'}>
+      {!compact && <h2>এই গ্রাহকের আলাদা রেট</h2>}
       <p className="muted">ফাঁকা রাখলে সাধারণ রেট প্রযোজ্য হবে।</p>
       {s?.err && <div className="alert err">{s.err}</div>}{s?.ok && <div className="alert ok">{s.ok}</div>}
       <input type="hidden" name="customer_id" value={customerId} />
@@ -24,7 +32,8 @@ export default function Rates({ customerId, services, rates }) {
           </tr>
         ))}
       </tbody></table>
-      <button className="btn block" disabled={busy}>রেট সংরক্ষণ</button>
+      <button className="btn block" disabled={busy}>{busy ? 'সংরক্ষণ হচ্ছে…' : 'রেট সংরক্ষণ'}</button>
+      {hasAny && <button type="button" className="btn block ghost cr-clear" disabled={busy} onClick={clearAll}>সব আলাদা রেট বাতিল</button>}
     </form>
   );
 }

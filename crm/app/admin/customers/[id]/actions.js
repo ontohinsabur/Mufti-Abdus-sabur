@@ -17,5 +17,6 @@ export async function saveRates(_, form) {
     if (error) return { err: error.message };
   }
   revalidatePath(`/admin/customers/${cid}`);
+  revalidatePath('/admin/rates');
   return { ok: 'গ্রাহকের রেট সংরক্ষণ হয়েছে।' };
 }
