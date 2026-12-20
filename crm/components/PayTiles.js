@@ -33,7 +33,7 @@ export default function PayTiles({ pay, admin, payLater, amount, money, laterBox
       {mode === 'now' && <input type="hidden" name="method" value={sel} />}
       {laterOnly ? (
         <div className="pt-top">
-          <div className="pl-card"><i aria-hidden="true">⏱</i><span><b>Pay Later (বাকি)</b><small>এই অর্ডারের টাকা আপনার বাকিতে যোগ হবে</small></span><em aria-hidden="true">✓</em></div>
+          <div className="plt-card"><i aria-hidden="true">⏱</i><span><b>Pay Later (বাকি)</b><small>এই অর্ডারের টাকা আপনার বাকিতে যোগ হবে</small></span><em aria-hidden="true">✓</em></div>
           {laterBox}
           {allMethods.length > 0 && <button type="button" className="pl-paynow" onClick={() => onPayNow?.(true)}>এখনই পেমেন্ট করতে চাই ›</button>}
         </div>
