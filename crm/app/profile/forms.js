@@ -11,7 +11,7 @@ export function ProfileForm({ profile }) {
       <Msg s={s} />
       <label>নাম</label><input name="full_name" defaultValue={profile.full_name} />
       <label>ইমেইল</label><input defaultValue={profile.email} disabled />
-      <label>মোবাইল নম্বর *</label><input name="phone" defaultValue={profile.phone || profile.whatsapp || ''} inputMode="tel" placeholder="01XXXXXXXXX" required />
+      <label>মোবাইল নম্বর <span className="req">*</span></label><input name="phone" defaultValue={profile.phone || profile.whatsapp || ''} inputMode="tel" placeholder="01XXXXXXXXX" required />
       <label>হোয়াটসঅ্যাপ নম্বর <span className="muted">(ঐচ্ছিক)</span></label><input name="whatsapp" defaultValue={profile.whatsapp || ''} inputMode="tel" placeholder="01XXXXXXXXX" />
       <label>নতুন পাসওয়ার্ড <span className="muted">(বদলাতে না চাইলে ফাঁকা রাখুন)</span></label><input name="password" type="password" autoComplete="new-password" />
       <button className="btn block" disabled={busy}>{busy ? 'সংরক্ষণ হচ্ছে…' : 'সংরক্ষণ করুন'}</button>

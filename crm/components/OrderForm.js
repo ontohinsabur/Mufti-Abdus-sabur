@@ -246,27 +246,27 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
         <div className="of-grid">
           {admin && (
             <div className="of-field full">
-              <span className="of-lbl">কাস্টমার *</span>
+              <span className="of-lbl">কাস্টমার <span className="req">*</span></span>
               <CustomerPicker customers={customers} value={cust} onChange={setCust} summary={summaries[cust]} />
               <input type="hidden" name="customer_id" value={cust} />
             </div>
           )}
           <div className="of-field full">
-            <span className="of-lbl">সার্ভিস *</span>
+            <span className="of-lbl">সার্ভিস <span className="req">*</span></span>
             <ServiceCards services={services} value={svcId} onChange={setSvcId} priceOf={priceOf} />
             <input type="hidden" name="service_id" value={svcId} />
             {admin && <small className="of-help">কাস্টমারের নিজস্ব রেট থাকলে সেটাই আগে ধরা হয়।</small>}
           </div>
           {goals && (
             <div className="of-field full">
-              <span className="of-lbl">উদ্দেশ্য কি? *</span>
+              <span className="of-lbl">উদ্দেশ্য কি? <span className="req">*</span></span>
               <div className="nf-goals">{goals.map((g) => <button type="button" key={g} className={goal === g ? 'on' : ''} aria-pressed={goal === g} onClick={() => setGoal(g)}>{g}</button>)}</div>
               <input type="hidden" name="goal" value={goal} />
             </div>
           )}
           {svcId === SVC.sale && goal === WEBSITE_ORDER && (
             <div className="of-field full">
-              <span className="of-lbl">আপনার ওয়েবসাইটে পিক্সেল ও Conversion API সেটআপ করা আছে কিনা? *</span>
+              <span className="of-lbl">আপনার ওয়েবসাইটে পিক্সেল ও Conversion API সেটআপ করা আছে কিনা? <span className="req">*</span></span>
               <div className="choice">
                 <button type="button" className={`btn ok ${pixel === 'yes' ? 'on' : ''}`} onClick={() => setPixel('yes')}>হ্যাঁ, আছে</button>
                 <button type="button" className={`btn ghost ${pixel === 'no' ? 'on' : ''}`} onClick={() => setPixel('no')}>না</button>
@@ -302,13 +302,13 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
         <Sec n={no()} title="বিজ্ঞাপনের বিবরণ" sub={`বাজেট, সময়, ${pageLink ? 'পেজের' : 'পোস্টের'} লিংক ও নোট`}>
           <div className="of-grid">
             <div className="of-field">
-              <span className="of-lbl">কত ডলারের বিজ্ঞাপন? *</span>
+              <span className="of-lbl">কত ডলারের বিজ্ঞাপন? <span className="req">*</span></span>
               <Pills list={BUDGETS} value={budget} onPick={setBudget} fmt={(b) => `$${bnNum(b)}`} />
               <input ref={budgetRef} name="budget_usd" value={budget} onChange={(e) => setBudget(e.target.value)} inputMode="decimal" placeholder="অন্য পরিমাণ লিখুন (ডলার)" className="nf-custom" />
               {rate ? <b className="of-rate">প্রতি ডলার {money(rate)}</b> : null}
             </div>
             <div className="of-field">
-              <span className="of-lbl">কতদিন চলবে? *</span>
+              <span className="of-lbl">কতদিন চলবে? <span className="req">*</span></span>
               <Pills list={DAYS} value={days} onPick={setDays} fmt={(d) => `${bnNum(d)} দিন`} />
               <input ref={daysRef} name="duration_days" value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" placeholder="অন্য দিন সংখ্যা লিখুন" className="nf-custom" />
             </div>
@@ -316,7 +316,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
             {minErr && <div className="alert warn full">Meta-র নিয়মে প্রতিদিন কমপক্ষে ১ ডলার লাগে। {bnNum(days)} দিনের জন্য কমপক্ষে {usd(days)} দিন।</div>}
 
             <div className="of-field">
-              <span className="of-lbl">{pageLink ? 'ফেসবুক পেজের লিংক *' : 'ফেসবুক পোস্টের লিংক *'}</span>
+              <span className="of-lbl">{pageLink ? 'ফেসবুক পেজের লিংক' : 'ফেসবুক পোস্টের লিংক'} <span className="req">*</span></span>
               <div className="nf-url"><input name="post_url" value={post} onChange={(e) => setPost(e.target.value)} placeholder="https://www.facebook.com/..." inputMode="url" />
                 <button type="button" onClick={paste} className="nf-paste">পেস্ট</button></div>
               <small className="of-help">{pageLink ? 'আপনার Facebook পেজের URL দিন।' : 'Facebook Post, Reel বা Video URL দিন।'}</small>

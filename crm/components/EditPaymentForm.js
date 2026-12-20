@@ -18,16 +18,16 @@ export default function EditPaymentForm({ payment: p, methods, back }) {
       {s?.ok && <div className="alert ok">{s.ok}</div>}
       <input type="hidden" name="id" value={p.id} />
       <input type="hidden" name="back" value={back} />
-      <label>কীভাবে পাঠিয়েছেন *</label>
+      <label>কীভাবে পাঠিয়েছেন <span className="req">*</span></label>
       <select name="method" value={m} onChange={(e) => setM(e.target.value)}>
         {list.map((k) => <option key={k} value={k}>{METHOD[k] || k}</option>)}
       </select>
       <div className="eo-grid">
         {m !== 'bank' && m !== 'cash' && (
-          <div><label>যে নম্বর থেকে পাঠিয়েছেন *</label><input name="sender" defaultValue={p.sender || ''} inputMode="tel" placeholder="01XXXXXXXXX" /></div>
+          <div><label>যে নম্বর থেকে পাঠিয়েছেন <span className="req">*</span></label><input name="sender" defaultValue={p.sender || ''} inputMode="tel" placeholder="01XXXXXXXXX" /></div>
         )}
         {m !== 'cash' && (
-          <div><label>ট্রানজেকশন আইডি (TrxID) *</label><input name="trx" defaultValue={p.trx_id || ''} style={{ textTransform: 'uppercase' }} /></div>
+          <div><label>ট্রানজেকশন আইডি (TrxID) <span className="req">*</span></label><input name="trx" defaultValue={p.trx_id || ''} style={{ textTransform: 'uppercase' }} /></div>
         )}
       </div>
       <div className="eo-actions"><button className="btn" disabled={busy}>{busy ? 'সেভ হচ্ছে…' : 'পেমেন্টের তথ্য সেভ করুন'}</button></div>

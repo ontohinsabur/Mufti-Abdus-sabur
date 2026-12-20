@@ -30,23 +30,23 @@ export default function EditOrderForm({ order: o, pages, moneyLocked, back }) {
       <input type="hidden" name="back" value={back} />
 
       {isAd && (<>
-        <label>ফেসবুক পেজ *</label>
+        <label>ফেসবুক পেজ <span className="req">*</span></label>
         <select name="page_id" value={pageId} onChange={(e) => setPageId(e.target.value)}>
           {pages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           <option value="">+ নতুন পেজ</option>
         </select>
         {!pageId && <input name="page_name" value={newPage} onChange={(e) => setNewPage(e.target.value)} placeholder="নতুন পেজের নাম" />}
 
-        <label>{linkKind(o.service_id) === 'page' ? 'ফেসবুক পেজের লিংক *' : 'ফেসবুক পোস্টের লিংক *'}</label>
+        <label>{linkKind(o.service_id) === 'page' ? 'ফেসবুক পেজের লিংক' : 'ফেসবুক পোস্টের লিংক'} <span className="req">*</span></label>
         <input name="post_url" defaultValue={o.post_url || ''} inputMode="url" placeholder="https://facebook.com/..." />
 
         <div className="eo-grid">
           <div>
-            <label>বাজেট (ডলার) *</label>
+            <label>বাজেট (ডলার) <span className="req">*</span></label>
             <input name="budget_usd" value={budget} onChange={(e) => setBudget(toEn(e.target.value))} inputMode="decimal" disabled={moneyLocked} />
           </div>
           <div>
-            <label>কতদিন চলবে *</label>
+            <label>কতদিন চলবে <span className="req">*</span></label>
             <input name="duration_days" value={days} onChange={(e) => setDays(toEn(e.target.value))} inputMode="numeric" disabled={moneyLocked} />
           </div>
         </div>
@@ -57,14 +57,14 @@ export default function EditOrderForm({ order: o, pages, moneyLocked, back }) {
       </>)}
 
       {goals && (<>
-        <label>উদ্দেশ্য কি? *</label>
+        <label>উদ্দেশ্য কি? <span className="req">*</span></label>
         <select name="goal" value={goal} onChange={(e) => setGoal(e.target.value)}>
           <option value="" disabled>— বেছে নিন —</option>
           {goals.map((g) => <option key={g} value={g}>{g}</option>)}
         </select>
       </>)}
       {o.service_id === SVC.sale && goal === WEBSITE_ORDER && (<>
-        <label>ওয়েবসাইটে পিক্সেল ও Conversion API সেটআপ করা আছে কিনা? *</label>
+        <label>ওয়েবসাইটে পিক্সেল ও Conversion API সেটআপ করা আছে কিনা? <span className="req">*</span></label>
         <select name="pixel" value={pixel} onChange={(e) => setPixel(e.target.value)}>
           <option value="" disabled>— বেছে নিন —</option>
           <option value="yes">হ্যাঁ, আছে</option>

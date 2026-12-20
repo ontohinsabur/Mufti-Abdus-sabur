@@ -2072,3 +2072,7 @@ main.wrap.pp > * + * { margin-top: 0; }
   body:has(.sidebar) .wrap:has(.nf-bar) { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
   .nf:has(.nf-bar) { margin-bottom: 0; }
 }
+
+/* বাধ্যতামূলক ঘরের তারকাচিহ্ন: লাল (ডার্ক মোডে উজ্জ্বল লাল) */
+.req { color: #dc2626; font-weight: 800; margin-left: 2px; }
+[data-theme="dark"] .req { color: #ff6b6b; text-shadow: 0 0 6px rgba(255,107,107,.35); }

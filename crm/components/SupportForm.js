@@ -24,7 +24,7 @@ export default function SupportForm({ ticketId, newTicket, orders = [], customer
       {s?.err && <div className="alert err">{s.err}</div>}
       {ticketId && <input type="hidden" name="ticket_id" value={ticketId} />}
       {adminNew && (<>
-        <label>কাস্টমার *</label>
+        <label>কাস্টমার <span className="req">*</span></label>
         <CustomerPicker customers={customers} value={cust} onChange={setCust} />
         <input type="hidden" name="customer_id" value={cust} />
       </>)}
@@ -35,7 +35,7 @@ export default function SupportForm({ ticketId, newTicket, orders = [], customer
           {list.map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
         </select>
       </>)}
-      <label>বার্তা *</label><textarea name="body" rows={4} placeholder={adminNew ? 'কাস্টমারকে যা জানাতে চান লিখুন — তিনি নোটিফিকেশন পাবেন ও উত্তর দিতে পারবেন।' : ''} />
+      <label>বার্তা <span className="req">*</span></label><textarea name="body" rows={4} placeholder={adminNew ? 'কাস্টমারকে যা জানাতে চান লিখুন — তিনি নোটিফিকেশন পাবেন ও উত্তর দিতে পারবেন।' : ''} />
       <button className="btn block" disabled={busy || (adminNew && !cust)}>{busy ? 'পাঠানো হচ্ছে…' : adminNew && !cust ? 'আগে কাস্টমার বেছে নিন' : 'পাঠান'}</button>
     </form>
   );
