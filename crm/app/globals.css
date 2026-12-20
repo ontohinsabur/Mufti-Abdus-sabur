@@ -2065,3 +2065,10 @@ main.wrap.pp > * + * { margin-top: 0; }
   .pl-item > .pl-main { flex-basis: 100%; }
   .pl-side { max-width: none; flex: 1; flex-direction: row; justify-content: space-between; align-items: baseline; gap: 8px; text-align: left; }
 }
+
+/* নতুন অর্ডার ফর্ম: নিচের বার আর মোবাইলের নিচের মেনুর মাঝে বাড়তি ফাঁকা নয় */
+.nf { padding-bottom: 0; }
+@media (max-width: 999px) {
+  body:has(.sidebar) .wrap:has(.nf-bar) { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .nf:has(.nf-bar) { margin-bottom: 0; }
+}
