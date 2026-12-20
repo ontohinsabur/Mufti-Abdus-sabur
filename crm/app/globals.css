@@ -1987,3 +1987,53 @@ main.wrap.pp > * + * { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .nav-progress.run { animation: none; width: 70%; } }
 .pl-paynow { display: block; margin-top: 12px; padding: 10px 4px; background: none; border: 0; color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
 .ds-alt { display: block; width: 100%; text-align: center; background: var(--bg); color: var(--text); border: 1px solid var(--line); font: inherit; font-weight: 700; padding: 12px; border-radius: 14px; cursor: pointer; }
+
+/* বেলের নোটিফিকেশন প্যানেল (NotifyBell) */
+.nbell { position: relative; }
+.icon-btn.bell.on { border-color: #3b82f6; }
+.nbp-scrim { position: fixed; inset: 0; z-index: 59; background: rgba(2,6,16,.35); }
+.nbp { position: absolute; z-index: 60; top: calc(100% + 12px); right: -8px; width: min(440px, 92vw); max-height: min(680px, calc(100vh - 110px));
+  display: flex; flex-direction: column; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35); color: var(--text); text-align: left; }
+.nbp-grip { display: none; }
+.nbp-head { display: flex; align-items: center; gap: 8px; padding: 16px 12px 10px 20px; }
+.nbp-head h2 { margin: 0; font-size: 1.2rem; }
+.nbp-new { font-size: .78rem; font-weight: 700; color: #ef4444; background: rgba(239,68,68,.12); padding: 1px 10px; border-radius: 999px; }
+.nbp-link { background: none; border: 0; color: #3b82f6; font: inherit; font-size: .9rem; font-weight: 700; padding: 8px; border-radius: 10px; cursor: pointer; }
+.nbp-link:hover { background: rgba(59,130,246,.1); }
+.nbp-tabs { display: flex; gap: 6px; padding: 0 16px 12px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.nbp-tabs button { flex-shrink: 0; border: 0; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; padding: 5px 14px; border-radius: 999px;
+  background: var(--bg); color: var(--muted); }
+.nbp-tabs button.on { background: #2f5bea; color: #fff; }
+.nbp-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.nbp-group { padding: 12px 20px 4px; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.nbp-empty { padding: 40px 20px; text-align: center; color: var(--muted); margin: 0; }
+.nbp-row { display: flex; gap: 12px; padding: 11px 16px 11px 20px; color: var(--text); }
+.nbp-row:hover { background: rgba(148,163,184,.1); }
+.nbp-row.unread { background: rgba(59,130,246,.08); }
+.nbp-row.unread b { font-weight: 800; }
+.nbp-ic { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; }
+.nbp-ic.blue { background: rgba(59,130,246,.15); color: #3b82f6; }
+.nbp-ic.green { background: rgba(20,184,166,.15); color: #0d9488; }
+.nbp-ic.warn { background: rgba(245,158,11,.15); color: #d97706; }
+.nbp-ic.violet { background: rgba(139,92,246,.15); color: #7c3aed; }
+:root[data-theme="dark"] .nbp-ic.green { color: #5eead4; }
+:root[data-theme="dark"] .nbp-ic.warn { color: #fbbf24; }
+:root[data-theme="dark"] .nbp-ic.violet { color: #c4b5fd; }
+:root[data-theme="dark"] .nbp-ic.blue { color: #93c5fd; }
+.nbp-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.4; }
+.nbp-txt b { font-weight: 600; font-size: .95rem; }
+.nbp-txt small { color: var(--muted); font-size: .86rem; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nbp-txt em { font-style: normal; color: var(--muted); font-size: .76rem; margin-top: 2px; }
+.nbp-dot { width: 9px; height: 9px; border-radius: 50%; background: #3b82f6; flex-shrink: 0; margin-top: 8px; }
+.nbp-all { display: block; text-align: center; padding: 14px; border-top: 1px solid var(--line); color: #3b82f6; font-weight: 700; font-size: .92rem; }
+@media (max-width: 999px) {
+  .nbp-scrim { background: rgba(2,6,16,.6); }
+  .nbp { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 82vh; border-radius: 22px 22px 0 0; border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom); animation: nbp-up .2s ease-out; }
+  .nbp-grip { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 10px auto 0; }
+  body.nbp-lock { overflow: hidden; }
+  body.nbp-lock .topactions { z-index: 70; }
+}
+@keyframes nbp-up { from { transform: translateY(40px); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .nbp { animation: none; } }

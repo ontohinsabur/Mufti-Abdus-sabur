@@ -6,6 +6,7 @@ import ThemeToggle from './ThemeToggle';
 import Presence from '@/components/Presence';
 import PushPrompt from '@/components/PushPrompt';
 import NotifyLive from './NotifyLive';
+import NotifyBell from './NotifyBell';
 import InstallApp from './InstallApp';
 import DeviceCheck from './DeviceCheck';
 import { orderMenu } from '@/lib/adminMenu';
@@ -74,9 +75,9 @@ export default async function TopBar({ profile, active }) {
         <span className="ta-space" />
         <InstallApp />
         <ThemeToggle />
-        <Link href="/notifications" className="icon-btn bell" aria-label="নোটিফিকেশন">
-          <Icon name="bell" />{unread > 0 && <span className="count">{unread > 99 ? '৯৯+' : unread.toLocaleString('bn-BD')}</span>}
-        </Link>
+        {profile?.id ? <NotifyBell userId={profile.id} unread={unread} /> : (
+          <Link href="/notifications" className="icon-btn bell" aria-label="নোটিফিকেশন"><Icon name="bell" /></Link>
+        )}
         {(!admin || can(profile, 'orders.manage')) && <Link href={newOrder} className="btn-new"><Icon name="plus" size={20} /><span>নতুন অর্ডার</span></Link>}
       </header>
 
