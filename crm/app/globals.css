@@ -2076,3 +2076,11 @@ main.wrap.pp > * + * { margin-top: 0; }
 /* বাধ্যতামূলক ঘরের তারকাচিহ্ন: লাল (ডার্ক মোডে উজ্জ্বল লাল) */
 .req { color: #dc2626; font-weight: 800; margin-left: 2px; }
 [data-theme="dark"] .req { color: #ff6b6b; text-shadow: 0 0 6px rgba(255,107,107,.35); }
+
+/* গ্রাহক তালিকার ট্যাগ ফিল্টার: এক লাইনে, ডান-বামে টেনে দেখা যায়, নিচের তালিকা থেকে ফাঁকা */
+.chipnav.tagnav { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  margin: 0 0 18px; padding: 2px 2px 4px; max-width: 100%; scroll-snap-type: x proximity;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.chipnav.tagnav::-webkit-scrollbar { display: none; }
+.chipnav.tagnav a { flex: none; white-space: nowrap; scroll-snap-align: start; }
+.chipnav.tagnav a:last-child { margin-right: 24px; }
