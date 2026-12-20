@@ -9,6 +9,7 @@ import WaButton from '@/components/WaButton';
 import { waCustomer, waApproved } from '@/lib/waText';
 import { can } from '@/lib/perms';
 import { contactFlags } from '@/lib/contact';
+import { bnNum } from '@/lib/format';
 
 const TABS = [['pending', 'অপেক্ষমাণ'], ['approved', 'অনুমোদিত'], ['rejected', 'বাতিল'], ['all', 'সবাই']];
 
@@ -26,8 +27,14 @@ export default async function Customers({ searchParams }) {
   const tag = (sp?.tag || '').trim().slice(0, 24);
   if (tag) query = query.contains('tags', [tag]);
   if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
-  const [{ data: raw }, { data: tagRows }] = await Promise.all([query, supabase.from('profiles').select('tags').eq('role', 'customer').neq('tags', '{}')]);
-  const allTags = [...new Set((tagRows || []).flatMap((r) => r.tags || []))].sort();
+  // ট্যাগের পাশে সংখ্যা: এখন বাছাই করা অবস্থার (অনুমোদিত/অপেক্ষমাণ…) কতজন গ্রাহক
+  let tagQ = supabase.from('profiles').select('tags, status').eq('role', 'customer');
+  let allQ = supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'customer');
+  if (status !== 'all') { tagQ = tagQ.eq('status', status); allQ = allQ.eq('status', status); }
+  const [{ data: raw }, { data: tagRows }, { count: allCount }, { data: tagAll }] = await Promise.all([query, tagQ.neq('tags', '{}'), allQ,
+    supabase.from('profiles').select('tags').eq('role', 'customer').neq('tags', '{}')]);
+  const tagCount = {}; (tagRows || []).forEach((r) => (r.tags || []).forEach((t) => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+  const allTags = [...new Set((tagAll || []).flatMap((r) => r.tags || []))].sort();
   const contact = can(profile, 'customers.contact');
   const qs = (o) => '/admin/customers?' + new URLSearchParams(Object.entries({ status, q, tag, ...o }).filter(([, v]) => v)).toString();
   const rows = await rankByOrders(supabase, raw);
@@ -38,7 +45,7 @@ export default async function Customers({ searchParams }) {
         <h1>গ্রাহক</h1>
         <div className="tabs">{TABS.map(([k, l]) => <Link key={k} href={`/admin/customers?status=${k}`} className={status === k ? 'active' : ''}>{l}</Link>)}</div>
         <form style={{ marginBottom: 12 }}><input type="hidden" name="status" value={status} />{tag && <input type="hidden" name="tag" value={tag} />}<input name="q" defaultValue={q} placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন" /></form>
-        {allTags.length > 0 && <nav className="chipnav sm tagnav"><Link href={qs({ tag: '' })} className={!tag ? 'on' : ''}>সব</Link>{allTags.map((t) => <Link key={t} href={qs({ tag: t })} className={tag === t ? 'on' : ''}>🏷 {t}</Link>)}</nav>}
+        {allTags.length > 0 && <nav className="chipnav sm tagnav"><Link href={qs({ tag: '' })} className={!tag ? 'on' : ''}>সব ({bnNum(allCount || 0)})</Link>{allTags.map((t) => <Link key={t} href={qs({ tag: t })} className={tag === t ? 'on' : ''}>🏷 {t} ({bnNum(tagCount[t] || 0)})</Link>)}</nav>}
         <div className="list">
           {(rows || []).length === 0 && <p className="muted">এই তালিকায় কেউ নেই।</p>}
           {(rows || []).map((c) => (
