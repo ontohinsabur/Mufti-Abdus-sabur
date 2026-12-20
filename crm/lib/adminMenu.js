@@ -28,6 +28,13 @@ export function orderMenu(order) {
   const seen = new Set();
   const out = [];
   (Array.isArray(order) ? order : []).flatMap((h) => RENAMED[h] || h).forEach((h) => { if (by[h] && !seen.has(h)) { seen.add(h); out.push(by[h]); } });
-  ADMIN_MENU.forEach((m) => { if (!seen.has(m[0])) out.push(m); });
+  // সাজানো তালিকায় নেই এমন নতুন অপশন শেষে নয়, নিজের স্বাভাবিক জায়গায় বসে:
+  // ডিফল্ট ক্রমে তার পরে যেটা আসে, সেটার ঠিক আগে (যেমন SMS → সাপোর্টের আগে, সেটিংস সবসময় নিচে থাকে)
+  ADMIN_MENU.forEach((m, i) => {
+    if (seen.has(m[0])) return;
+    seen.add(m[0]);
+    const next = ADMIN_MENU.slice(i + 1).find((x) => out.includes(x));
+    if (next) out.splice(out.indexOf(next), 0, m); else out.push(m);
+  });
   return out;
 }
