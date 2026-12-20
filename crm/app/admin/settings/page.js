@@ -18,17 +18,11 @@ export default async function Settings({ searchParams }) {
   const tab = TABS.some(([k]) => k === want) ? want : 'general';
   let body;
   if (tab === 'menu') {
-    const [{ data: m }, { data: t }] = await Promise.all([
-      supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle(),
-      supabase.from('settings').select('value').eq('key', 'admin_tiles').maybeSingle(),
-    ]);
-    const tileDefaults = ADMIN_MENU.filter(([h]) => h !== '/admin' && h !== '/admin/support');
+    const { data: m } = await supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle();
     const menuNow = orderMenu(m?.value?.order);
-    const tilesNow = orderMenu(t?.value?.order || m?.value?.order).filter(([h]) => h !== '/admin' && h !== '/admin/support');
     body = (<>
-      <MenuOrder kind="admin_menu" title="☰ সাইড মেনু" items={menuNow} defaults={ADMIN_MENU} />
-      <MenuOrder kind="admin_tiles" title="⚡ হোমের দ্রুত কাজ" items={tilesNow} defaults={tileDefaults}
-        hint="হোম পেজের দ্রুত কাজের ঘরগুলোর ক্রম। ⠿ ধরে টেনে বা ▲ ▼ চেপে সাজান — ওপরেরটা হোমে প্রথমে (বাম থেকে ডানে, তারপর পরের লাইনে) বসবে।" />
+      <MenuOrder kind="admin_menu" title="☰ মেনুর ক্রম (সাইড মেনু ও হোম)" items={menuNow} defaults={ADMIN_MENU}
+        hint="এই একটা ক্রমই সাইড মেনু আর হোমের দ্রুত কাজের ঘর, দুই জায়গায় খাটে — একটায় বদলালে অন্যটাও বদলায়। ⠿ ধরে টেনে বা ▲ ▼ চেপে সাজান, তারপর সংরক্ষণ করুন। (হোমে 'হোম' ও 'সাপোর্ট' ঘর থাকে না; সাপোর্টের জায়গায় SMS লেনদেন বসে।)" />
     </>);
   } else if (tab === 'backup') {
     body = (

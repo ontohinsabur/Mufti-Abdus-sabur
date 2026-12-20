@@ -64,7 +64,7 @@ export default async function AdminHome({ searchParams }) {
     supabase.from('payments').select('amount').eq('status', 'verified').gte('created_at', day),
     supabase.from('profiles').select('*', head).eq('role', 'customer').eq('status', 'approved'),
     supabase.from('support_tickets').select('*', head).eq('status', 'open'),
-    supabase.from('settings').select('key, value').in('key', ['admin_menu', 'admin_tiles']),
+    supabase.from('settings').select('key, value').eq('key', 'admin_menu'),
   ]);
   const [{ count: myCount }, { count: apprCount }, { data: weekPays }, { data: oldest }] = await Promise.all([
     supabase.from('orders').select('*', head).eq('assigned_to', profile.id).in('status', ['pending', 'accepted', 'running']),
@@ -88,11 +88,11 @@ export default async function AdminHome({ searchParams }) {
   const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count, '/admin/wallet': wreq.count, '/admin/support': openTk.count };
   const saved = Object.fromEntries((menuSet.data || []).map((r) => [r.key, r.value?.order]));
   counts['/admin/my'] = myCount; counts['/admin/team'] = apprCount;
-  const tiles0 = menuFor(profile, orderMenu(saved.admin_tiles || saved.admin_menu)).filter(([h]) => !['/admin', '/notifications', '/admin/my', '/admin/team', '/admin/activity'].includes(h));
+  const tiles0 = menuFor(profile, orderMenu(saved.admin_menu)).filter(([h]) => !['/admin', '/notifications', '/admin/my', '/admin/team', '/admin/activity'].includes(h));
   // সাপোর্ট নিচের মেনুতে আছে, তাই হোমের ঘরে তার জায়গায় SMS লেনদেন বসে
   const smsTile = tiles0.find(([h]) => h === '/admin/sms');
   // (নতুন করে সাজানো ক্রমে সাপোর্ট না থাকলে SMS যেখানে সাজানো সেখানেই থাকে)
-  const savedTiles = saved.admin_tiles || saved.admin_menu;
+  const savedTiles = saved.admin_menu; // হোমের ঘর সাইড মেনুর ক্রমই মানে
   const swap = smsTile && (!Array.isArray(savedTiles) || savedTiles.includes('/admin/support'));
   const tiles = tiles0.flatMap((t) => t[0] === '/admin/support' ? (swap ? [smsTile] : []) : t[0] === '/admin/sms' && swap ? [] : [t]);
 

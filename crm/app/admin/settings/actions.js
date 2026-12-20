@@ -16,12 +16,14 @@ export async function saveTelegram(_, form) {
 
 // sidebar order for the admin panel (null = default order)
 export async function saveMenuOrder(order, kind = 'admin_menu') {
-  if (!['admin_menu', 'admin_tiles'].includes(kind)) return { err: 'অজানা তালিকা।' };
+  if (kind !== 'admin_menu') return { err: 'অজানা তালিকা।' };
   const { supabase } = await requireAdmin('settings');
   const value = { order: Array.isArray(order) ? order.filter((h) => typeof h === 'string' && h.startsWith('/')).slice(0, 60) : [] };
   const { error } = await supabase.from('settings').upsert({ key: kind, value, updated_at: new Date().toISOString() });
   if (error) return { err: error.message };
+  // হোমের ঘর এখন সাইড মেনুর ক্রমই মানে, তাই আলাদা পুরনো ক্রম মুছে দেওয়া
+  await supabase.from('settings').delete().eq('key', 'admin_tiles');
   revalidatePath('/', 'layout');
-  const where = kind === 'admin_tiles' ? 'হোমের দ্রুত কাজে' : 'সাইড মেনুতে';
+  const where = 'সাইড মেনু আর হোমের ঘর, দুই জায়গায়';
   return { ok: order ? `✔ ক্রম সংরক্ষণ হয়েছে। ${where} এখন এই ক্রমে দেখাবে।` : `✔ ${where} আগের ক্রম ফিরে এসেছে।` };
 }
