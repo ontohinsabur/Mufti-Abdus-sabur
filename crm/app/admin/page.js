@@ -35,7 +35,7 @@ const LOOK = {
   '/admin/orders/new': ['blue', 'turn', true], '/admin/orders': ['navy', 'bounce'], '/admin/payments': ['green', 'pulse'],
   '/admin/payments?tab=record': ['emerald', 'slide'], '/admin/customers': ['violet', 'wave'], '/admin/pay-later': ['rose', 'tick'],
   '/admin/invoices': ['amber', 'flip'], '/admin/rates': ['cyan', 'swing'], '/admin/ledger': ['indigo', 'open'], '/admin/wallet': ['lime', 'shake'],
-  '/admin/support': ['sky', 'float'], '/notifications': ['orange', 'ring'], '/admin/reports': ['teal', 'rise'],
+  '/admin/support': ['sky', 'float'], '/admin/sms': ['sky', 'ring'], '/notifications': ['orange', 'ring'], '/admin/reports': ['teal', 'rise'],
   '/admin/services': ['pink', 'swing'], '/admin/notices': ['red', 'blast'], '/admin/settings': ['slate', 'spin'], '/admin/my': ['blue', 'tick'], '/admin/team': ['violet', 'wave'], '/admin/activity': ['indigo', 'rise'],
 };
 
@@ -88,7 +88,13 @@ export default async function AdminHome({ searchParams }) {
   const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count, '/admin/wallet': wreq.count, '/admin/support': openTk.count };
   const saved = Object.fromEntries((menuSet.data || []).map((r) => [r.key, r.value?.order]));
   counts['/admin/my'] = myCount; counts['/admin/team'] = apprCount;
-  const tiles = menuFor(profile, orderMenu(saved.admin_tiles || saved.admin_menu)).filter(([h]) => !['/admin', '/notifications', '/admin/my', '/admin/team', '/admin/activity'].includes(h));
+  const tiles0 = menuFor(profile, orderMenu(saved.admin_tiles || saved.admin_menu)).filter(([h]) => !['/admin', '/notifications', '/admin/my', '/admin/team', '/admin/activity'].includes(h));
+  // সাপোর্ট নিচের মেনুতে আছে, তাই হোমের ঘরে তার জায়গায় SMS লেনদেন বসে
+  const smsTile = tiles0.find(([h]) => h === '/admin/sms');
+  // (নতুন করে সাজানো ক্রমে সাপোর্ট না থাকলে SMS যেখানে সাজানো সেখানেই থাকে)
+  const savedTiles = saved.admin_tiles || saved.admin_menu;
+  const swap = smsTile && (!Array.isArray(savedTiles) || savedTiles.includes('/admin/support'));
+  const tiles = tiles0.flatMap((t) => t[0] === '/admin/support' ? (swap ? [smsTile] : []) : t[0] === '/admin/sms' && swap ? [] : [t]);
 
   const tasks = [
     waiting.count > 0 && can(profile, 'orders.status') && ['orders', 'warn', 'অপেক্ষমাণ অর্ডার', oldest?.[0] ? `সবচেয়ে পুরনোটি ${ago(oldest[0].created_at)} আগে` : 'গ্রহণের অপেক্ষায়', 'গ্রহণ করুন', '/admin/orders?status=pending', waiting.count],

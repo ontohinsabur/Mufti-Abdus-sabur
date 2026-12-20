@@ -22,9 +22,9 @@ export default async function Settings({ searchParams }) {
       supabase.from('settings').select('value').eq('key', 'admin_menu').maybeSingle(),
       supabase.from('settings').select('value').eq('key', 'admin_tiles').maybeSingle(),
     ]);
-    const tileDefaults = ADMIN_MENU.filter(([h]) => h !== '/admin');
+    const tileDefaults = ADMIN_MENU.filter(([h]) => h !== '/admin' && h !== '/admin/support');
     const menuNow = orderMenu(m?.value?.order);
-    const tilesNow = orderMenu(t?.value?.order || m?.value?.order).filter(([h]) => h !== '/admin');
+    const tilesNow = orderMenu(t?.value?.order || m?.value?.order).filter(([h]) => h !== '/admin' && h !== '/admin/support');
     body = (<>
       <MenuOrder kind="admin_menu" title="☰ সাইড মেনু" items={menuNow} defaults={ADMIN_MENU} />
       <MenuOrder kind="admin_tiles" title="⚡ হোমের দ্রুত কাজ" items={tilesNow} defaults={tileDefaults}
