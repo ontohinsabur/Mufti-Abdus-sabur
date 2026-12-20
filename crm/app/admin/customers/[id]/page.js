@@ -140,7 +140,7 @@ export default async function Customer({ params, searchParams }) {
         <OdTabs initial={sp.tab} tabs={[
           { key: 'orders', label: 'অর্ডার', badge: orderCount ? bnNum(orderCount) : null, content: (
             !opg.rows.length ? <div className="chat-empty">📦<p>এই কাস্টমারের এখনো কোনো অর্ডার নেই।</p></div> : (<>
-              <div className="oc-grid">{opg.rows.map((o) => <OrderCard key={o.id} o={o} />)}</div>
+              <div className="oc-grid">{opg.rows.map((o) => <OrderCard key={o.id} o={o} inProfile />)}</div>
               <Pager page={opg.page} pages={opg.pages} base={`/admin/customers/${c.id}`} sp={{ ...sp, tab: 'orders' }} hash="orders" />
             </>)
           ) },

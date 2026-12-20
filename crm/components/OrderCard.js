@@ -38,7 +38,8 @@ export function left(o, withMin = false) {
 }
 
 // অর্ডার কার্ড — অ্যাডমিন ও কাস্টমার দুই জায়গাতেই
-export default function OrderCard({ o, admin = true, staffName, canStatus = true }) {
+// inProfile: এডমিনের কাস্টমার-প্রোফাইল পাতা — কাস্টমারের নাম বারবার না দেখিয়ে পেজের নাম শিরোনামে, সঙ্গে রেট/বাকির তথ্য
+export default function OrderCard({ o, admin = true, staffName, canStatus = true, inProfile = false }) {
   const base = admin ? '/admin/orders' : '/orders';
   const step = STEP[o.status] ?? -1;
   const cancelled = o.status === 'cancelled';
@@ -71,9 +72,15 @@ export default function OrderCard({ o, admin = true, staffName, canStatus = true
       <div className="ocx-head">
         <Link href={`${base}/${o.id}`} className="ocx-pic" aria-label={`অর্ডার #${o.order_no}`}><PostThumb url={o.post_url} /></Link>
         <Link href={`${base}/${o.id}`} className="ocx-who">
+          {inProfile ? (<>
+            <span className="ocx-name">{o.page_name && <i className="ocx-fb">f</i>}<b>{o.page_name || o.service_name}</b></span>
+            <small>{o.service_name} · <span className="ocx-no">#{o.order_no}<CopyButton text={`#${o.order_no}`} className="ocx-cp" title="অর্ডার নম্বর কপি" size={13} /></span> · {stamp(o.created_at)}</small>
+            {(budget || o.rate_bdt_per_usd || o.pay_later) && <small className="ocx-page">{budget}{budget && o.rate_bdt_per_usd && <em>·</em>}{o.rate_bdt_per_usd && `রেট ৳${bnNum(Number(o.rate_bdt_per_usd))}/$`}{o.pay_later && <span className="ocx-pl">বাকিতে</span>}</small>}
+          </>) : (<>
           <span className="ocx-name"><b>{admin ? (c.full_name || c.email) : (o.page_name || o.service_name)}</b>{admin && <VerifiedBadge profile={c} size={16} />}</span>
           <small>{o.service_name} · <span className="ocx-no">#{o.order_no}<CopyButton text={`#${o.order_no}`} className="ocx-cp" title="অর্ডার নম্বর কপি" size={13} /></span> · {stamp(o.created_at)}</small>
           {(o.page_name && admin) || budget ? <small className="ocx-page">{o.page_name && admin && <><i>f</i>{o.page_name}</>}{o.page_name && admin && budget && <em>·</em>}{budget}</small> : null}
+          </>)}
         </Link>
         <span className={`ocx-st s-${o.status}`}>{STL[o.status]}</span>
       </div>

@@ -2084,3 +2084,9 @@ main.wrap.pp > * + * { margin-top: 0; }
 .chipnav.tagnav::-webkit-scrollbar { display: none; }
 .chipnav.tagnav a { flex: none; white-space: nowrap; scroll-snap-align: start; }
 .chipnav.tagnav a:last-child { margin-right: 24px; }
+
+/* কাস্টমার-প্রোফাইলের অর্ডার কার্ড: নামের বদলে পেজ */
+.ocx-name .ocx-fb { flex: 0 0 18px; width: 18px; height: 18px; border-radius: 5px; background: #1877f2; color: #fff; font: 700 11px/18px system-ui; text-align: center; font-style: normal; margin-right: 6px; }
+.ocx-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ocx-pl { margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: rgba(139,92,246,.18); color: #a78bfa; }
+:root:not([data-theme="dark"]) .ocx-pl { color: #6d28d9; }
