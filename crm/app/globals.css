@@ -2001,8 +2001,9 @@ main.wrap.pp > * + * { margin-top: 0; }
 .nbp-new { font-size: .78rem; font-weight: 700; color: #ef4444; background: rgba(239,68,68,.12); padding: 1px 10px; border-radius: 999px; }
 .nbp-link { background: none; border: 0; color: #3b82f6; font: inherit; font-size: .9rem; font-weight: 700; padding: 8px; border-radius: 10px; cursor: pointer; }
 .nbp-link:hover { background: rgba(59,130,246,.1); }
+.nbp-head, .nbp-tabs, .nbp-all, .nbp-grip { flex-shrink: 0; }
 .nbp-tabs { display: flex; gap: 6px; padding: 0 16px 12px; border-bottom: 1px solid var(--line); overflow-x: auto; }
-.nbp-tabs button { flex-shrink: 0; border: 0; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; padding: 5px 14px; border-radius: 999px;
+.nbp-tabs button { flex-shrink: 0; border: 0; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; line-height: 1.5; height: auto; min-height: 32px; width: auto; padding: 5px 14px; white-space: nowrap; border-radius: 999px;
   background: var(--bg); color: var(--muted); }
 .nbp-tabs button.on { background: #2f5bea; color: #fff; }
 .nbp-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
