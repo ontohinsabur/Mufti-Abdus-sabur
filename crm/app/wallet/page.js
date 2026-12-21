@@ -15,6 +15,7 @@ export default async function Wallet() {
     supabase.from('wallet_tx').select('*').order('created_at', { ascending: false }).limit(200),
     supabase.from('wallet_requests').select('*').order('created_at', { ascending: false }).limit(50),
   ]);
+  const { data: quote } = await supabase.rpc('wallet_payout_quote');
   const pendingReq = (requests || []).filter((r) => r.status === 'pending').reduce((a, r) => a + Number(r.amount), 0);
   const bal = Number(sum?.wallet || 0);
   return (
@@ -24,7 +25,7 @@ export default async function Wallet() {
         <h1>ওয়ালেট</h1>
         <div className="card center"><span className="muted">বর্তমান ব্যালেন্স</span><div style={{ fontSize: '2rem', fontWeight: 800 }}>৳{bnNum(bal)}</div>
           <p className="muted">এড আগে বন্ধ হলে অব্যবহৃত টাকা এখানে জমা হয়। পরের অর্ডারে এই টাকা দিয়ে পরিশোধ করতে পারবেন, অথবা তুলে নিতে পারবেন।</p></div>
-        <div className="card"><h2>টাকা তুলুন</h2><WithdrawForm max={Math.max(0, bal - pendingReq)} /></div>
+        <div className="card"><h2>টাকা তুলুন</h2><WithdrawForm max={quote ? Number(quote.withdrawable) : Math.max(0, bal - pendingReq)} balance={quote ? Number(quote.balance) : bal} cut={quote ? Number(quote.cut_if_all) : 0} /></div>
         <WalletView tx={tx} requests={requests} />
       </main>
     </>

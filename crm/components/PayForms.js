@@ -85,11 +85,19 @@ export function WalletPay({ orderId, balance }) {
   );
 }
 
-export function WithdrawForm({ max }) {
+export function WithdrawForm({ max, balance, cut = 0 }) {
   const [s, act, busy] = useActionState(requestWithdraw, null);
   return (
     <form action={act}>
       <Msg s={s} />
+      {cut > 0 && (
+        <div className="wd-cut">
+          <div><span>ব্যালেন্স</span><b>৳{bnNum(balance)}</b></div>
+          <div><span>তুলতে পারবেন সর্বোচ্চ</span><b>৳{bnNum(max)}</b></div>
+          <div className="c"><span>বিশেষ রেটের ছাড় বাদ</span><b>৳{bnNum(cut)}</b></div>
+          <p>আপনি বিশেষ (কম) রেটে সার্ভিস পেয়েছেন। টাকা তুলে নিলে সেই ছাড় থাকে না, তাই মূল রেট অনুযায়ী হিসাব হয়। নতুন অর্ডারে ব্যালেন্স ব্যবহার করলে পুরো ৳{bnNum(balance)}-ই কাজে লাগবে।</p>
+        </div>
+      )}
       <label>কত টাকা তুলবেন? <span className="muted">(সর্বোচ্চ ৳{bnNum(max)})</span></label><input name="amount" inputMode="decimal" />
       <label>কোথায় নেবেন</label>
       <select name="method"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option><option value="rocket">রকেট</option><option value="bank">ব্যাংক</option></select>

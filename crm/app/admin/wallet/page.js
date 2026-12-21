@@ -27,7 +27,7 @@ export default async function AdminWallet() {
         <h1>ওয়ালেট</h1>
         <div className="card"><h2>টাকা তোলার অনুরোধ ({bnNum(pending.length)})</h2>
           {!pending.length ? <p className="muted">নতুন কোনো অনুরোধ নেই।</p> : <div className="list">{pending.map((r) => (
-            <div className="row" key={r.id}><div><b>৳{bnNum(r.amount)}</b> · {cname[r.customer_id]} · {r.method} <b>{r.account}</b><div className="muted">{bnDate(r.created_at)}{r.note ? ` · ${r.note}` : ''} · ওয়ালেটে আছে ৳{bnNum(bal[r.customer_id] || 0)}</div></div>
+            <div className="row" key={r.id}><div><b>৳{bnNum(r.amount)}</b>{Number(r.rate_cut) > 0 ? <small className="muted"> (ওয়ালেট থেকে কাটবে ৳{bnNum(r.wallet_deduct)}, ছাড় সমন্বয় ৳{bnNum(r.rate_cut)})</small> : null} · {cname[r.customer_id]} · {r.method} <b>{r.account}</b><div className="muted">{bnDate(r.created_at)}{r.note ? ` · ${r.note}` : ''} · ওয়ালেটে আছে ৳{bnNum(bal[r.customer_id] || 0)}</div></div>
               <span className="pl-acts">{(cby[r.customer_id]?.whatsapp || cby[r.customer_id]?.phone) && <WaButton number={cby[r.customer_id].whatsapp || cby[r.customer_id].phone} text={waWallet(r, cby[r.customer_id])} className="btn sm wa-mini" title="WhatsApp"><WaIcon /></WaButton>}<WithdrawButtons id={r.id} /></span></div>
           ))}</div>}
         </div>

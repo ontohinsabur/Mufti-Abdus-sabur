@@ -2164,3 +2164,9 @@ main.wrap.pp > * + * { margin-top: 0; }
 .lg-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; } .lg-dot.bill { background: var(--bad); } .lg-dot.pay { background: var(--ok); }
 .lg-more { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--lg-blue); font: inherit; font-weight: 600; cursor: pointer; }
 .lg-note { color: var(--muted); font-size: .8rem; margin: 10px 2px 0; }
+
+/* টাকা তোলায় রেট সমন্বয় */
+.wd-cut { border: 1px solid var(--warn); background: var(--warn-bg); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.wd-cut > div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.wd-cut span { color: var(--muted); } .wd-cut .c b { color: var(--warn); }
+.wd-cut p { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
