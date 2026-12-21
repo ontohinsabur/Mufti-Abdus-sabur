@@ -102,12 +102,6 @@ export default async function Dashboard() {
             <span className="ntc-more">সব দেখুন ›</span>
           </Link>
         )}
-        <Link href="/orders/new" className="dh-cta">
-          <span className="dh-cta-i"><Icon name="plus" size={26} /></span>
-          <span><b>নতুন অর্ডার দিন</b><small>বুস্ট, সেল, পেজ সেটআপ — ১ মিনিটে</small></span>
-          <em aria-hidden="true">›</em>
-        </Link>
-
         {(live || []).length > 0 && (
           <section className="dh-sec">
             <div className="dh-h"><h2>চলমান এড</h2><Link href="/orders?status=running">সব দেখুন ›</Link></div>
