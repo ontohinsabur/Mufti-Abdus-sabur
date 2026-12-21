@@ -2090,3 +2090,56 @@ main.wrap.pp > * + * { margin-top: 0; }
 .ocx-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ocx-pl { margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: rgba(139,92,246,.18); color: #a78bfa; }
 :root:not([data-theme="dark"]) .ocx-pl { color: #6d28d9; }
+
+/* ===== আমার হিসাব খাতা (কাস্টমার) ===== */
+.lg { max-width: 720px; margin: 0 auto; --lg-blue: #2563eb; --lg-g: var(--ok); --lg-y: var(--warn); --lg-v: #7c3aed; }
+:root[data-theme="dark"] .lg { --lg-v: #a78bfa; }
+.lg .g { color: var(--lg-g); } .lg .y { color: var(--lg-y); } .lg .v { color: var(--lg-v); }
+.lg-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+.lg-head h1 { margin: 0; font-size: 1.5rem; line-height: 1.3; }
+.lg-head p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+.lg-pdf { flex: none; font-size: .85rem; font-weight: 600; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); }
+.lg-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; }
+.lg-tabs button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer; }
+.lg-tabs button.on { background: var(--lg-blue); color: #fff; }
+.lg-hero { border-radius: 20px; padding: 18px; background: linear-gradient(160deg, #1d4ed8, #1e3a8a); color: #fff; display: flex; flex-direction: column; gap: 14px; }
+.lg-hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lg-hero-top h2 { margin: 0; font-size: 1.08rem; color: #fff; } .lg-hero-top span { font-size: .8rem; color: #dbe7ff; }
+.lg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lg-two > div { background: rgba(0,0,0,.22); border-radius: 14px; padding: 12px; }
+.lg-two small, .lg-three small { display: block; font-size: .78rem; color: #dbe7ff; }
+.lg-two b { display: block; font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
+.lg-hero .g { color: #86efac; } .lg-hero .y { color: #fde68a; }
+.lg-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.lg-three b { display: block; font-size: 1.12rem; font-weight: 800; }
+.lg-h { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 2px 10px; }
+.lg-h h2 { margin: 0; font-size: 1.08rem; } .lg-h span { font-size: .8rem; color: var(--muted); }
+.lg-list { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.lg-row { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.lg-row:last-child { border-bottom: 0; }
+.lg-time { flex: none; width: 48px; min-height: 40px; border-radius: 12px; background: rgba(37,99,235,.12); color: var(--lg-blue); font-size: .72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; padding: 2px; }
+:root[data-theme="dark"] .lg-time { color: #93c5fd; background: #1c2a47; }
+.lg-mid { flex: 1; min-width: 0; }
+.lg-mid b { display: block; font-size: .95rem; font-weight: 600; }
+.lg-mid small { display: block; font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-end { flex: none; text-align: right; } .lg-end b { display: block; font-size: .98rem; font-weight: 700; } .lg-end small { display: block; font-size: .74rem; color: var(--muted); }
+.lg-chip { display: inline-block; margin-top: 5px; font-style: normal; font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.lg-chip.ok { background: var(--ok-bg); color: var(--ok); } .lg-chip.warn { background: var(--warn-bg); color: var(--warn); }
+.lg-chip.bad { background: var(--bad-bg); color: var(--bad); } .lg-chip.muted { background: var(--bg); color: var(--muted); }
+.lg-chip.info { background: rgba(37,99,235,.12); color: var(--lg-blue); }
+:root[data-theme="dark"] .lg-chip.info { background: #1c2a47; color: #93c5fd; }
+.lg-empty { margin: 0; padding: 16px; color: var(--muted); font-size: .9rem; }
+.lg-warn { display: flex; align-items: center; gap: 12px; margin-top: 14px; background: var(--warn-bg); border: 1px solid var(--warn); border-radius: 14px; padding: 12px 14px; }
+.lg-warn > div { flex: 1; } .lg-warn b { display: block; color: var(--warn); } .lg-warn small { font-size: .8rem; color: var(--muted); }
+.lg-warn a { flex: none; background: #f59e0b; color: #1f1503; font-weight: 700; font-size: .88rem; padding: 9px 14px; border-radius: 10px; text-decoration: none; }
+.lg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lg-grid > * { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; color: var(--text); text-decoration: none; }
+.lg-grid small { display: block; font-size: .8rem; color: var(--muted); } .lg-grid b { display: block; font-size: 1.25rem; font-weight: 800; }
+.lg-month { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.lg-month-top { display: flex; justify-content: space-between; align-items: center; } .lg-month-top .lg-chip { margin: 0; }
+.lg-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.lg-four b { display: block; font-size: .95rem; font-weight: 700; } .lg-four small { font-size: .72rem; color: var(--muted); }
+.lg-bar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; } .lg-bar i { display: block; height: 100%; background: var(--ok); border-radius: 6px; }
+.lg-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; } .lg-dot.bill { background: var(--bad); } .lg-dot.pay { background: var(--ok); }
+.lg-more { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--lg-blue); font: inherit; font-weight: 600; cursor: pointer; }
+.lg-note { color: var(--muted); font-size: .8rem; margin: 10px 2px 0; }

@@ -19,8 +19,8 @@ export async function buildLedger(supabase, customerId) {
     supabase.from('payments').select('id, payment_no, amount, method, trx_id, status, created_at, verified_at').eq('customer_id', customerId).eq('status', 'verified'),
   ]);
   const rows = [
-    ...(orders || []).map((o) => ({ at: o.created_at, kind: 'order', ref: `অর্ডার #${o.order_no}`, text: `${o.service_name}${o.page_name ? ' · ' + o.page_name : ''}${o.status === 'off' ? ' (অফ)' : ''}`, debit: Number(o.total_bdt), credit: 0, id: o.id, usd: o.budget_usd })),
-    ...(pays || []).map((p) => ({ at: p.verified_at || p.created_at, kind: 'pay', ref: `পেমেন্ট #${p.payment_no}`, text: p.trx_id ? `${p.method} · ${p.trx_id}` : p.method, debit: 0, credit: Number(p.amount), method: p.method })),
+    ...(orders || []).map((o) => ({ at: o.created_at, kind: 'order', ref: `অর্ডার #${o.order_no}`, text: `${o.service_name}${o.page_name ? ' · ' + o.page_name : ''}${o.status === 'off' ? ' (অফ)' : ''}`, debit: Number(o.total_bdt), credit: 0, id: o.id, usd: o.budget_usd, status: o.status, service: o.service_name, page: o.page_name })),
+    ...(pays || []).map((p) => ({ at: p.verified_at || p.created_at, kind: 'pay', ref: `পেমেন্ট #${p.payment_no}`, text: p.trx_id ? `${p.method} · ${p.trx_id}` : p.method, debit: 0, credit: Number(p.amount), method: p.method, trx: p.trx_id })),
   ].sort((a, b) => new Date(a.at) - new Date(b.at));
   let bal = 0;
   rows.forEach((r) => { bal = Math.round((bal + r.debit - r.credit) * 100) / 100; r.balance = bal; });
