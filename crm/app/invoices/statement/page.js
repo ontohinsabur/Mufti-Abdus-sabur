@@ -34,16 +34,16 @@ export default async function Statement() {
           <tbody>
             {rows.map((o) => (
               <tr key={o.id} className={o.status === 'cancelled' ? 'x' : ''}>
-                <td>{invDate(o.created_at)}</td>
-                <td className="mono">{o.invoice_no || `#${o.order_no}`}</td>
-                <td>{o.service_name}{o.status === 'cancelled' ? ' (বাতিল)' : ''}</td>
-                <td>{money(o.total_bdt)}</td>
-                <td>{money(Math.min(Number(o.paid_amount || 0), Number(o.total_bdt || 0)))}</td>
-                <td>{o.due > 0.009 ? money(o.due) : '—'}</td>
+                <td data-l="তারিখ">{invDate(o.created_at)}</td>
+                <td className="mono" data-l="ইনভয়েস">{o.invoice_no || `#${o.order_no}`}</td>
+                <td data-l="সার্ভিস">{o.service_name}{o.status === 'cancelled' ? ' (বাতিল)' : ''}</td>
+                <td data-l="মোট">{money(o.total_bdt)}</td>
+                <td data-l="পরিশোধিত">{money(Math.min(Number(o.paid_amount || 0), Number(o.total_bdt || 0)))}</td>
+                <td data-l="বকেয়া">{o.due > 0.009 ? money(o.due) : '—'}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot><tr><td colSpan={3}>মোট</td><td>{money(total)}</td><td>{money(paid)}</td><td>{money(due)}</td></tr></tfoot>
+          <tfoot><tr><td colSpan={3} className="stm-ft">সর্বমোট</td><td data-l="মোট বিল">{money(total)}</td><td data-l="পরিশোধিত">{money(paid)}</td><td data-l="বকেয়া">{money(due)}</td></tr></tfoot>
         </table>
         <footer className="stm-foot">{b.name || 'Mufti Abdus Sabur'} · muftiabdussabur.com{b.phone ? ` · ${b.phone}` : ''}</footer>
       </article>

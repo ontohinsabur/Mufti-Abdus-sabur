@@ -1300,6 +1300,27 @@ html.splash-off #mas-splash { display: none; }
 .stm-table tr.x td { color: #94a3b8; text-decoration: line-through; }
 .stm-table tfoot td { font-weight: 800; border-top: 2px solid #064e2d; border-bottom: 0; }
 .stm-foot { margin-top: 18px; text-align: center; color: #64748b; font-size: .8rem; }
+.stm .btn.ghost { background: #fff; color: #0f172a !important; border: 1px solid #cbd5e1; }
+.stm-head > div:first-child { min-width: 0; }
+@media screen and (max-width: 640px) {
+  .stm { padding: 10px; }
+  .stm-tools .btn { flex: 1; text-align: center; justify-content: center; }
+  .stm-paper { padding: 18px 14px; border-radius: 14px; }
+  .stm-head { flex-direction: column; gap: 8px; }
+  .stm-head img { height: 34px; max-width: 100%; }
+  .stm-title { text-align: left; } .stm-title b { font-size: 1.3rem; }
+  .stm-to span { word-break: break-word; }
+  .stm-sum b { font-size: .98rem; } .stm-sum > div { padding: 8px; }
+  .stm-table, .stm-table tbody, .stm-table tfoot, .stm-table tr, .stm-table td { display: block; width: 100%; box-sizing: border-box; }
+  .stm-table thead { display: none; }
+  .stm-table tr { border: 1px solid #dbe4ee; border-radius: 12px; padding: 4px 12px; margin-bottom: 10px; }
+  .stm-table td, .stm-table td:nth-child(n+4) { display: flex; justify-content: space-between; gap: 12px; text-align: right; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; white-space: normal; font-family: inherit; }
+  .stm-table td:last-child { border-bottom: 0; }
+  .stm-table td::before { content: attr(data-l); color: #64748b; font-weight: 600; text-align: left; flex: none; }
+  .stm-table tfoot tr { background: #ecfdf3; border-color: #064e2d; }
+  .stm-table tfoot td { border-top: 0; }
+  .stm-table tfoot td.stm-ft { color: #064e2d; font-size: 1rem; justify-content: flex-start; text-align: left; }
+}
 @media print { .stm { padding: 0; background: #fff; } .stm-paper { box-shadow: none; border-radius: 0; max-width: none; padding: 10mm; } .no-print, .sidebar, .topactions, .bottombar { display: none !important; } }
 
 /* ===== টিম ও পদ ===== */
