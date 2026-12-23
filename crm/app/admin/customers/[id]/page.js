@@ -58,7 +58,15 @@ export default async function Customer({ params, searchParams }) {
   const [stLabel, stTone] = ST[c.status] || [c.status, ''];
   const joined = new Date(c.created_at).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
   const due = Number(sum?.due || 0);
-  const opg = paginate(orders || [], sp, 10);
+  // পেজ অনুযায়ী ফিল্টার (?fp=পেজের id): ওই পেজের সব এড, রানিংগুলো আগে, বাকিগুলো নতুন থেকে পুরনো
+  const base = `/admin/customers/${c.id}`;
+  const per = {};
+  for (const o of orders || []) if (o.page_id) { const x = (per[o.page_id] ||= { total: 0, running: 0 }); x.total++; if (o.status === 'running') x.running++; }
+  const pageOpts = (pages || []).map((p) => ({ id: p.id, name: p.name || '(নাম নেই)', total: per[p.id]?.total || 0, running: per[p.id]?.running || 0 }));
+  const fp = pageOpts.find((p) => p.id === sp.fp) || null;
+  const isRun = (o) => (o.status === 'running' ? 0 : 1);
+  const list = fp ? (orders || []).filter((o) => o.page_id === fp.id).sort((a, b) => isRun(a) - isRun(b)) : orders || [];
+  const opg = paginate(list, sp, 10);
 
   const statusForms = (cls = '') => [['approved', '✔ অনুমোদন দিন'], ['rejected', '✕ বাতিল করুন'], ['pending', '⏳ অপেক্ষমাণে রাখুন']]
     .filter(([to]) => to !== c.status)
@@ -133,16 +141,18 @@ export default async function Customer({ params, searchParams }) {
 
         <section className="od-card">
           <h2>ফেসবুক পেজ <span className="muted" style={{ fontSize: '.9rem' }}>({bnNum((pages || []).length)}টি)</span></h2>
-          <CustPages pages={pages || []} />
+          <CustPages pages={pageOpts} current={fp?.id || null} base={base} />
           {c.note && <div className="odnote admin" style={{ marginTop: 14 }}><small>অ্যাডমিন নোট</small><p>{c.note}</p></div>}
         </section>
 
         <OdTabs initial={sp.tab} tabs={[
           { key: 'orders', label: 'অর্ডার', badge: orderCount ? bnNum(orderCount) : null, content: (
-            !opg.rows.length ? <div className="chat-empty">📦<p>এই কাস্টমারের এখনো কোনো অর্ডার নেই।</p></div> : (<>
+            <>
+              {fp && <div className="cpf"><div><b>📘 {fp.name}</b><small>মোট {bnNum(fp.total)}টি এড · রানিং {bnNum(fp.running)}টি</small></div><Link href={`${base}?tab=orders#orders`} scroll={false}>সব দেখুন</Link></div>}
+              {!opg.rows.length ? <div className="chat-empty">📦<p>{fp ? 'এই পেজে এখনো কোনো এড নেই।' : 'এই কাস্টমারের এখনো কোনো অর্ডার নেই।'}</p></div> : (<>
               <div className="oc-grid">{opg.rows.map((o) => <OrderCard key={o.id} o={o} inProfile />)}</div>
-              <Pager page={opg.page} pages={opg.pages} base={`/admin/customers/${c.id}`} sp={{ ...sp, tab: 'orders' }} hash="orders" />
-            </>)
+              <Pager page={opg.page} pages={opg.pages} base={base} sp={{ ...sp, tab: 'orders' }} hash="orders" />
+            </>)}</>
           ) },
           { key: 'ledger', label: 'হিসাব', badge: due > 0.009 ? 'বাকি' : null, badgeTone: 'warn', content: <LedgerView ledger={ledger} orderBase="/admin/orders" /> },
           { key: 'wallet', label: 'ব্যালেন্স', content: (<>{sup && <div className="card"><h2>ব্যালেন্স সমন্বয়</h2><AdjustForm customerId={c.id} /></div>}<WalletView tx={tx} requests={wreq} /></>) },
