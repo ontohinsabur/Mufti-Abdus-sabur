@@ -18,6 +18,11 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("last_sync", 0)
         set(v) = sp.edit().putLong("last_sync", v).apply()
 
+    /** ইনবক্স শেষ কবে পর্যন্ত মিলিয়ে দেখা হয়েছে (0 = এখনো হয়নি) */
+    var lastScan: Long
+        get() = sp.getLong("last_scan", 0)
+        set(v) = sp.edit().putLong("last_scan", v).apply()
+
     var lastInboxId: Long
         get() = sp.getLong("inbox_id", 0)
         set(v) = sp.edit().putLong("inbox_id", v).apply()

@@ -34,12 +34,11 @@ class SmsReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                var any = false
                 grouped.forEach { (from, v) ->
                     val at = if (v.second > 0) v.second else System.currentTimeMillis()
-                    if (SmsProcessor.handle(app, from, v.first.toString(), at)) any = true
+                    SmsProcessor.handle(app, from, v.first.toString(), at)
                 }
-                if (any) SyncWorker.now(app)
+                SyncWorker.now(app) // সিঙ্কের শুরুতে আগের বাদ পড়া SMS-ও মিলিয়ে দেখা হয়
             } catch (_: Exception) {
                 // কোনো অবস্থাতেই অ্যাপ ক্র্যাশ করবে না
             } finally {

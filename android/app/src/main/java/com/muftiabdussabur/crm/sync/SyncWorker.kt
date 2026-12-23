@@ -15,6 +15,8 @@ import com.muftiabdussabur.crm.BuildConfig
 import com.muftiabdussabur.crm.Notifier
 import com.muftiabdussabur.crm.data.AppDb
 import com.muftiabdussabur.crm.data.Prefs
+import com.muftiabdussabur.crm.sms.SmsProcessor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -54,6 +56,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val prefs = Prefs(applicationContext)
         val key = prefs.deviceKey ?: return@withContext Result.success()
         val dao = AppDb.get(applicationContext).txn()
+        // ০) বাদ পড়া SMS ইনবক্স থেকে ধরা; এখানে সমস্যা হলেও বাকি সিঙ্ক চলবে
+        try { SmsProcessor.catchUp(applicationContext) } catch (e: CancellationException) { throw e } catch (_: Exception) {}
         try {
             // ১) লেনদেন পাঠানো (১০০টি করে)
             for (round in 0 until 20) {

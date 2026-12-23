@@ -263,7 +263,7 @@ private fun Screen(onBack: () -> Unit) {
             onDismissRequest = { confirmWipe = false },
             title = { Text("সব মুছে ফেলবেন?") },
             text = { Text("ফোনে জমা সব লেনদেন ও ব্যর্থ SMS-এর তালিকা মুছে যাবে। CRM-এ যা পাঠানো হয়েছে তা থাকবে।") },
-            confirmButton = { TextButton(onClick = { confirmWipe = false; scope.launch(Dispatchers.IO) { db.txn().deleteAll(); db.failure().deleteAll() } }) { Text("মুছুন", color = Bad) } },
+            confirmButton = { TextButton(onClick = { confirmWipe = false; scope.launch(Dispatchers.IO) { db.txn().deleteAll(); db.failure().deleteAll(); prefs.lastScan = System.currentTimeMillis() } }) { Text("মুছুন", color = Bad) } },
             dismissButton = { TextButton(onClick = { confirmWipe = false }) { Text("না") } },
         )
     }

@@ -52,7 +52,27 @@ object SmsProcessor {
     /** ইনবক্সে আগে থেকে থাকা SMS থেকে (শেষ [days] দিনের) লেনদেন আনে */
     suspend fun importInbox(ctx: Context, days: Int = 30): Int {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) return -1
-        val since = System.currentTimeMillis() - days * 86_400_000L
+        val added = scan(ctx, System.currentTimeMillis() - days * 86_400_000L) { false }
+        if (added > 0) SyncWorker.now(ctx)
+        return added
+    }
+
+    /**
+     * ফোন অ্যাপকে ঘুম পাড়িয়ে রাখলে SMS আসার খবর (broadcast) হারিয়ে যেতে পারে। তাই প্রতি সিঙ্কে ইনবক্স
+     * মিলিয়ে বাদ পড়া লেনদেন ধরা হয়। একই TrxID দুবার বসে না। SyncWorker-এর ভেতর থেকে চলে, তাই এখানে সিঙ্ক ডাকা হয় না।
+     */
+    suspend fun catchUp(ctx: Context): Int {
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) return -1
+        val prefs = Prefs(ctx)
+        val now = System.currentTimeMillis()
+        val oldest = now - 30 * 86_400_000L
+        val since = if (prefs.lastScan > 0) maxOf(oldest, minOf(prefs.lastScan, now) - 6 * 3_600_000L) else oldest
+        val added = scan(ctx, since) { it > now - 86_400_000L }
+        prefs.lastScan = now
+        return added
+    }
+
+    private suspend fun scan(ctx: Context, since: Long, notify: (Long) -> Boolean): Int {
         var added = 0
         val cols = arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE)
         ctx.contentResolver.query(
@@ -62,10 +82,10 @@ object SmsProcessor {
                 val addr = c.getString(0)
                 if (Provider.bySender(addr) == null) continue // অন্য কারো SMS পড়া হয় না
                 val body = c.getString(1) ?: continue
-                if (handle(ctx, addr, body, c.getLong(2), notify = false)) added++
+                val at = c.getLong(2)
+                if (handle(ctx, addr, body, at, notify = notify(at))) added++
             }
         }
-        if (added > 0) SyncWorker.now(ctx)
         return added
     }
 }
