@@ -10,6 +10,8 @@ import { waCustomer, waApproved } from '@/lib/waText';
 import { can } from '@/lib/perms';
 import { contactFlags } from '@/lib/contact';
 import { bnNum } from '@/lib/format';
+import Avatar from '@/components/Avatar';
+import { initials, presence } from '@/lib/chatTime';
 
 const TABS = [['pending', 'অপেক্ষমাণ'], ['approved', 'অনুমোদিত'], ['rejected', 'বাতিল'], ['all', 'সবাই']];
 
@@ -38,6 +40,10 @@ export default async function Customers({ searchParams }) {
   const contact = can(profile, 'customers.contact');
   const qs = (o) => '/admin/customers?' + new URLSearchParams(Object.entries({ status, q, tag, ...o }).filter(([, v]) => v)).toString();
   const rows = await rankByOrders(supabase, raw);
+  // অনলাইনের সবুজ বিন্দুর জন্য
+  const ids = (rows || []).map((c) => c.id);
+  const { data: pres } = ids.length ? await supabase.from('presence').select('user_id, last_seen_at').in('user_id', ids) : { data: [] };
+  const seen = Object.fromEntries((pres || []).map((p) => [p.user_id, p.last_seen_at]));
   return (
     <>
       <TopBar profile={profile} active="/admin/customers" />
@@ -50,10 +56,11 @@ export default async function Customers({ searchParams }) {
           {(rows || []).length === 0 && <p className="muted">এই তালিকায় কেউ নেই।</p>}
           {(rows || []).map((c) => (
             <div className="row cust-row" key={c.id}>
+              <Link href={`/admin/customers/${c.id}`} className="cust-av-l" aria-hidden="true" tabIndex={-1}><Avatar src={c.avatar_url} text={initials(c.full_name || c.email || '?')} className={`chat-av cust-av ${presence(seen[c.id]).online ? 'on' : ''}`} /></Link>
               <Link href={`/admin/customers/${c.id}`} className="cust-main">
-                <b>{c.full_name || '(নাম নেই)'}</b><VerifiedBadge profile={c} /> <StatusBadge status={c.status} />
-                <div className="muted">{c.email}{c.phone ? ` · ${c.phone}` : ''} · অর্ডার: {(c.order_count || 0).toLocaleString('bn-BD')} · পেজ: {(c.facebook_pages?.[0]?.count || 0).toLocaleString('bn-BD')}</div>
-                <div className="muted">যোগ দিয়েছেন: {new Date(c.created_at).toLocaleDateString('bn-BD')}</div>
+                <span className="cust-name"><b>{c.full_name || '(নাম নেই)'}</b><VerifiedBadge profile={c} /> <StatusBadge status={c.status} /></span>
+                <div className="muted cust-contact">{c.email}{c.phone ? ` · ${c.phone}` : ''}</div>
+                <div className="muted cust-meta">অর্ডার: {(c.order_count || 0).toLocaleString('bn-BD')} · পেজ: {(c.facebook_pages?.[0]?.count || 0).toLocaleString('bn-BD')} · যোগ: {new Date(c.created_at).toLocaleDateString('bn-BD')}</div>
                 {contactFlags(c).length > 0 && <div className="tagrow">{contactFlags(c).map((f) => <span key={f} className="tag warn">⚠ {f}</span>)}</div>}
                 {(c.tags || []).length > 0 && <div className="tagrow">{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
               </Link>

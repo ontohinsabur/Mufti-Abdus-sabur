@@ -2198,3 +2198,12 @@ main.wrap.pp > * + * { margin-top: 0; }
 .has-img { padding: 0 !important; background: var(--card) !important; }
 .has-img > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
 .chat-av-link { display: inline-flex; flex: none; border-radius: 50%; }
+
+/* গ্রাহক তালিকা: বাম পাশে ছবি (ক) */
+.cust-row { align-items: flex-start; }
+.cust-av-l { flex: none; align-self: flex-start; display: inline-flex; border-radius: 50%; margin-top: 2px; }
+.cust-av { width: 52px; height: 52px; font-size: 1.1rem; }
+.cust-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cust-contact { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
+.cust-meta { font-size: .82rem; }
+.cust-row > .wa-mini, .cust-row > .cust-go { align-self: center; }
