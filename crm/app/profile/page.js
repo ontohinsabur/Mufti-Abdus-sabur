@@ -1,4 +1,5 @@
 import { isStaff } from '@/lib/perms';
+import Avatar from '@/components/Avatar';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
@@ -50,7 +51,7 @@ export default async function Profile({ searchParams }) {
         {/* ── profile card ── */}
         <section className="card pf-head">
           <div className="pf-top">
-            <div className="pf-av" aria-hidden="true">{initial}</div>
+            <Avatar src={profile.avatar_url} text={initial} className="pf-av" />
             <div className="pf-who">
               <h1>{profile.full_name || 'নাম যোগ করুন'} <VerifiedBadge profile={profile} size={20} /></h1>
               <small>{isAdmin ? 'অ্যাডমিন' : 'কাস্টমার'} · সদস্য {day(profile.created_at)} থেকে</small>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import { chatListTime, initials, presence } from '@/lib/chatTime';
 
@@ -17,7 +18,7 @@ export default function ChatList({ tickets, me, admin, base, empty = 'এখন�
         const preview = (mine ? 'আপনি: ' : '') + (t.last_message || '');
         return (
           <Link key={t.id} href={`${base}/${t.id}`} className={`chat-row ${unread ? 'unread' : ''}`}>
-            <span className={`chat-av ${admin ? '' : 'brand'} ${presence(admin ? seen[t.customer_id] : adminSeen).online ? 'on' : ''}`}>{admin ? initials(title) : 'm'}</span>
+            <Avatar src={admin ? c?.avatar_url : null} text={admin ? initials(title) : 'm'} className={`chat-av ${admin ? '' : 'brand'} ${presence(admin ? seen[t.customer_id] : adminSeen).online ? 'on' : ''}`} />
             <span className="chat-main">
               <span className="chat-top">
                 <b>{title}{admin && <VerifiedBadge profile={c} size={14} />}</b>

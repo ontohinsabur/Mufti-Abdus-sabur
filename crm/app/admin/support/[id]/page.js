@@ -1,4 +1,5 @@
 import WaIcon from '@/components/WaIcon';
+import Avatar from '@/components/Avatar';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
@@ -16,7 +17,7 @@ export default async function AdminTicket({ params, searchParams }) {
   const { supabase, user, profile } = await requireAdmin('support');
   const { id } = await params;
   const pre = ((await searchParams) || {}).o || '';
-  const { data: t } = await supabase.from('support_tickets').select('*, profiles(id, full_name, email, phone, whatsapp, status, role)').eq('id', id).maybeSingle();
+  const { data: t } = await supabase.from('support_tickets').select('*, profiles(id, full_name, email, phone, whatsapp, status, role, avatar_url)').eq('id', id).maybeSingle();
   if (!t) notFound();
   await Promise.all([
     supabase.rpc('support_mark_read', { p_ticket: t.id }),
@@ -39,7 +40,7 @@ export default async function AdminTicket({ params, searchParams }) {
       <main className="chat-page">
         <header className="chat-head">
           <Link href="/admin/support" className="chat-back" aria-label="ফিরে যান">‹</Link>
-          <Link href={`/admin/customers/${c.id}`} className={`chat-av ${st.online ? 'on' : 'off'}`}>{initials(name)}</Link>
+          <Link href={`/admin/customers/${c.id}`} className="chat-av-link"><Avatar src={c.avatar_url} text={initials(name)} className={`chat-av ${st.online ? 'on' : 'off'}`} /></Link>
           <div className="chat-who">
             <Link href={`/admin/customers/${c.id}`}><b>{name}<VerifiedBadge profile={c} size={14} /></b></Link>
             <small className={st.online ? 'is-on' : ''}>{st.text}</small>

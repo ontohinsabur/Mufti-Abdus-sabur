@@ -7,7 +7,7 @@ export default async function AdminSupport({ searchParams }) {
   const { supabase, user, profile } = await requireAdmin('support');
   const sp = (await searchParams) || {}; const st = sp.status === 'closed' ? 'closed' : 'open';
   const q = (sp.q || '').trim().toLowerCase();
-  const { data } = await supabase.from('support_tickets').select('*, profiles(full_name, email, phone, status, role)').eq('status', st).order('last_message_at', { ascending: false });
+  const { data } = await supabase.from('support_tickets').select('*, profiles(full_name, email, phone, status, role, avatar_url)').eq('status', st).order('last_message_at', { ascending: false });
   const ids = [...new Set((data || []).map((t) => t.customer_id))];
   const { data: pres } = ids.length ? await supabase.from('presence').select('user_id, last_seen_at').in('user_id', ids) : { data: [] };
   const seen = Object.fromEntries((pres || []).map((p) => [p.user_id, p.last_seen_at]));

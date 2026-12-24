@@ -1,4 +1,5 @@
 import WaIcon from '@/components/WaIcon';
+import Avatar from '@/components/Avatar';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
@@ -85,7 +86,7 @@ export default async function Customer({ params, searchParams }) {
             <small>যোগ দিয়েছেন {joined}</small>
           </div>
           <div className="cph-main">
-            <span className={`chat-av cph-av ${st.online ? 'on' : 'off'}`}>{initials(name)}</span>
+            <Avatar src={c.avatar_url} text={initials(name)} className={`chat-av cph-av ${st.online ? 'on' : 'off'}`} />
             <div className="cph-info">
               <h1>{name}<VerifiedBadge profile={c} size={20} /></h1>
               <div className="od-pills"><em className={`cph-st ${stTone}`}>● {stLabel}</em>{c.pay_later_enabled && <em className="due">Pay Later</em>}</div>

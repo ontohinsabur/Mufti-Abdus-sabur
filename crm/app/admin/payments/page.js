@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { requireAdmin } from '@/lib/admin';
 import { rankByOrders } from '@/lib/rankCustomers';
 import TopBar from '@/components/TopBar';
@@ -46,7 +47,7 @@ export default async function AdminPayments({ searchParams }) {
   const dayStart = new Date(dKey(now) + 'T00:00:00+06:00').toISOString();
   const monthStart = new Date(dKey(now).slice(0, 8) + '01T00:00:00+06:00').toISOString();
   const [{ data: custRaw }, { data: subs }, due, { data: monthPays }] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, email, phone, whatsapp').eq('role', 'customer').order('full_name'),
+    supabase.from('profiles').select('id, full_name, email, phone, whatsapp, avatar_url').eq('role', 'customer').order('full_name'),
     supabase.from('payments').select('*, payment_allocations(amount, orders(id, order_no))').eq('status', 'submitted').order('created_at', { ascending: false }),
     dueOrders(supabase, null),
     supabase.from('payments').select('amount, verified_at, created_at').eq('status', 'verified').gte('verified_at', monthStart),
@@ -134,7 +135,7 @@ export default async function AdminPayments({ searchParams }) {
             return (
               <article key={id} className="pv-card">
                 <div className="pv-top">
-                  <span className="pd-av">{initials(c.full_name || c.email || '?')}</span>
+                  <Avatar src={c.avatar_url} text={initials(c.full_name || c.email || '?')} className="pd-av" />
                   <Link href={`/admin/customers/${id}`} className="pv-amt"><b className="pd-name">{c.full_name || c.email}</b><small>{bnNum(b.orders.length)}টি অর্ডারে বাকি</small></Link>
                   <b className="pd-amt">{tk(b.total)}</b>
                 </div>
