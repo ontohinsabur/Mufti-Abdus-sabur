@@ -1507,6 +1507,9 @@ html.dark .mt-bkash, [data-theme=dark] .mt-bkash { color: #f472b6; } html.dark .
 .pv-bad { border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent); background: var(--bad-bg); color: var(--bad); }
 .pv-ok:disabled, .pv-bad:disabled { opacity: .6; }
 .pv-wa { width: 46px; min-height: 46px; border-radius: 12px; border: 1px solid rgba(22,163,74,.35); background: var(--ok-bg); display: grid; place-items: center; }
+.pv-short { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-bg); color: var(--text); border-radius: 12px; padding: 10px 12px; }
+.pv-short p { margin: 0 0 8px; font-size: .9rem; } .pv-short > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.pv-short button { flex: 1 1 130px; min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .pv-note summary { cursor: pointer; font-size: .78rem; color: var(--muted); }
 .pv-note input { margin-top: 6px; }
 .pd-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bad-bg); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }

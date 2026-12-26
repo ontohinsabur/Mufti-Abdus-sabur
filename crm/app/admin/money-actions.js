@@ -1,4 +1,5 @@
 'use server';
+import { smsMatches, INCOMING } from '@/lib/sms';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin';
 import { isSuper } from '@/lib/perms';
@@ -9,9 +10,20 @@ const touch = () => revalidatePath('/', 'layout');
 
 export async function reviewPayment(_, form) {
   const { supabase } = await requireAdmin('pay.verify');
-  const { error } = await supabase.rpc('review_payment', { p_payment: form.get('id'), p_ok: form.get('ok') === '1', p_note: form.get('note') || null });
-  if (error) return { err: clean(error) };
-  touch(); return { ok: form.get('ok') === '1' ? 'পেমেন্ট যাচাই হয়েছে।' : 'পেমেন্ট বাতিল করা হয়েছে।' };
+  const v = form.get('ok'), id = form.get('id'), note = form.get('note')?.toString() || '';
+  if (v === 'back') return { note };
+  // SMS-এ টাকা কম এসে থাকলে আগে জিজ্ঞেস করে, 'force' এলে তবেই যাচাই
+  if (v === '1') {
+    const { data: p } = await supabase.from('payments').select('id, trx_id, method, amount').eq('id', id).maybeSingle();
+    const sms = p && (await smsMatches(supabase, [p]))[p.id]?.sms;
+    if (sms && sms.provider === p.method && INCOMING.includes(sms.txn_type) && Math.trunc(Number(sms.amount)) < Math.trunc(Number(p.amount))) {
+      return { note, short: { got: Number(sms.amount), want: Number(p.amount) } };
+    }
+  }
+  const ok = v === '1' || v === 'force';
+  const { error } = await supabase.rpc('review_payment', { p_payment: id, p_ok: ok, p_note: note || null });
+  if (error) return { err: clean(error), note };
+  touch(); return { ok: ok ? 'পেমেন্ট যাচাই হয়েছে।' : 'পেমেন্ট বাতিল করা হয়েছে।' };
 }
 
 export async function processWithdraw(_, form) {

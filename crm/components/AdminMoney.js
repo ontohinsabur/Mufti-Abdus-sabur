@@ -1,7 +1,7 @@
 'use client';
 import { useActionState } from 'react';
 import { reviewPayment, processWithdraw, walletAdjust, savePayLater, settleUnused, savePaymentSettings } from '@/app/admin/money-actions';
-import { usd } from '@/lib/format';
+import { usd, bnNum } from '@/lib/format';
 
 const Msg = ({ s }) => (s?.err ? <div className="alert err">{s.err}</div> : s?.ok ? <div className="alert ok">{s.ok}</div> : null);
 
@@ -29,7 +29,13 @@ export function ReviewBig({ id, children }) {
         <button className="pv-bad" name="ok" value="0" disabled={busy}>✕ বাতিল</button>
         {children}
       </div>
-      <details className="pv-note"><summary>নোট যোগ করুন</summary><input name="note" placeholder="নোট (ঐচ্ছিক) — বাতিলের কারণ লিখলে কাস্টমার দেখবেন" /></details>
+      {s?.short && (
+        <div className="pv-short" role="alert">
+          <p>SMS-এ এসেছে <b>৳{bnNum(s.short.got)}</b>, পেমেন্টে লেখা <b>৳{bnNum(s.short.want)}</b>। <b>৳{bnNum(s.short.want - s.short.got)}</b> কম এসেছে, তবু পুরো পরিশোধিত ধরবেন?</p>
+          <div><button name="ok" value="force" disabled={busy}>হ্যাঁ, পুরো পরিশোধিত</button><button name="ok" value="back" disabled={busy}>না, ফিরে যান</button></div>
+        </div>
+      )}
+      <details className="pv-note"><summary>নোট যোগ করুন</summary><input name="note" defaultValue={s?.note || ''} placeholder="নোট (ঐচ্ছিক) — বাতিলের কারণ লিখলে কাস্টমার দেখবেন" /></details>
       <Msg s={s} />
     </form>
   );

@@ -1,10 +1,39 @@
 'use client';
-import { useActionState, useMemo, useState } from 'react';
+import { startTransition, useActionState, useMemo, useState } from 'react';
 import { payOrders, payWithWallet, requestWithdraw } from '@/app/payments/actions';
 import PayMethod from '@/components/PayMethod';
-import { bnNum } from '@/lib/format';
+import { bnNum, parseTk } from '@/lib/format';
 
 const Msg = ({ s }) => (s?.err ? <div className="alert err">{s.err}</div> : s?.ok ? <div className="alert ok">{s.ok}</div> : null);
+
+// কাস্টমার কত টাকা পাঠিয়েছেন: বাছাই করা মোটের চেয়ে কম হলে জমা আটকায় (পয়সা ধরা হয় না)
+function useSent(total, count) {
+  const [sent, setSent] = useState('');
+  const [show, setShow] = useState(false);
+  const v = parseTk(sent);
+  const err = !v ? 'কত টাকা পাঠিয়েছেন সেটা লিখুন।'
+    : Math.trunc(v) < Math.trunc(total)
+      ? `আপনি ৳${bnNum(total)}-এর অর্ডার বেছেছেন, কিন্তু পাঠিয়েছেন ৳${bnNum(v)}। ${count > 1 ? 'কিছু অর্ডারের টিক তুলে দিন, যাতে মোট টাকা পাঠানো টাকার সমান বা কম হয়।' : 'পুরো টাকা ছাড়া জমা দেওয়া যাবে না।'}`
+      : '';
+  const extra = v ? Math.trunc(v) - Math.trunc(total) : 0;
+  const field = (
+    <div>
+      <label htmlFor="pay-sent">কত টাকা পাঠিয়েছেন</label>
+      <input id="pay-sent" name="sent" inputMode="decimal" autoComplete="off" placeholder="যেমন: ১৫০০" value={sent}
+        onChange={(e) => setSent(e.target.value)} onBlur={() => sent && setShow(true)} aria-invalid={show && !!err} />
+      {show && err ? <div className="alert err" role="alert" style={{ margin: '8px 0 0' }}>{err}</div>
+        : !err && extra >= 1 ? <small className="muted">বাড়তি ৳{bnNum(extra)} SMS-এ মিললে আপনার ব্যালেন্সে জমা হবে।</small> : null}
+    </div>
+  );
+  return { field, err, setShow };
+}
+// ফর্ম জমা: ভুল থাকলে আটকায়; সার্ভারের ত্রুটিতে লেখা তথ্য মুছে যায় না
+const submitWith = (act, sent) => (e) => {
+  e.preventDefault();
+  if (sent?.err) { sent.setShow(true); document.getElementById('pay-sent')?.focus(); return; }
+  const fd = new FormData(e.currentTarget);
+  startTransition(() => act(fd));
+};
 
 // due orders with checkboxes -> one payment ("একসাথে পেমেন্ট"); also used for a single order
 // কাস্টমারের পেমেন্ট পাতার ৩ ধাপের ফর্ম
@@ -13,9 +42,10 @@ export function PaySteps({ orders, pay }) {
   const [sel, setSel] = useState(() => new Set(orders.map((o) => o.id)));
   const total = useMemo(() => orders.filter((o) => sel.has(o.id)).reduce((a, o) => a + o.remaining, 0), [sel, orders]);
   const toggle = (id) => { const x = new Set(sel); x.has(id) ? x.delete(id) : x.add(id); setSel(x); };
+  const sent = useSent(total, sel.size);
   if (s?.ok) return <div className="ps-done"><b>✓</b><h2>পেমেন্ট জমা হয়েছে</h2><p>{s.ok}</p><a href="/payments" className="btn">ঠিক আছে</a></div>;
   return (
-    <form action={act} className="ps">
+    <form onSubmit={submitWith(act, sent)} className="ps">
       <section className="ps-step">
         <h2><span>১</span>কোন অর্ডারের টাকা দেবেন</h2>
         {orders.map((o) => (
@@ -31,6 +61,7 @@ export function PaySteps({ orders, pay }) {
       <section className="ps-step">
         <h2><span>২</span>টাকা পাঠান ও তথ্য দিন</h2>
         <PayMethod pay={pay} noLabel />
+        {sent.field}
       </section>
       <section className="ps-step ps-last">
         <h2><span>৩</span>জমা দিন</h2>
@@ -47,10 +78,11 @@ export function PayTogether({ orders, pay, admin, single }) {
   const [s, act, busy] = useActionState(payOrders, null);
   const [sel, setSel] = useState(() => new Set(orders.map((o) => o.id)));
   const total = useMemo(() => orders.filter((o) => sel.has(o.id)).reduce((a, o) => a + o.remaining, 0), [sel, orders]);
+  const sent = useSent(total, single ? 1 : sel.size);
   if (!orders.length) return <p className="muted">পরিশোধের মতো কোনো বকেয়া নেই। 🎉</p>;
   const toggle = (id) => { const x = new Set(sel); x.has(id) ? x.delete(id) : x.add(id); setSel(x); };
   return (
-    <form action={act}>
+    <form onSubmit={submitWith(act, admin ? null : sent)}>
       <Msg s={s} />
       {!single && (
         <div className="list" style={{ marginBottom: 12 }}>
@@ -69,6 +101,7 @@ export function PayTogether({ orders, pay, admin, single }) {
       <div className="price-box" style={{ marginTop: 0 }}>{single ? 'পরিশোধ বাকি' : 'নির্বাচিত মোট'}: <b>৳{bnNum(total)}</b></div>
       {admin && <><label>কত টাকা পেয়েছেন? <span className="muted">(ফাঁকা রাখলে পুরো টাকা)</span></label><input name="amount" inputMode="decimal" /></>}
       <PayMethod pay={pay} admin={admin} />
+      {!admin && sent.field}
       <label>নোট <span className="muted">(ঐচ্ছিক)</span></label><input name="note" />
       <button className="btn block" disabled={busy || sel.size === 0}>{busy ? 'জমা হচ্ছে…' : admin ? 'পেমেন্ট রেকর্ড করুন' : 'পেমেন্ট জমা দিন'}</button>
     </form>

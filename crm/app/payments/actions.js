@@ -2,6 +2,7 @@
 import { isStaff } from '@/lib/perms';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/supabase/server';
+import { parseTk } from '@/lib/format';
 
 const clean = (e) => e.message.replace(/^.*?ERROR:\s*/, '');
 const n = (v) => { const s = (v ?? '').toString().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim(); return s === '' ? null : Number(s); };
@@ -11,10 +12,13 @@ export async function payOrders(_, form) {
   const { supabase, user, profile } = await getSession();
   if (!user) return { err: 'আবার লগইন করুন।' };
   const ids = form.getAll('order_id').map(String).filter(Boolean);
+  // কাস্টমার কত টাকা পাঠিয়েছেন সেটা লিখতেই হবে; বিলের চেয়ে কম হলে submit_payment জমা নেয় না
+  const sent = isStaff(profile) ? n(form.get('amount')) : parseTk(form.get('sent'));
+  if (!isStaff(profile) && !sent) return { err: 'কত টাকা পাঠিয়েছেন সেটা লিখুন।' };
   const { data, error } = await supabase.rpc('submit_payment', {
     p_orders: ids, p_method: form.get('method')?.toString(), p_sender: form.get('sender')?.toString() || null,
     p_trx: form.get('trx')?.toString() || null, p_note: form.get('note')?.toString() || null,
-    p_amount: isStaff(profile) ? n(form.get('amount')) : null,
+    p_amount: sent,
   });
   if (error) return { err: clean(error) };
   touch();
