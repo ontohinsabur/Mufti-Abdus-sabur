@@ -44,7 +44,7 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
 
   const todayOrders = rows.filter((r) => r.kind === 'order' && dayKey(r.at) === today).reverse();
   const todayPays = [
-    ...rows.filter((r) => r.kind === 'pay' && dayKey(r.at) === today).map((r) => ({ ...r, ok: true })),
+    ...rows.filter((r) => r.kind === 'pay' && dayKey(r.at) === today).map((r) => ({ ...r, credit: r.sent, ok: true })),
     ...pending.filter((p) => dayKey(p.created_at) === today).map((p) => ({ at: p.created_at, credit: Number(p.amount), method: p.method, trx: p.trx_id, ok: false })),
   ].sort((a, b) => new Date(b.at) - new Date(a.at));
   const totalBill = rows.reduce((a, r) => a + r.debit, 0);
@@ -160,7 +160,7 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
               <span className={'lg-dot ' + (r.kind === 'order' ? 'bill' : 'pay')} aria-hidden="true" />
               <span className="lg-mid">
                 <b>{r.kind === 'order' ? (r.service || r.ref) + ' — বিল' : (r.method || 'পেমেন্ট') + ' পেমেন্ট'}</b>
-                <small>{when(r.at, today)} · {r.ref}{r.status === 'off' ? ' (অফ)' : ''}{r.held > 0.009 ? ` · হিসাব বাকি ${tk(r.held)}` : ''}</small>
+                <small>{when(r.at, today)} · {r.ref}{r.status === 'off' ? ' (অফ)' : ''}{r.held > 0.009 ? ` · হিসাব বাকি ${tk(r.held)}` : ''}{r.kind === 'pay' && r.sent - r.credit > 0.009 ? ` · পেমেন্ট ${tk(r.sent)}` : ''}</small>
               </span>
               <span className="lg-end">
                 <b className={r.kind === 'order' ? '' : 'g'}>{r.kind === 'order' ? '+' + tk(r.debit) : '−' + tk(r.credit)}</b>
@@ -176,7 +176,7 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
           <button type="button" className="lg-more noprint" onClick={() => setShowAll(!showAll)}>{showAll ? 'কম দেখুন' : `আরও দেখুন (${bnNum(entries.length - 12)}টি)`}</button>
         )}
       </div>
-      <p className="lg-note">+ মানে বিল যোগ হয়েছে, − মানে পরিশোধ। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়।</p>
+      <p className="lg-note">+ মানে বিল যোগ হয়েছে, − মানে পরিশোধ। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়। পেমেন্টের যেটুকু অর্ডারের বিলে বসেছে, পরিশোধে শুধু সেটুকু ধরা হয়।</p>
     </div>
   );
 }

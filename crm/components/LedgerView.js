@@ -28,15 +28,15 @@ export default function LedgerView({ ledger, orderBase }) {
             {[...rows].reverse().map((r, i) => (
               <tr key={i}>
                 <td className="muted" style={{ whiteSpace: 'nowrap' }}>{bnDate(r.at)}</td>
-                <td>{r.kind === 'order' && orderBase ? <Link href={`${orderBase}/${r.id}`}>{r.ref}</Link> : <b>{r.ref}</b>}<div className="muted">{r.text}{r.held > 0.009 ? ` · হিসাব মেলানো বাকি ৳${bnNum(r.held)}` : ''}</div></td>
+                <td>{r.kind === 'order' && orderBase ? <Link href={`${orderBase}/${r.id}`}>{r.ref}</Link> : <b>{r.ref}</b>}<div className="muted">{r.text}{r.held > 0.009 ? ` · হিসাব মেলানো বাকি ৳${bnNum(r.held)}` : ''}{r.kind === 'pay' && r.sent - r.credit > 0.009 ? ` · পেমেন্ট ৳${bnNum(r.sent)}, বিলে বসেছে ৳${bnNum(r.credit)}` : ''}</div></td>
                 <td>{r.debit ? `৳${bnNum(r.debit)}` : ''}</td>
-                <td style={{ color: 'var(--ok)' }}>{r.credit ? `৳${bnNum(r.credit)}` : ''}</td>
+                <td style={{ color: 'var(--ok)' }}>{r.kind === 'pay' ? `৳${bnNum(r.credit)}` : ''}</td>
                 <td><b>{r.balance < 0 ? '-' : ''}৳{bnNum(Math.abs(r.balance))}</b></td>
               </tr>
             ))}
           </tbody></table></div>
         )}
-        <p className="muted">ব্যালেন্স = মোট বিল − মোট পরিশোধ। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়।</p>
+        <p className="muted">ব্যালেন্স = মোট বিল − মোট পরিশোধ। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়। পেমেন্টের যেটুকু অর্ডারের বিলে বসেছে, পরিশোধে শুধু সেটুকু ধরা হয়।</p>
       </div>
     </>
   );
