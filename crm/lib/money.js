@@ -1,6 +1,6 @@
 // orders the customer still has to pay (off & cancelled are not counted; money waiting for verification is not "due")
 export async function dueOrders(supabase, customerId) {
-  let q = supabase.from('orders').select('id, order_no, service_name, page_name, total_bdt, paid_amount, pay_later, due_date, status, created_at, customer_id')
+  let q = supabase.from('orders').select('id, order_no, service_name, page_name, budget_usd, spent_usd, total_bdt, paid_amount, pay_later, due_date, status, created_at, customer_id')
     .not('status', 'in', '(off,cancelled)').not('total_bdt', 'is', null).neq('payment_status', 'paid').order('created_at');
   if (customerId) q = q.eq('customer_id', customerId);
   const { data: orders } = await q;
