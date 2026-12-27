@@ -52,10 +52,12 @@ export function waPayment(p, c = {}) {
 }
 
 // বকেয়া রিমাইন্ডার — প্রতি অর্ডার আলাদা লাইনে: নম্বর · পেজের নাম · ডলার (খরচের হিসাব থাকলে আসল খরচ, নাহলে বাজেট) · বাকি টাকা
+// পেজের নামের প্রথম ৩ শব্দ, শেষের ... বা চিহ্ন বাদ
+const shortPage = (s) => (s || '').trim().split(/\s+/).slice(0, 3).join(' ').replace(/[\s.…,|·–-]+$/, '');
 const dueLine = (o) => {
   const u = Number(o.spent_usd ?? o.budget_usd);
   const left = o.remaining ?? Number(o.total_bdt || 0) - Number(o.paid_amount || 0);
-  return [`#${o.order_no}`, (o.page_name || '').trim(), u > 0 && `$${+u.toFixed(2)}`, tk(left)].filter(Boolean).join(' · ');
+  return [`#${o.order_no}`, shortPage(o.page_name), u > 0 && `$${+u.toFixed(2)}`, tk(left)].filter(Boolean).join(' · ');
 };
 export function waDue(c = {}, { amount, orders = [], dueDate } = {}) {
   const late = dueDate && new Date(dueDate) < new Date();
