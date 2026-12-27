@@ -44,3 +44,19 @@ export async function archivePage(form) {
   await supabase.from('facebook_pages').update({ archived: true }).eq('id', form.get('id'));
   revalidatePath('/profile');
 }
+
+// Telegram নোটিফিকেশন: নিজের অ্যাকাউন্টের জন্য একবারের লিংক, আর বন্ধ করা
+export async function telegramLink() {
+  const { supabase, user } = await getSession();
+  if (!user) return { err: 'আবার লগইন করুন।' };
+  const { data, error } = await supabase.rpc('tg_link_start');
+  return error ? { err: error.message } : { url: data };
+}
+export async function telegramUnlink() {
+  const { supabase, user } = await getSession();
+  if (!user) return { err: 'আবার লগইন করুন।' };
+  const { error } = await supabase.rpc('tg_unlink');
+  if (error) return { err: 'বন্ধ করা যায়নি: ' + error.message };
+  revalidatePath('/profile'); revalidatePath('/notifications');
+  return { ok: true };
+}

@@ -8,6 +8,7 @@ import StatusBadge from '@/components/StatusBadge';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import CopyButton from '@/components/CopyButton';
 import Icon from '@/components/Icon';
+import TelegramCard from '@/components/TelegramCard';
 import { STATUS, bnNum, bnDate, usd } from '@/lib/format';
 import { ProfileForm, AddPageForm } from './forms';
 import { archivePage } from './actions';
@@ -22,12 +23,13 @@ export default async function Profile({ searchParams }) {
   const edit = sp.edit === '1';
   const isAdmin = isStaff(profile);
 
-  const [{ data: pages }, { data: orders }, { data: sum }, { data: accessSet }, { data: pays }] = await Promise.all([
+  const [{ data: pages }, { data: orders }, { data: sum }, { data: accessSet }, { data: pays }, { data: tg }] = await Promise.all([
     supabase.from('facebook_pages').select('*').eq('customer_id', user.id).eq('archived', false).order('created_at'),
     isAdmin ? { data: [] } : supabase.from('orders').select('id, order_no, service_name, page_name, status, payment_status, total_bdt, paid_amount, budget_usd, spent_usd, created_at').eq('customer_id', user.id).order('created_at', { ascending: false }),
     isAdmin ? { data: null } : supabase.rpc('customer_summary').single(),
     supabase.from('settings').select('value').eq('key', 'access_id').maybeSingle(),
     isAdmin ? { data: [] } : supabase.from('payments').select('amount, status, method').eq('customer_id', user.id),
+    isAdmin ? { data: null } : supabase.rpc('tg_link_status'),
   ]);
 
   const list = orders || [];
@@ -147,6 +149,8 @@ export default async function Profile({ searchParams }) {
             <details className="pf-add"><summary>+ নতুন পেজ যোগ করুন</summary><AddPageForm /></details>
           </section>
         )}
+
+        {!isAdmin && <TelegramCard status={tg} />}
 
         {/* ── shortcuts ── */}
         <section className="pf-links">
