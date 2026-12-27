@@ -51,15 +51,19 @@ export function waPayment(p, c = {}) {
   return join([hi(c), '', lead, `💳 ${m}`, ords && `📦 অর্ডার: ${ords}`, p.status === 'verified' && `🧾 হিসাব দেখুন: ${SITE_URL}/ledger`, '', SIGN]);
 }
 
-// বকেয়া রিমাইন্ডার — অর্ডার নম্বরের পাশে ডলার (কম খরচে শেষ হলে আসল খরচ, নাহলে বাজেট)
-const usdOf = (o) => { const u = Number(o.spent_usd ?? o.budget_usd); return u > 0 ? `: $${+u.toFixed(2)}` : ''; };
+// বকেয়া রিমাইন্ডার — প্রতি অর্ডার আলাদা লাইনে: নম্বর · ডলার (খরচের হিসাব থাকলে আসল খরচ, নাহলে বাজেট) · বাকি টাকা
+const dueLine = (o) => {
+  const u = Number(o.spent_usd ?? o.budget_usd);
+  const left = o.remaining ?? Number(o.total_bdt || 0) - Number(o.paid_amount || 0);
+  return [`#${o.order_no}`, u > 0 && `$${+u.toFixed(2)}`, tk(left)].filter(Boolean).join(' · ');
+};
 export function waDue(c = {}, { amount, orders = [], dueDate } = {}) {
   const late = dueDate && new Date(dueDate) < new Date();
   const n = orders.length;
   return join([hi(c), '',
-    `আপনার ${n ? `${n}টি অর্ডারে (${orders.map((o) => `#${o.order_no}${usdOf(o)}`).join(', ')}) ` : ''}মোট *${tk(amount)}* বাকি আছে${dueDate ? (late ? `, যার শেষ তারিখ (${day(dueDate)}) পেরিয়ে গেছে` : ` (শেষ তারিখ ${day(dueDate)})`) : ''}।`,
-    late ? 'অনুগ্রহ করে আজকের মধ্যে বাকি টাকা পরিশোধ করুন।' : 'অনুগ্রহ করে দ্রুত বাকি টাকা পরিশোধ করুন।',
-    'একসাথে পরিশোধ করতে পারবেন এখান থেকে:', `${SITE_URL}/payments`, '', SIGN]);
+    ...(n ? [`আপনার ${n}টি অর্ডারের পেমেন্ট বাকি আছে:`, '', ...orders.map(dueLine), '', `মোট বাকি: *${tk(amount)}*`] : [`আপনার মোট *${tk(amount)}* বাকি আছে।`]),
+    dueDate && `শেষ তারিখ: ${day(dueDate)}${late ? ' (পেরিয়ে গেছে)' : ''}`, '',
+    late ? 'অনুগ্রহ করে আজকের মধ্যে পরিশোধ করুন:' : 'অনুগ্রহ করে দ্রুত পরিশোধ করুন:', `${SITE_URL}/payments`, '', SIGN]);
 }
 
 // কাস্টমার প্রোফাইল থেকে — বকেয়া থাকলে সেটা, না থাকলে সাধারণ শুভেচ্ছা
