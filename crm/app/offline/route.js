@@ -4,9 +4,9 @@ export const dynamic = 'force-static';
 const HTML = `<!doctype html>
 <html lang="bn" data-theme="dark">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1220">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0f1c">
 <title>ইন্টারনেট সংযোগ নেই</title>
-<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;if(t==='light')document.querySelector('meta[name=theme-color]').content='#f4f6fb'}catch(e){}</script>
 <style>
 @font-face{font-family:SolaimanLipi;src:url(/fonts/SolaimanLipi.woff2) format('woff2');font-display:swap}
 :root{--bg:#f4f6fb;--card:#fff;--text:#0b1220;--muted:#5b6678;--line:#e3e8f0}

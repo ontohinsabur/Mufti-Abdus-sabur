@@ -1,6 +1,7 @@
 import './globals.css';
 import { Suspense } from 'react';
 import Splash, { splashScript } from '../components/Splash';
+import { themeScript } from '../lib/themeColor';
 import NavProgress from '../components/NavProgress';
 import AppLife from '../components/AppLife';
 
@@ -10,7 +11,8 @@ export const metadata = {
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
 };
-export const viewport = { themeColor: '#0B1220', width: 'device-width', initialScale: 1 };
+// উপরের বারের রং (theme-color) lib/themeColor.js থিম দেখে বসায়
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function RootLayout({ children }) {
   return (
@@ -18,7 +20,7 @@ export default function RootLayout({ children }) {
       <head>
         {/* Bangla font from this site: starts downloading with the page */}
         <link rel="preload" href="/fonts/SolaimanLipi.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: splashScript }} />
       </head>
       <body>

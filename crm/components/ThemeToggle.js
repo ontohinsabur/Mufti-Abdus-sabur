@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
+import { setBarColor } from '@/lib/themeColor';
 
 export default function ThemeToggle() {
   const [t, setT] = useState(null);
@@ -8,6 +9,7 @@ export default function ThemeToggle() {
   function flip() {
     const n = t === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = n;
+    setBarColor(n);
     try { localStorage.setItem('theme', n); } catch {}
     setT(n);
   }
