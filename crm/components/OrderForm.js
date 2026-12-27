@@ -7,6 +7,7 @@ import { CustomerPicker } from '@/components/OrderPickers';
 import { FbEmbed } from '@/components/OrderBits';
 import { SVC, GOALS, WEBSITE_ORDER, linkKind, splitNote } from '@/lib/orderExtras';
 import { WHATSAPP } from '@/lib/config';
+import { useOrderDraft, DraftBar } from '@/components/OrderDraft';
 
 const NEW = '__new__';
 const FRESH_MS = 3 * 86400000;
@@ -84,7 +85,7 @@ function Sec({ n, title, sub, children }) {
   );
 }
 
-export default function OrderForm({ services, pages, rates, access, pay, summary, summaries = {}, posts = {}, notes = {}, initial = {}, admin = false, customers = [], customerId }) {
+export default function OrderForm({ services, pages, rates, access, pay, summary, summaries = {}, posts = {}, notes = {}, initial = {}, admin = false, customers = [], customerId, draftUser, offerDraft = true }) {
   const [state, act, busy] = useActionState(placeOrder, null);
   const topRef = useRef(null);
   const [cust, setCust] = useState(initial.customer_id || customerId || '');
@@ -111,6 +112,8 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const [payNow, setPayNow] = useState(false);
   const [tab, setTab] = useState('order');
   const [tried, setTried] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const keepPage = useRef({ cust: false, post: false }); // খসড়া ফেরানোর সময় বাছাই করা পেজ যেন না বদলায়
   const budgetRef = useRef(null), daysRef = useRef(null);
 
   const svc = services.find((s) => s.id === svcId);
@@ -126,7 +129,24 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const prevNotes = (admin ? notes[cust] : notes.me) || [];
   const sm = admin ? summaries[cust] : summary;
 
-  useEffect(() => { if (admin && !custPages.find((p) => p.id === pageId)) setPageId(custPages[0]?.id || NEW); }, [cust]); // eslint-disable-line
+  const draft = useOrderDraft({
+    user: draftUser || customerId, offer: offerDraft, failed: state?.err ? state : null,
+    values: { cust, svcId, svcName: svc?.name, pageId, pageName: pageId === NEW ? newPage : page?.name, post, budget, days, note, goal, pixel, setupName, setupCat },
+    watch: [post, budget, days, note, setupName, setupCat],
+    onRestore: (d) => {
+      const c = admin ? (customers.some((x) => x.id === d.cust) ? d.cust : '') : cust;
+      const known = pages.some((p) => p.id === d.pageId && (!admin || p.customer_id === c));
+      keepPage.current = { cust: c !== cust, post: !!d.post && d.post !== post };
+      setCust(c);
+      if (services.some((x) => x.id === d.svcId)) setSvcId(d.svcId);
+      setPageId(known ? d.pageId : NEW); setNewPage(known ? '' : d.pageName || '');
+      setPost(d.post || ''); setBudget(d.budget || ''); setDays(d.days || '');
+      setNote(d.note || ''); if (d.note) setNoteOpen(true);
+      setGoal(d.goal || ''); setPixel(d.pixel || ''); setSetupName(d.setupName || ''); setSetupCat(d.setupCat || '');
+    },
+  });
+
+  useEffect(() => { if (keepPage.current.cust) { keepPage.current.cust = false; return; } if (admin && !custPages.find((p) => p.id === pageId)) setPageId(custPages[0]?.id || NEW); }, [cust]); // eslint-disable-line
   useEffect(() => { setAccessYes(null); }, [pageId]);
   useEffect(() => { if (payMode) setPayErr(false); }, [payMode]);
   useEffect(() => { if (goals && goal && !goals.includes(goal)) setGoal(''); }, [svcId]); // eslint-disable-line
@@ -161,13 +181,14 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const timer = useRef();
   useEffect(() => {
     clearTimeout(timer.current);
+    const keep = keepPage.current.post; keepPage.current.post = false;
     if (!/^https?:\/\/[^\s]*(facebook\.com|fb\.watch|fb\.com|instagram\.com)\//i.test(post.trim())) { setPreview(null); return; }
     timer.current = setTimeout(async () => {
       try {
         const r = await fetch('/api/link-preview?url=' + encodeURIComponent(post.trim()));
         const d = await r.json();
         setPreview(d.title || d.image ? d : { embed: true, ...d });
-        if (d.page_name) {
+        if (d.page_name && !keep) {
           const hit = custPages.find((p) => p.name.trim().toLowerCase() === d.page_name.trim().toLowerCase());
           if (hit) setPageId(hit.id); else { setPageId(NEW); setNewPage(d.page_name); }
         }
@@ -223,7 +244,9 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
   const onSubmit = (e) => {
     if (tabs && tab === 'order') { e.preventDefault(); goPay(); return; }
     if (priced && rest > 0 && !payMode) { e.preventDefault(); setPayErr(true); return; }
-    if (overLimit) { e.preventDefault(); setSheet(true); }
+    if (overLimit) { e.preventDefault(); setSheet(true); return; }
+    if (!navigator.onLine) { e.preventDefault(); setOffline(true); topRef.current?.scrollIntoView({ behavior: 'smooth' }); return; }
+    setOffline(false); draft.markSent();
   };
   const showOrder = !tabs || tab === 'order', showPay = !tabs || tab === 'pay';
   const hide = (v) => (v ? undefined : { display: 'none' });
@@ -237,6 +260,8 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
           <button type="button" role="tab" aria-selected={tab === 'pay'} className={tab === 'pay' ? 'on' : ''} onClick={goPay}>২ পেমেন্ট{missing.length ? ' 🔒' : ''}</button>
         </div>
       )}
+      <DraftBar draft={draft} ordersHref={admin ? '/admin/orders' : '/orders'} />
+      {offline && <div className="alert err">ইন্টারনেট সংযোগ নেই, অর্ডার পাঠানো হয়নি। সংযোগ ফিরলে আবার চাপুন।</div>}
       {state?.err && <div className="alert err">{state.err}</div>}
       {tried && tab === 'order' && missing.length > 0 && <div className="alert warn">পেমেন্টে যাওয়ার আগে পূরণ করুন: {missing.join(', ')}</div>}
 
@@ -448,7 +473,7 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
         </span>
         {tabs && tab === 'pay'
           ? <button key="back" type="button" className="nf-cancel ot-back" onClick={goOrder}>‹ পেছনে</button>
-          : <a href={admin ? '/admin/orders' : '/orders'} className="nf-cancel">বাতিল</a>}
+          : <a href={admin ? '/admin/orders' : '/orders'} className="nf-cancel" onClick={draft.clear}>বাতিল</a>}
         {tabs && tab === 'order' ? (
           <button key="next" type="button" className="nf-go" onClick={goPay} disabled={pixelNo}>পরবর্তী: পেমেন্ট ›</button>
         ) : (

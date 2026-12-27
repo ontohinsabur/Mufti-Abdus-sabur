@@ -25,7 +25,7 @@ export default async function NewOrder({ searchParams }) {
       <TopBar profile={profile} active="/orders" />
       <main className="wrap narrow">
         <h1>{sp?.from ? 'আবার অর্ডার' : 'নতুন অর্ডার'}</h1>
-        <OrderForm {...data} initial={initial} customerId={user.id} />
+        <OrderForm {...data} initial={initial} customerId={user.id} offerDraft={!sp?.from} />
       </main>
     </>
   );

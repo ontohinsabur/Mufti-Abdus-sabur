@@ -1,3 +1,4 @@
+import { ClearSentDraft } from '@/components/OrderDraft';
 import WaIcon from '@/components/WaIcon';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -148,6 +149,7 @@ export default async function AdminOrder({ params, searchParams }) {
         </div>
 
         {pendCancel && <div className="alert warn">🛡 এই অর্ডার বাতিলের অনুরোধ অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।</div>}
+        {sp?.new && <ClearSentDraft />}
         {sp?.new && <div className="alert ok">অর্ডার তৈরি হয়েছে।</div>}
         {sp?.split && <div className="alert ok">বাকি বাজেট দিয়ে এই নতুন অর্ডার তৈরি হয়েছে।</div>}
         {sp?.edited && <div className="alert ok">অর্ডারের পরিবর্তন সেভ হয়েছে।</div>}

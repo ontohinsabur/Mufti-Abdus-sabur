@@ -11,7 +11,7 @@ export default function ChatScroll({ count, children }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [count]);
   useEffect(() => {
-    const t = setInterval(() => { if (document.visibilityState === 'visible') router.refresh(); }, 6000);
+    const t = setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) router.refresh(); }, 6000);
     return () => clearInterval(t);
   }, [router]);
   return <div className="chat-msgs" ref={ref}>{children}</div>;

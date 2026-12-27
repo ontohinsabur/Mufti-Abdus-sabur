@@ -15,7 +15,7 @@ export default async function AdminNewOrder({ searchParams }) {
       <main className="wrap of-wrap">
         <h1 className="page-title">{sp?.from ? 'আবার অর্ডার' : 'নতুন অর্ডার'}</h1>
         <p className="muted" style={{ marginTop: -4 }}>কাস্টমার বেছে নিয়ে অর্ডার তৈরি করুন। পেমেন্টের তথ্য না দিলে অর্ডার অপরিশোধিত হিসেবে তৈরি হবে।</p>
-        <OrderForm {...data} initial={initial} admin />
+        <OrderForm {...data} initial={initial} admin draftUser={profile.id} offerDraft={!sp?.from && !sp?.customer} />
       </main>
     </>
   );

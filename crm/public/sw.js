@@ -1,6 +1,23 @@
-// v5 · Mufti Abdus Sabur CRM service worker: push notifications (sound + pop-up)
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+// v6 · Mufti Abdus Sabur CRM service worker: push notifications (sound + pop-up) + offline page
+// শুধু "ইন্টারনেট নেই" পাতাটা জমা থাকে। হিসাব, অর্ডার বা পেমেন্টের কোনো পাতা কখনো জমা রাখা হয় না।
+const SHELL = 'mas-offline-v1';
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  // জমা রাখা না গেলেও নোটিফিকেশন যেন চালু থাকে
+  e.waitUntil(caches.open(SHELL).then((c) => c.add(new Request('/offline.html', { cache: 'reload' }))).catch(() => {}));
+});
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== SHELL) await caches.delete(k);
+  if (self.registration.navigationPreload) await self.registration.navigationPreload.enable().catch(() => {});
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', (e) => {
+  if (e.request.mode !== 'navigate' || e.request.method !== 'GET') return;
+  e.respondWith((async () => {
+    try { return (await e.preloadResponse) || (await fetch(e.request)); }
+    catch { return (await caches.match('/offline.html')) || Response.error(); }
+  })());
+});
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'নতুন নোটিফিকেশন', body: e.data && e.data.text() }; }

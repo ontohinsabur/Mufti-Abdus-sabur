@@ -2211,3 +2211,20 @@ main.wrap.pp > * + * { margin-top: 0; }
 .cust-contact { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
 .cust-meta { font-size: .82rem; }
 .cust-row > .wa-mini, .cust-row > .cust-go { align-self: center; }
+
+/* পাতা খোলার সময় কাঠামো (NavProgress) */
+.nav-skel { position: fixed; z-index: 21; inset: 63px 0 0; background: var(--bg); padding: 20px 10px; overflow: hidden; display: flex; flex-direction: column; gap: 14px; animation: nskin .15s ease; }
+.nav-skel i { display: block; flex: none; border-radius: 14px; background: var(--card); border: 1px solid var(--line); animation: nskp 1.2s ease-in-out infinite; }
+.nav-skel .t { width: 45%; height: 28px; border-radius: 8px; }
+.nav-skel .g { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nav-skel .g i { height: 84px; }
+.nav-skel .c { height: 132px; }
+@keyframes nskp { 50% { opacity: .5 } }
+@keyframes nskin { from { opacity: 0 } }
+@media (max-width: 999px) { body:has(.nav-skel) .topactions { z-index: 22; } }
+@media (min-width: 1000px) { .nav-skel { inset: 0 0 0 calc(var(--sb-w) + 32px); padding: 88px 24px 24px; } .nav-skel .g { grid-template-columns: repeat(4, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .nav-skel, .nav-skel i { animation: none; } }
+
+/* অর্ডারের খসড়া */
+.od-bar { display: flex; flex-direction: column; gap: 4px; }
+.od-bar-b { display: flex; gap: 8px; margin-top: 6px; }

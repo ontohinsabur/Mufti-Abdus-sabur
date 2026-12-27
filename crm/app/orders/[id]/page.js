@@ -1,3 +1,4 @@
+import { ClearSentDraft } from '@/components/OrderDraft';
 import WaIcon from '@/components/WaIcon';
 import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
@@ -144,6 +145,7 @@ export default async function OrderPage({ params, searchParams }) {
           </OdMenu>
         </div>
 
+        {sp?.new && <ClearSentDraft />}
         {sp?.new && <div className="alert ok">অর্ডার সফল হয়েছে! অর্ডার নম্বর #{bnNum(o.order_no)}।</div>}
         {sp?.edited && <div className="alert ok">অর্ডারের পরিবর্তন সেভ হয়েছে।</div>}
 
