@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Icon from './Icon';
+import { setBadge } from '@/lib/appBadge';
 
 // বেলে চাপ দিলে নোটিফিকেশন পাতায় না গিয়ে এখানেই ছোট প্যানেল খোলে
 // (কম্পিউটারে বেলের নিচে ড্রপডাউন, মোবাইলে নিচ থেকে শিট)।
@@ -47,6 +48,7 @@ export default function NotifyBell({ userId, unread = 0 }) {
   const box = useRef(null);
 
   useEffect(() => { setCount(unread); }, [unread]);
+  useEffect(() => { setBadge(count); }, [count]);
 
   async function load() {
     if (!userId) return;

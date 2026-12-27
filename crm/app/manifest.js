@@ -5,6 +5,12 @@ export default function manifest() {
     id: '/', start_url: '/', scope: '/', display: 'standalone',
     // same colour as the in-app opening animation, so the phone's own splash flows straight into it
     background_color: '#0B1220', theme_color: '#0B1220',
+    // আইকন চেপে ধরলে; অ্যাডমিন ও স্টাফকে এই পাতাগুলো নিজেই অ্যাডমিনের পাতায় পাঠায়
+    shortcuts: [
+      ['নতুন অর্ডার', '/orders/new', 'new'], ['অর্ডার', '/orders', 'orders'], ['পেমেন্ট', '/payments', 'pay'], ['সাপোর্ট', '/support', 'chat'],
+    ].map(([name, url, i]) => ({ name, url, icons: [{ src: `/shortcut-${i}.png`, sizes: '192x192', type: 'image/png' }] })),
+    // ফোনের Share মেনুতে MAS CRM: app/share/route.js
+    share_target: { action: '/share', method: 'GET', params: { title: 'title', text: 'text', url: 'url' } },
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

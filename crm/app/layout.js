@@ -2,6 +2,7 @@ import './globals.css';
 import { Suspense } from 'react';
 import Splash, { splashScript } from '../components/Splash';
 import NavProgress from '../components/NavProgress';
+import AppLife from '../components/AppLife';
 
 export const metadata = {
   title: 'Mufti Abdus Sabur CRM',
@@ -24,6 +25,7 @@ export default function RootLayout({ children }) {
         <Splash />
         <Suspense fallback={null}><NavProgress /></Suspense>
         {children}
+        <AppLife />
       </body>
     </html>
   );
