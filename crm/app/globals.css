@@ -2166,6 +2166,7 @@ main.wrap.pp > * + * { margin-top: 0; }
 .lg-bar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; } .lg-bar i { display: block; height: 100%; background: var(--ok); border-radius: 6px; }
 .lg-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; } .lg-dot.bill { background: var(--bad); } .lg-dot.pay { background: var(--ok); }
 .lg-more { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--lg-blue); font: inherit; font-weight: 600; cursor: pointer; }
+.lg-held { margin: 10px 0 0; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: .85rem; } .lg-held b { color: var(--text); font-size: inherit; }
 .lg-note { color: var(--muted); font-size: .8rem; margin: 10px 2px 0; }
 
 /* টাকা তোলায় রেট সমন্বয় */

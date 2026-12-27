@@ -27,7 +27,7 @@ function range(period, now) {
 const TABS = [['today', 'আজ', 'আজকের হিসাব'], ['week', 'সপ্তাহ', 'এ সপ্তাহের হিসাব'], ['month', 'মাস', 'এ মাসের হিসাব'], ['all', 'সব', 'সব সময়ের হিসাব']];
 
 export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
-  const { rows, balance, months } = ledger;
+  const { rows, balance, months, held = 0 } = ledger;
   const [period, setPeriod] = useState('today');
   const [showAll, setShowAll] = useState(false);
   const now = useMemo(() => new Date(), []);
@@ -123,6 +123,8 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
         </div>
       )}
 
+      {held > 0.009 && <p className="lg-held">⏸ অফ অর্ডার: <b>{tk(held)}</b>, হিসাব মেলানো বাকি (বকেয়ায় ধরা হয়নি)</p>}
+
       <div className="lg-h"><h2>সব সময়ের হিসাব</h2></div>
       <div className="lg-grid">
         <div><small>মোট বিল</small><b>{tk(totalBill)}</b></div>
@@ -158,7 +160,7 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
               <span className={'lg-dot ' + (r.kind === 'order' ? 'bill' : 'pay')} aria-hidden="true" />
               <span className="lg-mid">
                 <b>{r.kind === 'order' ? (r.service || r.ref) + ' — বিল' : (r.method || 'পেমেন্ট') + ' পেমেন্ট'}</b>
-                <small>{when(r.at, today)} · {r.ref}{r.status === 'off' ? ' (অফ)' : ''}</small>
+                <small>{when(r.at, today)} · {r.ref}{r.status === 'off' ? ' (অফ)' : ''}{r.held > 0.009 ? ` · হিসাব বাকি ${tk(r.held)}` : ''}</small>
               </span>
               <span className="lg-end">
                 <b className={r.kind === 'order' ? '' : 'g'}>{r.kind === 'order' ? '+' + tk(r.debit) : '−' + tk(r.credit)}</b>
@@ -174,7 +176,7 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
           <button type="button" className="lg-more noprint" onClick={() => setShowAll(!showAll)}>{showAll ? 'কম দেখুন' : `আরও দেখুন (${bnNum(entries.length - 12)}টি)`}</button>
         )}
       </div>
-      <p className="lg-note">+ মানে বিল যোগ হয়েছে, − মানে পরিশোধ। অফ অর্ডার খাতায় থাকে, কিন্তু বকেয়া তালিকায় ধরা হয় না।</p>
+      <p className="lg-note">+ মানে বিল যোগ হয়েছে, − মানে পরিশোধ। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়।</p>
     </div>
   );
 }

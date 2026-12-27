@@ -4,7 +4,7 @@ import { bnNum, bnDate } from '@/lib/format';
 const MONTH = (k) => new Date(k + '-01T00:00:00').toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' });
 
 export default function LedgerView({ ledger, orderBase }) {
-  const { rows, balance, months } = ledger;
+  const { rows, balance, months, held = 0 } = ledger;
   return (
     <>
       <div className="grid">
@@ -12,6 +12,7 @@ export default function LedgerView({ ledger, orderBase }) {
         <div className="stat"><span className="muted">মোট পরিশোধ</span><b>৳{bnNum(rows.reduce((a, r) => a + r.credit, 0))}</b></div>
         <div className="stat"><span className="muted">{balance >= 0 ? 'বাকি' : 'অগ্রিম'}</span><b>৳{bnNum(Math.abs(balance))}</b></div>
       </div>
+      {held > 0.009 && <p className="lg-held">⏸ অফ অর্ডার: <b>৳{bnNum(held)}</b>, হিসাব মেলানো বাকি। আসল খরচ বসালে ওই টাকা বকেয়ায় আসবে।</p>}
       <div className="card" style={{ marginTop: 16 }}>
         <h2>মাসভিত্তিক হিসাব</h2>
         {months.length === 0 ? <p className="muted">এখনো কোনো হিসাব নেই।</p> : (
@@ -27,7 +28,7 @@ export default function LedgerView({ ledger, orderBase }) {
             {[...rows].reverse().map((r, i) => (
               <tr key={i}>
                 <td className="muted" style={{ whiteSpace: 'nowrap' }}>{bnDate(r.at)}</td>
-                <td>{r.kind === 'order' && orderBase ? <Link href={`${orderBase}/${r.id}`}>{r.ref}</Link> : <b>{r.ref}</b>}<div className="muted">{r.text}</div></td>
+                <td>{r.kind === 'order' && orderBase ? <Link href={`${orderBase}/${r.id}`}>{r.ref}</Link> : <b>{r.ref}</b>}<div className="muted">{r.text}{r.held > 0.009 ? ` · হিসাব মেলানো বাকি ৳${bnNum(r.held)}` : ''}</div></td>
                 <td>{r.debit ? `৳${bnNum(r.debit)}` : ''}</td>
                 <td style={{ color: 'var(--ok)' }}>{r.credit ? `৳${bnNum(r.credit)}` : ''}</td>
                 <td><b>{r.balance < 0 ? '-' : ''}৳{bnNum(Math.abs(r.balance))}</b></td>
@@ -35,7 +36,7 @@ export default function LedgerView({ ledger, orderBase }) {
             ))}
           </tbody></table></div>
         )}
-        <p className="muted">ব্যালেন্স = মোট বিল − মোট পরিশোধ। অফ অর্ডার খাতায় থাকে, কিন্তু বকেয়া তালিকায় ধরা হয় না।</p>
+        <p className="muted">ব্যালেন্স = মোট বিল − মোট পরিশোধ। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়।</p>
       </div>
     </>
   );
