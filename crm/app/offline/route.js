@@ -1,4 +1,7 @@
-<!doctype html>
+// ইন্টারনেট না থাকলে sw.js যে পাতাটা দেখায়। public/-এর .html ফাইল Vercel-এ 404 দেয়, তাই route থেকে।
+export const dynamic = 'force-static';
+
+const HTML = `<!doctype html>
 <html lang="bn" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1220">
@@ -31,3 +34,8 @@ addEventListener('online',check);setInterval(check,5000);
 </script>
 </body>
 </html>
+`;
+
+export function GET() {
+  return new Response(HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
