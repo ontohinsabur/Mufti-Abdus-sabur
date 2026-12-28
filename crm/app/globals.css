@@ -2249,3 +2249,15 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .ax, .au { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 @media (max-width: 640px) { .wrap { padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); } }
 @media (min-width: 641px) and (max-width: 999px) { .wrap { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); } }
+
+/* উপরের বারে মূল ওয়েবসাইটের বোতাম: কম্পিউটারে লেখাসহ, ফোনে শুধু আইকন */
+.icon-btn.site span { display: none; }
+@media (min-width: 1000px) {
+  .icon-btn.site { width: auto; display: inline-flex; align-items: center; gap: 10px; padding: 0 18px; font-weight: 700; }
+  .icon-btn.site span { display: inline; }
+}
+.topactions .icon-btn { flex: none; }
+@media (max-width: 400px) {
+  .topactions { gap: 7px; } .topactions .icon-btn { width: 38px; height: 38px; } .ta-brand b { white-space: nowrap; }
+  .topactions:has(.install) .ta-brand b { display: none; }
+}

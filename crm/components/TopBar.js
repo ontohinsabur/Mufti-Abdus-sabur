@@ -10,6 +10,7 @@ import NotifyBell from './NotifyBell';
 import InstallApp from './InstallApp';
 import DeviceCheck from './DeviceCheck';
 import { orderMenu } from '@/lib/adminMenu';
+import { MAIN_SITE } from '@/lib/config';
 
 // App shell in the old MAS CRM style: left sidebar, top actions, mobile bottom bar.
 const CUSTOMER = [
@@ -73,6 +74,7 @@ export default async function TopBar({ profile, active }) {
         <label htmlFor="navtoggle" className="icon-btn menu-btn" aria-label="মেনু"><Icon name="menu" /></label>
         <Link href={home} className="ta-brand"><span className="sb-logo sm">m</span><b>MAS CRM</b></Link>
         <span className="ta-space" />
+        <a href={MAIN_SITE} target="_blank" rel="noopener" className="icon-btn site" aria-label="মূল ওয়েবসাইট খুলুন" title="মূল ওয়েবসাইট খুলুন"><Icon name="globe" /><span>ওয়েবসাইট</span></a>
         <InstallApp />
         <ThemeToggle />
         {profile?.id ? <NotifyBell userId={profile.id} unread={unread} /> : (
