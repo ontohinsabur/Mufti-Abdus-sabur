@@ -27,6 +27,7 @@ import { can } from '@/lib/perms';
 import { staffList } from '@/lib/staff';
 import AssignBox from '@/components/AssignBox';
 import ReviewBox from '@/components/ReviewBox';
+import PageLink, { PageLinkEdit } from '@/components/PageLink';
 
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const when = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Dhaka' });
@@ -78,7 +79,7 @@ export default async function AdminOrder({ params, searchParams }) {
           {o.budget_usd != null && Number(o.duration_days) > 0 && <><dt>দৈনিক বাজেট</dt><dd>${+(Number(o.budget_usd) / Number(o.duration_days)).toFixed(2)} / দিন{Number(o.rate_bdt_per_usd) > 0 && <> · ৳{Math.round(Number(o.budget_usd) * Number(o.rate_bdt_per_usd) / Number(o.duration_days)).toLocaleString('en-US')}</>}</dd></>}
           {o.rate_bdt_per_usd != null && <><dt>রেট</dt><dd>{money(o.rate_bdt_per_usd)} / ডলার</dd></>}
           {o.duration_days != null && <><dt>সময়কাল</dt><dd>{bnNum(o.duration_days)} দিন</dd></>}
-          {o.page_name && <><dt>ফেসবুক পেজ</dt><dd>{o.page_name}</dd></>}
+          {o.page_name && <><dt>ফেসবুক পেজ</dt><dd><PageLink name={o.page_name} url={o.page_url} />{!o.page_url && o.page_id && can(profile, 'customers.edit') && <PageLinkEdit id={o.page_id} />}</dd></>}
           {o.post_url && <><dt>লিংক</dt><dd className="od-links"><a href={o.post_url} target="_blank" rel="noopener noreferrer">খুলুন</a><CopyText text={o.post_url} /></dd></>}
         </dl>
         <OdNote label="কাস্টমারের নোট" text={o.customer_note} />

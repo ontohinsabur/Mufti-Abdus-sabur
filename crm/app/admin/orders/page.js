@@ -21,14 +21,18 @@ export default async function AdminOrders({ searchParams }) {
   const sp = (await searchParams) || {};
   const st = CHIPS.some(([k]) => k === sp.status) ? sp.status : 'all';
   const sort = SORTS.some(([k]) => k === sp.sort) ? sp.sort : 'new';
+  const wt = ['legal', 'health'].includes(sp.wt) ? sp.wt : '';
   const q = (sp.q || '').trim().slice(0, 80);
   let query = supabase.from('orders').select('*, profiles!orders_customer_id_fkey(full_name, email, phone, whatsapp, status, role), order_reviews(rating, comment)').order('created_at', { ascending: false }).limit(400);
   if (st === 'active') query = query.in('status', ACTIVE);
   else if (st === 'due') query = query.not('status', 'in', '(off,cancelled)').neq('payment_status', 'paid').not('total_bdt', 'is', null);
   else if (st !== 'all') query = query.eq('status', st);
+  if (wt) query = query.eq('work_type', wt);
+  let liteQ = supabase.from('orders').select('status, payment_status, total_bdt, created_at, run_end, paused_at').limit(5000);
+  if (wt) liteQ = liteQ.eq('work_type', wt);
   const [{ data }, { data: lite }, staff] = await Promise.all([
     query,
-    supabase.from('orders').select('status, payment_status, total_bdt, created_at, run_end, paused_at').limit(5000),
+    liteQ,
     staffList(supabase),
   ]);
   const cnt = { all: (lite || []).length, active: 0, due: 0 };
@@ -50,7 +54,7 @@ export default async function AdminOrders({ searchParams }) {
   else if (sort === 'urgent') orders = [...orders].sort((a, b) => urg(a) - urg(b) || (urg(a) === 1 ? new Date(a.run_end) - new Date(b.run_end) : new Date(a.created_at) - new Date(b.created_at)));
   const pg = paginate(orders, sp, 12);
   const sname = Object.fromEntries(staff.map((s) => [s.id, s.full_name || s.email]));
-  const link = (x) => '/admin/orders?' + new URLSearchParams(Object.entries({ status: st, sort, q, ...x }).filter(([kk, v]) => v && !(kk === 'status' && v === 'all') && !(kk === 'sort' && v === 'new'))).toString();
+  const link = (x) => '/admin/orders?' + new URLSearchParams(Object.entries({ status: st, sort, q, wt, ...x }).filter(([kk, v]) => v && !(kk === 'status' && v === 'all') && !(kk === 'sort' && v === 'new'))).toString();
   const canSt = can(profile, 'orders.status');
 
   return (
@@ -70,7 +74,9 @@ export default async function AdminOrders({ searchParams }) {
             <span aria-hidden="true" style={{ flex: '0 0 auto' }}>›</span>
           </Link>
         )}
+        <nav className="wt-tabs" aria-label="কাজের ধরন">{[['', 'সব'], ['legal', 'লিগ্যাল'], ['health', 'হেলথ']].map(([key, l]) => <Link key={key} href={link({ wt: key })} className={wt === key ? 'on' : ''}>{l}</Link>)}</nav>
         <form className="ph-search">
+          {wt && <input type="hidden" name="wt" value={wt} />}
           {st !== 'all' && <input type="hidden" name="status" value={st} />}{sort !== 'new' && <input type="hidden" name="sort" value={sort} />}
           <label htmlFor="olq" className="sr-only">খুঁজুন</label>
           <input id="olq" name="q" defaultValue={q} placeholder="অর্ডার #, নাম, মোবাইল, পেজ, লিংক বা নোট" />
@@ -80,6 +86,7 @@ export default async function AdminOrders({ searchParams }) {
           {CHIPS.map(([key, l, dot]) => <Link key={key} href={link({ status: key })} className={st === key ? 'on' : ''}>{dot && <i style={{ background: dot }} />}{l}<small>{bnNum(cnt[key] || 0)}</small></Link>)}
         </nav>
         <form className="ol-bar">
+          {wt && <input type="hidden" name="wt" value={wt} />}
           <span>{bnNum(orders.length)}টি অর্ডার{q ? ` · “${q}”` : ''}</span>
           {st !== 'all' && <input type="hidden" name="status" value={st} />}{q && <input type="hidden" name="q" value={q} />}
           <label>সাজানো: <AutoSelect name="sort" value={sort} options={SORTS} /></label>

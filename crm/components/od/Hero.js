@@ -2,6 +2,7 @@ import Link from 'next/link';
 import PostThumb from '@/components/PostThumb';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import CopyButton from '@/components/CopyButton';
+import PageLink from '@/components/PageLink';
 import { STATUS, bnNum } from '@/lib/format';
 
 const money = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -26,6 +27,7 @@ export default function OdHero({ o, customer, online, admin, back, backLabel }) 
           <div className="od-pills">
             <em className={`s-${o.status}`}>● {STATUS[o.status]?.label}</em>
             {!quote && (due > 0.009 ? <em className="due">● বাকি</em> : <em className="paid">● পরিশোধিত</em>)}
+            {admin && o.work_type === 'health' && <em className="wt-pill health">হেলথ</em>}
             {o.pay_later && due > 0.009 && <em className="due">Pay Later</em>}
           </div>
         </div>
@@ -37,7 +39,7 @@ export default function OdHero({ o, customer, online, admin, back, backLabel }) 
               <span className={`odh-dot ${online ? 'on' : ''}`} />{customer.full_name || customer.email}<VerifiedBadge profile={customer} size={14} />
             </Link>
           )}
-          {o.page_name && <div className="odh-page">📘 {o.page_name}{o.budget_usd != null && <> · <b>${Number(o.budget_usd).toFixed(2)}</b> × {bnNum(o.duration_days)} দিন</>}</div>}
+          {o.page_name && <div className="odh-page">📘 <PageLink name={o.page_name} url={o.page_url} />{o.budget_usd != null && <> · <b>${Number(o.budget_usd).toFixed(2)}</b> × {bnNum(o.duration_days)} দিন</>}</div>}
         </div>
       )}
       <div className="odh-money">

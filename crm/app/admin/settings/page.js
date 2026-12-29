@@ -6,6 +6,7 @@ import { PaymentSettingsForm } from '@/components/AdminMoney';
 import TelegramForm from './telegram';
 import MenuOrder from './MenuOrder';
 import { AccessForm } from '../services/forms';
+import { HealthList } from '@/components/WorkType';
 import PushToggle from '@/components/PushToggle';
 import { ADMIN_MENU, orderMenu } from '@/lib/adminMenu';
 
@@ -33,8 +34,12 @@ export default async function Settings({ searchParams }) {
       </div>
     );
   } else if (tab === 'access') {
-    const { data: acc } = await supabase.from('settings').select('value').eq('key', 'access_id').maybeSingle();
-    body = <AccessForm v={acc?.value} />;
+    const [{ data: acc }, { data: custs }] = await Promise.all([
+      supabase.from('settings').select('key, value').in('key', ['access_id', 'access_id_health']),
+      supabase.from('profiles').select('id, full_name, email, phone, whatsapp, work_type').eq('role', 'customer').eq('status', 'approved').order('full_name'),
+    ]);
+    const by = Object.fromEntries((acc || []).map((x) => [x.key, x.value]));
+    body = <><AccessForm v={by.access_id} /><AccessForm v={by.access_id_health} type="health" /><HealthList customers={custs || []} /></>;
   } else if (tab === 'payment') {
     const [{ data: pay }, { data: rate }] = await Promise.all([
       supabase.from('settings').select('value').eq('key', 'payment').maybeSingle(),

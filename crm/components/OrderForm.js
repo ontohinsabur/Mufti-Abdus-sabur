@@ -399,16 +399,16 @@ export default function OrderForm({ services, pages, rates, access, pay, summary
                 </div>
                 {accessYes === false && (
                   <div style={{ marginTop: 10 }}>
-                    <p className="muted">এড চালাতে আপনার পেজে আমাদের এক্সেস দরকার। নিচের লিংক খুলে পেজ সিলেক্ট করে এক্সেস দিন, তারপর "হ্যাঁ" চাপুন।</p>
+                    <p className="muted">এড চালাতে আপনার পেজে আমাদের এক্সেস দরকার। {access?.link || access?.business_portfolio_id ? 'নিচের আইডিতে আপনার পেজের এক্সেস দিন, তারপর "হ্যাঁ" চাপুন।' : 'কোন আইডিতে এক্সেস দেবেন, সেটা আমরা হোয়াটসঅ্যাপে জানিয়ে দেবো। এখন অর্ডার দিয়ে রাখতে পারেন।'}</p>
                     {access?.link && (<><label>এক্সেস লিংক</label>
                       <div className="copy"><input readOnly value={access.link} /><button type="button" className="btn sm" onClick={() => copy(access.link, 'l')}>{copied === 'l' ? 'কপি হয়েছে' : 'কপি'}</button></div></>)}
                     {access?.business_portfolio_id && (<><label>Business Portfolio ID</label>
                       <div className="copy"><input readOnly value={access.business_portfolio_id} /><button type="button" className="btn sm" onClick={() => copy(access.business_portfolio_id, 'b')}>{copied === 'b' ? 'কপি হয়েছে' : 'কপি'}</button></div></>)}
-                    <ol className="muted" style={{ paddingLeft: 18 }}>
+                    {(access?.link || access?.business_portfolio_id) && <ol className="muted" style={{ paddingLeft: 18 }}>
                       <li>ফেসবুকে আপনার পেজের Settings → <b>Page access</b> খুলুন।</li>
-                      <li><b>Add partner</b> চেপে উপরের Business Portfolio ID বসান।</li>
+                      {access?.business_portfolio_id ? <li><b>Add partner</b> চেপে উপরের Business Portfolio ID বসান।</li> : <li><b>Add New</b> চেপে লিংকের আইডিটা খুঁজে নিন।</li>}
                       <li>বিজ্ঞাপন (Ads) এর অনুমতি চালু করে সেভ করুন।</li>
-                    </ol>
+                    </ol>}
                   </div>
                 )}
                 <input type="hidden" name="access_yes" value={accessYes ? '1' : ''} />

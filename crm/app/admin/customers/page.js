@@ -26,7 +26,7 @@ export default async function Customers({ searchParams }) {
   const q = (sp?.q || '').replace(/[,()%*\\]/g, ' ').trim().slice(0, 60);
   let query = supabase.from('profiles').select('*, facebook_pages(count)').eq('role', 'customer').order('created_at', { ascending: false });
   if (status !== 'all') query = query.eq('status', status);
-  const tag = (sp?.tag || '').trim().slice(0, 24);
+  const tag = (sp?.tag || '').trim().slice(0, 40);
   if (tag) query = query.contains('tags', [tag]);
   if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
   // ট্যাগের পাশে সংখ্যা: এখন বাছাই করা অবস্থার (অনুমোদিত/অপেক্ষমাণ…) কতজন গ্রাহক

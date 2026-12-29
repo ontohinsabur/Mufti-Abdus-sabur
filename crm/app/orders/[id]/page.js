@@ -17,6 +17,7 @@ import { STATUS, bnNum } from '@/lib/format';
 import OdHero from '@/components/od/Hero';
 import OdTabs from '@/components/od/Tabs';
 import ReviewBox from '@/components/ReviewBox';
+import PageLink from '@/components/PageLink';
 import OdMenu from '@/components/od/Menu';
 import OdTalk from '@/components/od/Talk';
 import OdHistory from '@/components/od/History';
@@ -85,7 +86,7 @@ export default async function OrderPage({ params, searchParams }) {
           {o.budget_usd != null && Number(o.duration_days) > 0 && <><dt>দৈনিক বাজেট</dt><dd>${+(Number(o.budget_usd) / Number(o.duration_days)).toFixed(2)} / দিন{Number(o.rate_bdt_per_usd) > 0 && <> · ৳{Math.round(Number(o.budget_usd) * Number(o.rate_bdt_per_usd) / Number(o.duration_days)).toLocaleString('en-US')}</>}</dd></>}
           {o.rate_bdt_per_usd != null && <><dt>রেট</dt><dd>{money(o.rate_bdt_per_usd)} / ডলার</dd></>}
           {o.duration_days != null && <><dt>সময়কাল</dt><dd>{bnNum(o.duration_days)} দিন</dd></>}
-          {o.page_name && <><dt>ফেসবুক পেজ</dt><dd>{o.page_name}</dd></>}
+          {o.page_name && <><dt>ফেসবুক পেজ</dt><dd><PageLink name={o.page_name} url={o.page_url} /></dd></>}
           {o.post_url && <><dt>লিংক</dt><dd className="od-links"><a href={o.post_url} target="_blank" rel="noopener noreferrer">খুলুন</a><CopyText text={o.post_url} /></dd></>}
         </dl>
         <OdNote label="আপনার নোট" text={o.customer_note} />

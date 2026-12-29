@@ -32,7 +32,9 @@ export async function addPage(_, form) {
   if (!user) return { err: 'আবার লগইন করুন।' };
   const name = form.get('name')?.toString().trim();
   if (!name) return { err: 'পেজের নাম লিখুন।' };
-  const { error } = await supabase.from('facebook_pages').insert({ customer_id: user.id, name, url: form.get('url')?.toString().trim() || null });
+  const url = form.get('url')?.toString().trim() || '';
+  if (url && !/^(https?:\/\/)?([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.me|fb\.watch|instagram\.com)\/\S+$/i.test(url)) return { err: 'সঠিক ফেসবুক পেজের লিংক দিন, অথবা ঘরটি ফাঁকা রাখুন।' };
+  const { error } = await supabase.from('facebook_pages').insert({ customer_id: user.id, name, url: url || null });
   if (error) return { err: 'পেজ যোগ করা যায়নি: ' + error.message };
   revalidatePath('/profile');
   return { ok: 'পেজ যোগ হয়েছে।' };

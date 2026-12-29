@@ -22,16 +22,20 @@ export function ServiceForm({ s }) {
   );
 }
 
-export function AccessForm({ v }) {
+// type: legal | health — দুই ভাগের আলাদা আইডি
+export function AccessForm({ v, type = 'legal' }) {
+  const health = type === 'health';
   const [st, act, busy] = useActionState(saveAccess, null);
   return (
-    <form action={act} className="card" id="access">
-      <h2>এক্সেস আইডি</h2>
-      <p className="muted">অর্ডারের আগে গ্রাহক "না" বললে এই লিংক আর আইডি দেখানো হবে।</p>
+    <form action={act} className="card" id={`access-${type}`}>
+      <input type="hidden" name="type" value={type} />
+      <div className="wt-h"><h2>{health ? 'হেলথ আইডি' : 'লিগ্যাল আইডি'}</h2><span className={`wt-pill ${type}`}>{health ? 'শুধু হেলথ তালিকা' : 'বাকি সব কাস্টমার'}</span></div>
+      <p className="muted">অর্ডারের সময় গ্রাহক "না" বললে এই লিংক আর আইডি দেখানো হবে।</p>
+      {health && !v?.link && !v?.business_portfolio_id && <div className="alert warn">এখনো আইডি দেওয়া হয়নি, তাই হেলথের গ্রাহকরা কোনো আইডি দেখছেন না।</div>}
       <Msg s={st} />
-      <label>এক্সেস লিংক</label><input name="link" defaultValue={v?.link || ''} placeholder="https://business.facebook.com/..." />
-      <label>Business Portfolio ID</label><input name="bpid" defaultValue={v?.business_portfolio_id || ''} />
-      <button className="btn block" disabled={busy}>সংরক্ষণ</button>
+      <label htmlFor={`al-${type}`}>এক্সেস লিংক</label><input id={`al-${type}`} name="link" defaultValue={v?.link || ''} placeholder="https://business.facebook.com/..." />
+      <label htmlFor={`ab-${type}`}>Business Portfolio ID</label><input id={`ab-${type}`} name="bpid" defaultValue={v?.business_portfolio_id || ''} />
+      <button className="btn block" disabled={busy}>{health ? 'হেলথ আইডি সংরক্ষণ' : 'লিগ্যাল আইডি সংরক্ষণ'}</button>
     </form>
   );
 }

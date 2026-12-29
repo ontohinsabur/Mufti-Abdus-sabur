@@ -2,10 +2,11 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { bnNum } from '@/lib/format';
+import { PageLinkEdit } from './PageLink';
 
 // কাস্টমারের ফেসবুক পেজ — সার্চসহ ড্রপডাউন। পেজ বাছলে নিচের অর্ডার তালিকা শুধু ওই পেজের (?fp=)
-// pages: [{ id, name, total, running }]
-export default function CustPages({ pages, current, base }) {
+// pages: [{ id, name, url, total, running }]
+export default function CustPages({ pages, current, base, canEdit }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -50,17 +51,26 @@ export default function CustPages({ pages, current, base }) {
         </button>
         {sel && <button type="button" className="cpd-x" aria-label="সব পেজের অর্ডার দেখুন" onClick={() => pick(null)}>✕</button>}
       </div>
+      {sel && !open && (
+        <div className="cpd-link">
+          {sel.url && <a href={sel.url} target="_blank" rel="noopener noreferrer" className="btn sm ghost">ফেসবুক পেজ খুলুন ↗</a>}
+          {canEdit && <PageLinkEdit key={sel.id} id={sel.id} url={sel.url} />}
+        </div>
+      )}
       {open && (
         <div className="cpd-pop">
           {pages.length > 6 && <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="পেজের নাম খুঁজুন" aria-label="পেজের নাম খুঁজুন" />}
           <div className="cpd-list">
             {!k && <button type="button" className={sel ? '' : 'on'} onClick={() => pick(null)}><span>সব পেজ</span></button>}
             {show.map((p) => (
-              <button key={p.id} type="button" className={p.id === current ? 'on' : ''} onClick={() => pick(p.id)}>
-                <span>{p.name}</span>
-                {p.running > 0 && <em className="run">{bnNum(p.running)} রানিং</em>}
-                <em>{bnNum(p.total)}টি</em>
-              </button>
+              <div key={p.id} className="cpd-li">
+                <button type="button" className={p.id === current ? 'on' : ''} onClick={() => pick(p.id)}>
+                  <span>{p.name}</span>
+                  {p.running > 0 && <em className="run">{bnNum(p.running)} রানিং</em>}
+                  <em>{bnNum(p.total)}টি</em>
+                </button>
+                {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} পেজ খুলুন`}>↗</a>}
+              </div>
             ))}
             {!show.length && <p className="muted">এই নামে কোনো পেজ নেই।</p>}
           </div>

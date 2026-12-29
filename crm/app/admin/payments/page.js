@@ -220,7 +220,8 @@ export default async function AdminPayments({ searchParams }) {
   } else {
     const customers = await rankByOrders(supabase, custRaw);
     const cust = sp.customer || '';
-    const [cdue, { data: pay }] = cust ? await Promise.all([dueOrders(supabase, cust), supabase.from('settings').select('value').eq('key', 'payment').maybeSingle()]) : [[], { data: null }];
+    const [cdue, { data: pay }, { data: csum }] = cust ? await Promise.all([dueOrders(supabase, cust), supabase.from('settings').select('value').eq('key', 'payment').maybeSingle(), supabase.rpc('customer_summary', { p_customer: cust }).single()]) : [[], { data: null }, { data: null }];
+    const cbal = Math.max(0, Number(csum?.wallet || 0));
     body = (
       <section className="card pr-card">
         <h2>পেমেন্ট রেকর্ড করুন</h2>
@@ -229,7 +230,7 @@ export default async function AdminPayments({ searchParams }) {
           <label htmlFor="prc">কাস্টমার</label>
           <div className="copy"><select id="prc" name="customer" defaultValue={cust}><option value="">— বেছে নিন (বেশি অর্ডার আগে) —</option>{(customers || []).map((c) => <option key={c.id} value={c.id}>{c.full_name || c.email}{byCust[c.id] ? ` · বাকি ${tk(byCust[c.id].total)}` : ''}</option>)}</select><button className="btn sm">দেখুন</button></div>
         </form>
-        {cust && <div style={{ marginTop: 14 }}><PayTogether orders={cdue} pay={pay?.value} admin /></div>}
+        {cust && <div style={{ marginTop: 14 }}><div className="pr-bal"><span>কাস্টমারের ব্যালেন্স</span><b>{tk(cbal)}</b></div><PayTogether key={cust} orders={cdue} pay={pay?.value} balance={cbal} admin /></div>}
       </section>
     );
   }

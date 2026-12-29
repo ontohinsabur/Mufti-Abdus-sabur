@@ -15,6 +15,18 @@ export async function payOrders(_, form) {
   // কাস্টমার কত টাকা পাঠিয়েছেন সেটা লিখতেই হবে; বিলের চেয়ে কম হলে submit_payment জমা নেয় না
   const sent = isStaff(profile) ? n(form.get('amount')) : parseTk(form.get('sent'));
   if (!isStaff(profile) && !sent) return { err: 'কত টাকা পাঠিয়েছেন সেটা লিখুন।' };
+  // অ্যাডমিন কাস্টমারের ব্যালেন্স ব্যবহার করলে: ব্যালেন্স কাটা ও বাকি টাকার রেকর্ড একসাথে হয়
+  if (isStaff(profile) && form.get('wallet')) {
+    const { data, error } = await supabase.rpc('record_payment_with_wallet', {
+      p_orders: ids, p_wallet: n(form.get('wallet')), p_wallet_only: form.get('wallet_only') === '1',
+      p_method: form.get('method')?.toString() || null, p_sender: form.get('sender')?.toString() || null,
+      p_trx: form.get('trx')?.toString() || null, p_note: form.get('note')?.toString() || null, p_amount: sent,
+    });
+    if (error) return { err: clean(error) };
+    touch();
+    const tk = (x) => `৳${Number(x).toLocaleString('bn-BD', { maximumFractionDigits: 2 })}`;
+    return { ok: [`ব্যালেন্স থেকে ${tk(data.wallet)} কাটা হয়েছে`, data.payment_no && `পেমেন্ট #${data.payment_no} রেকর্ড হয়েছে (${tk(data.amount)})`, data.left > 0 && `এখনো বাকি ${tk(data.left)}`].filter(Boolean).join(' · ') + '।' };
+  }
   const { data, error } = await supabase.rpc('submit_payment', {
     p_orders: ids, p_method: form.get('method')?.toString(), p_sender: form.get('sender')?.toString() || null,
     p_trx: form.get('trx')?.toString() || null, p_note: form.get('note')?.toString() || null,

@@ -25,6 +25,7 @@ import { can, isSuper } from '@/lib/perms';
 import { staffList } from '@/lib/staff';
 import AssignBox from '@/components/AssignBox';
 import TagEditor from '@/components/TagEditor';
+import { WorkTypeBox } from '@/components/WorkType';
 import { contactFlags, emailProblem } from '@/lib/contact';
 
 const tk = (x) => '৳' + Math.round(Number(x || 0)).toLocaleString('en-US');
@@ -43,15 +44,17 @@ export default async function Customer({ params, searchParams }) {
     supabase.from('orders').select('*', { count: 'exact', head: true }).eq('customer_id', id).neq('status', 'cancelled'),
     supabase.from('presence').select('last_seen_at').eq('user_id', id).maybeSingle(),
   ]);
-  const [{ data: sum }, ledger, { data: tx }, { data: wreq }, staff, { data: tagRows }] = await Promise.all([
+  const [{ data: sum }, ledger, { data: tx }, { data: wreq }, staff, { data: tagRows }, { data: tagSet }] = await Promise.all([
     supabase.rpc('customer_summary', { p_customer: id }).single(),
     buildLedger(supabase, id),
     supabase.from('wallet_tx').select('*').eq('customer_id', id).order('created_at', { ascending: false }).limit(100),
     supabase.from('wallet_requests').select('*').eq('customer_id', id).order('created_at', { ascending: false }).limit(20),
     staffList(supabase),
     supabase.from('profiles').select('tags').eq('role', 'customer').neq('tags', '{}'),
+    supabase.from('settings').select('value').eq('key', 'customer_tags').maybeSingle(),
   ]);
-  const allTags = [...new Set((tagRows || []).flatMap((r) => r.tags || []))];
+  const tagCount = {}; (tagRows || []).forEach((r) => (r.tags || []).forEach((t) => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+  const allTags = [...new Set([...(Array.isArray(tagSet?.value) ? tagSet.value : []), ...Object.keys(tagCount)])];
   const contact = can(profile, 'customers.contact'), approve = can(profile, 'customers.approve'), edit = can(profile, 'customers.edit'), sup = isSuper(profile);
   const name = c.full_name || c.email || '(নাম নেই)';
   const phone = can(profile, 'customers.contact') ? c.whatsapp || c.phone : null;
@@ -63,7 +66,7 @@ export default async function Customer({ params, searchParams }) {
   const base = `/admin/customers/${c.id}`;
   const per = {};
   for (const o of orders || []) if (o.page_id) { const x = (per[o.page_id] ||= { total: 0, running: 0 }); x.total++; if (o.status === 'running') x.running++; }
-  const pageOpts = (pages || []).map((p) => ({ id: p.id, name: p.name || '(নাম নেই)', total: per[p.id]?.total || 0, running: per[p.id]?.running || 0 }));
+  const pageOpts = (pages || []).map((p) => ({ id: p.id, name: p.name || '(নাম নেই)', url: p.url, total: per[p.id]?.total || 0, running: per[p.id]?.running || 0 }));
   const fp = pageOpts.find((p) => p.id === sp.fp) || null;
   const isRun = (o) => (o.status === 'running' ? 0 : 1);
   const list = fp ? (orders || []).filter((o) => o.page_id === fp.id).sort((a, b) => isRun(a) - isRun(b)) : orders || [];
@@ -89,7 +92,7 @@ export default async function Customer({ params, searchParams }) {
             <Avatar src={c.avatar_url} text={initials(name)} className={`chat-av cph-av ${st.online ? 'on' : 'off'}`} />
             <div className="cph-info">
               <h1>{name}<VerifiedBadge profile={c} size={20} /></h1>
-              <div className="od-pills"><em className={`cph-st ${stTone}`}>● {stLabel}</em>{c.pay_later_enabled && <em className="due">Pay Later</em>}</div>
+              <div className="od-pills"><em className={`cph-st ${stTone}`}>● {stLabel}</em>{c.work_type === 'health' && <em className="wt-pill health">হেলথ</em>}{c.pay_later_enabled && <em className="due">Pay Later</em>}</div>
               <small className={st.online ? 'is-on cph-seen' : 'cph-seen'}>{st.text}</small>
               {contactFlags(c).length > 0 && <div className="tagrow">{contactFlags(c).map((f) => <span key={f} className="tag warn" title={f === 'ইমেইলে বানান ভুল' ? emailProblem(c.email)?.fix : undefined}>⚠ {f}</span>)}</div>}
             </div>
@@ -135,14 +138,19 @@ export default async function Customer({ params, searchParams }) {
 
         {(sup || c.assigned_staff) && <AssignBox kind="customer" id={c.id} current={c.assigned_staff} staff={staff} canEdit={sup} title="দায়িত্বপ্রাপ্ত স্টাফ (এই কাস্টমারের নোটিফিকেশন তাঁর কাছে যাবে)" />}
 
+        {sup && <section className="od-card">
+          <h2>কাজের ধরন</h2>
+          <WorkTypeBox key={c.work_type} id={c.id} current={c.work_type} />
+        </section>}
+
         <section className="od-card">
           <h2>🏷 ট্যাগ</h2>
-          <TagEditor id={c.id} tags={c.tags || []} all={allTags} canEdit={edit} />
+          <TagEditor id={c.id} tags={c.tags || []} all={allTags} count={tagCount} canEdit={edit} />
         </section>
 
         <section className="od-card">
           <h2>ফেসবুক পেজ <span className="muted" style={{ fontSize: '.9rem' }}>({bnNum((pages || []).length)}টি)</span></h2>
-          <CustPages pages={pageOpts} current={fp?.id || null} base={base} />
+          <CustPages pages={pageOpts} current={fp?.id || null} base={base} canEdit={edit} />
           {c.note && <div className="odnote admin" style={{ marginTop: 14 }}><small>অ্যাডমিন নোট</small><p>{c.note}</p></div>}
         </section>
 

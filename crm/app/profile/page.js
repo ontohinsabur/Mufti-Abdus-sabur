@@ -1,3 +1,5 @@
+import { accessKey } from '@/lib/access';
+import PageLink from '@/components/PageLink';
 import { isStaff } from '@/lib/perms';
 import Avatar from '@/components/Avatar';
 import Link from 'next/link';
@@ -27,7 +29,7 @@ export default async function Profile({ searchParams }) {
     supabase.from('facebook_pages').select('*').eq('customer_id', user.id).eq('archived', false).order('created_at'),
     isAdmin ? { data: [] } : supabase.from('orders').select('id, order_no, service_name, page_name, status, payment_status, total_bdt, paid_amount, budget_usd, spent_usd, created_at').eq('customer_id', user.id).order('created_at', { ascending: false }),
     isAdmin ? { data: null } : supabase.rpc('customer_summary').single(),
-    supabase.from('settings').select('value').eq('key', 'access_id').maybeSingle(),
+    supabase.from('settings').select('value').eq('key', accessKey(profile.work_type)).maybeSingle(),
     isAdmin ? { data: [] } : supabase.from('payments').select('amount, status, method').eq('customer_id', user.id),
     isAdmin ? { data: null } : supabase.rpc('tg_link_status'),
   ]);
@@ -98,7 +100,7 @@ export default async function Profile({ searchParams }) {
               {access.business_portfolio_id && <div className="pf-copy"><span><small>Business Portfolio ID</small><b>{access.business_portfolio_id}</b></span><CopyButton text={access.business_portfolio_id} title="আইডি কপি" /></div>}
               <ol className="pf-steps">
                 <li>ফেসবুকে আপনার পেজের <b>Settings → Page access</b> খুলুন।</li>
-                <li><b>Add new</b> চেপে ওপরের লিংক বা আইডি দিন।</li>
+                <li><b>Add new</b> চেপে ওপরের লিংকের আইডিটা খুঁজে নিন।</li>
                 <li>পুরো এক্সেস (Full control বা Ads) দিয়ে সেভ করুন।</li>
               </ol>
             </section>
@@ -141,7 +143,7 @@ export default async function Profile({ searchParams }) {
               {(pages || []).length === 0 && <p className="muted">এখনো কোনো পেজ যোগ করা হয়নি।</p>}
               {(pages || []).map((p) => (
                 <div className="row" key={p.id}>
-                  <div><b>{p.name}</b>{p.url && <div className="muted"><a href={p.url} target="_blank" rel="noopener noreferrer">{p.url}</a></div>}</div>
+                  <div><b><PageLink name={p.name} url={p.url} /></b>{p.url && <div className="muted"><a href={p.url} target="_blank" rel="noopener noreferrer">{p.url}</a></div>}</div>
                   <form action={archivePage}><input type="hidden" name="id" value={p.id} /><button className="btn sm ghost">সরান</button></form>
                 </div>
               ))}

@@ -1,5 +1,5 @@
 'use client';
-import { startTransition, useActionState, useMemo, useState } from 'react';
+import { startTransition, useActionState, useEffect, useMemo, useState } from 'react';
 import { payOrders, payWithWallet, requestWithdraw } from '@/app/payments/actions';
 import PayMethod from '@/components/PayMethod';
 import { bnNum, parseTk } from '@/lib/format';
@@ -74,13 +74,26 @@ export function PaySteps({ orders, pay }) {
   );
 }
 
-export function PayTogether({ orders, pay, admin, single }) {
+export function PayTogether({ orders, pay, admin, single, balance = 0 }) {
   const [s, act, busy] = useActionState(payOrders, null);
   const [sel, setSel] = useState(() => new Set(orders.map((o) => o.id)));
   const total = useMemo(() => orders.filter((o) => sel.has(o.id)).reduce((a, o) => a + o.remaining, 0), [sel, orders]);
   const sent = useSent(total, single ? 1 : sel.size);
-  if (!orders.length) return <p className="muted">পরিশোধের মতো কোনো বকেয়া নেই। 🎉</p>;
+  // অ্যাডমিন: কাস্টমারের ব্যালেন্স এই পেমেন্টে ব্যবহার
+  const [useBal, setUseBal] = useState(false);
+  const [balTxt, setBalTxt] = useState('');
+  const [onlyBal, setOnlyBal] = useState(false);
+  useEffect(() => { if (s?.ok) { setUseBal(false); setBalTxt(''); setOnlyBal(false); } }, [s]);
+  if (!orders.length) return <><Msg s={s} /><p className="muted">পরিশোধের মতো কোনো বকেয়া নেই। 🎉</p></>;
   const toggle = (id) => { const x = new Set(sel); x.has(id) ? x.delete(id) : x.add(id); setSel(x); };
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const max = r2(Math.min(balance, total));
+  const balOn = !!admin && useBal && max > 0;
+  const typed = balTxt.trim() === '' ? max : parseTk(balTxt);
+  const balErr = balOn && (!typed || typed > max + 0.001) ? `১ থেকে ৳${bnNum(max)}-এর মধ্যে লিখুন।` : '';
+  const fromBal = balOn && !balErr ? typed : 0;
+  const rest = r2(total - fromBal);
+  const cashPart = !balOn || (rest > 0.009 && !onlyBal);
   return (
     <form onSubmit={submitWith(act, admin ? null : sent)}>
       <Msg s={s} />
@@ -97,13 +110,29 @@ export function PayTogether({ orders, pay, admin, single }) {
           ))}
         </div>
       )}
-      {[...sel].map((id) => <input key={id} type="hidden" name="order_id" value={id} />)}
+      {orders.filter((o) => sel.has(o.id)).map((o) => <input key={o.id} type="hidden" name="order_id" value={o.id} />)}
       <div className="price-box" style={{ marginTop: 0 }}>{single ? 'পরিশোধ বাকি' : 'নির্বাচিত মোট'}: <b>৳{bnNum(total)}</b></div>
-      {admin && <><label>কত টাকা পেয়েছেন? <span className="muted">(ফাঁকা রাখলে পুরো টাকা)</span></label><input name="amount" inputMode="decimal" /></>}
-      <PayMethod pay={pay} admin={admin} />
+      {admin && balance > 0.009 && (
+        <div className={`pr-use ${balOn ? 'on' : ''}`}>
+          <label className="pr-chk"><input type="checkbox" checked={useBal} onChange={(e) => setUseBal(e.target.checked)} disabled={max <= 0} /><span><b>ব্যালেন্স থেকে নিন</b><small>কাস্টমারের ব্যালেন্সে আছে ৳{bnNum(balance)}</small></span></label>
+          {balOn && <>
+            <label htmlFor="pr-bal-amt">ব্যালেন্স থেকে কত টাকা? <span className="muted">(ফাঁকা রাখলে ৳{bnNum(max)})</span></label>
+            <input id="pr-bal-amt" value={balTxt} onChange={(e) => setBalTxt(e.target.value)} inputMode="decimal" autoComplete="off" aria-invalid={!!balErr} />
+            {balErr && <div className="alert err" role="alert">{balErr}</div>}
+            <input type="hidden" name="wallet" value={fromBal || ''} />
+            {rest > 0.009 && !balErr && <label className="pr-chk"><input type="checkbox" checked={onlyBal} onChange={(e) => setOnlyBal(e.target.checked)} /><span><b>এখন শুধু ব্যালেন্স কাটুন</b><small>বাকি ৳{bnNum(rest)} বকেয়া থাকবে</small></span></label>}
+            {onlyBal && <input type="hidden" name="wallet_only" value="1" />}
+            {!balErr && <div className="pr-sum"><span>ব্যালেন্স থেকে <b>৳{bnNum(fromBal)}</b></span><span>{onlyBal ? 'বকেয়া থাকবে' : 'আরও নিতে হবে'} <b>৳{bnNum(rest)}</b></span></div>}
+          </>}
+        </div>
+      )}
+      {cashPart && <>
+        {admin && <><label>কত টাকা পেয়েছেন? <span className="muted">(ফাঁকা রাখলে {balOn ? `বাকি ৳${bnNum(rest)}` : 'পুরো টাকা'})</span></label><input name="amount" inputMode="decimal" /></>}
+        <PayMethod pay={pay} admin={admin} />
+      </>}
       {!admin && sent.field}
       <label>নোট <span className="muted">(ঐচ্ছিক)</span></label><input name="note" />
-      <button className="btn block" disabled={busy || sel.size === 0}>{busy ? 'জমা হচ্ছে…' : admin ? 'পেমেন্ট রেকর্ড করুন' : 'পেমেন্ট জমা দিন'}</button>
+      <button className="btn block" disabled={busy || total <= 0 || !!balErr}>{busy ? 'জমা হচ্ছে…' : admin ? 'পেমেন্ট রেকর্ড করুন' : 'পেমেন্ট জমা দিন'}</button>
     </form>
   );
 }

@@ -36,3 +36,32 @@ export async function saveTags(id, tags) {
   revalidatePath(`/admin/customers/${id}`); revalidatePath('/admin/customers');
   return { ok: true };
 }
+
+// একটা ট্যাগের নাম বদল (name ফাঁকা = মুছে ফেলা) — সব কাস্টমারে
+export async function editTag(old, name) {
+  const { supabase } = await requireAdmin('customers.edit');
+  const { error } = await supabase.rpc('edit_customer_tag', { p_old: String(old || ''), p_new: String(name || '') });
+  if (error) return { err: error.message.replace(/^.*?ERROR:\s*/, '') };
+  revalidatePath('/admin/customers', 'layout');
+  return { ok: true };
+}
+
+// লিগ্যাল / হেলথ (শুধু অ্যাডমিন; ডাটাবেসেও যাচাই হয়)
+export async function setWorkType(id, type) {
+  const { supabase } = await requireAdmin('settings');
+  const { error } = await supabase.rpc('set_customer_work_type', { p_customer: id, p_type: type });
+  if (error) return { err: error.message.replace(/^.*?ERROR:\s*/, '') };
+  revalidatePath(`/admin/customers/${id}`); revalidatePath('/admin/settings');
+  return { ok: true };
+}
+
+// ফেসবুক পেজের লিংক: একই পেজের লিংক-ছাড়া অর্ডারগুলোতেও বসে যায় (ডাটাবেস ট্রিগার)
+export async function savePageUrl(_, form) {
+  const { supabase } = await requireAdmin('customers.edit');
+  const url = form.get('url')?.toString().trim() || '';
+  const { data, error } = await supabase.from('facebook_pages').update({ url: url || null }).eq('id', form.get('id')).select('url, customer_id').maybeSingle();
+  if (error || !data) return { err: 'লিংক সেভ করা যায়নি।' };
+  if (url && !data.url) return { err: 'সঠিক ফেসবুক পেজের লিংক দিন (যেমন https://www.facebook.com/pagename)।' };
+  revalidatePath(`/admin/customers/${data.customer_id}`); revalidatePath('/admin/orders', 'layout');
+  return { ok: true };
+}

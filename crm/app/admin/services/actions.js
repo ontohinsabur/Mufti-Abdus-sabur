@@ -20,7 +20,7 @@ export async function saveService(_, form) {
 export async function saveAccess(_, form) {
   const { supabase } = await requireAdmin('services');
   const { error } = await supabase.from('settings').upsert({
-    key: 'access_id', value: { link: form.get('link')?.toString().trim() || '', business_portfolio_id: form.get('bpid')?.toString().trim() || '' },
+    key: form.get('type') === 'health' ? 'access_id_health' : 'access_id', value: { link: form.get('link')?.toString().trim() || '', business_portfolio_id: form.get('bpid')?.toString().trim() || '' },
   });
   if (error) return { err: error.message };
   revalidatePath('/', 'layout');

@@ -1,11 +1,12 @@
 import { rankByOrders } from '@/lib/rankCustomers';
 import { splitNote } from '@/lib/orderExtras';
+import { accessKey } from '@/lib/access';
 // data needed by the order form
-export async function loadOrderFormData(supabase, { admin, userId }) {
+export async function loadOrderFormData(supabase, { admin, userId, workType }) {
   const svcQ = supabase.from('services').select('*').order('sort');
   const [{ data: services }, { data: setting }, { data: paySet }] = await Promise.all([
     admin ? svcQ : svcQ.eq('active', true),
-    supabase.from('settings').select('value').eq('key', 'access_id').maybeSingle(),
+    supabase.from('settings').select('value').eq('key', accessKey(workType)).maybeSingle(),
     supabase.from('settings').select('value').eq('key', 'payment').maybeSingle(),
   ]);
   let summary = null; const summaries = {};

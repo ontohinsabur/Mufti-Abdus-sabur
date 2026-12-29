@@ -14,7 +14,7 @@ export default async function NewOrder({ searchParams }) {
   if (!hasValidPhone(profile)) redirect('/profile?edit=1&need=phone');
   if (profile.status !== 'approved') redirect('/pending');
   const sp = await searchParams;
-  const data = await loadOrderFormData(supabase, { admin: false, userId: user.id });
+  const data = await loadOrderFormData(supabase, { admin: false, userId: user.id, workType: profile.work_type });
   // "আবার অর্ডার": copy an earlier order; otherwise start from the last order's service & page
   let initial = {};
   const src = sp?.from
