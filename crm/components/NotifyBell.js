@@ -5,27 +5,13 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Icon from './Icon';
 import { setBadge } from '@/lib/appBadge';
+import { catOf, iconOf } from '@/lib/notifyIcon';
 
 // বেলে চাপ দিলে নোটিফিকেশন পাতায় না গিয়ে এখানেই ছোট প্যানেল খোলে
 // (কম্পিউটারে বেলের নিচে ড্রপডাউন, মোবাইলে নিচ থেকে শিট)।
 const TABS = [['all', 'সব'], ['unread', 'অপঠিত'], ['order', 'অর্ডার'], ['pay', 'পেমেন্ট']];
 const bn = (n) => Number(n).toLocaleString('bn-BD');
 
-function catOf(kind = '') {
-  if (/^(payment|wallet|due)/.test(kind)) return 'pay';
-  if (/^(order|ad_|review)/.test(kind)) return 'order';
-  return 'other';
-}
-function iconOf(kind = '') {
-  if (kind === 'ad_ending' || kind === 'daily_summary') return ['clock', 'warn'];
-  if (kind === 'support') return ['chat', 'violet'];
-  if (/^(register|approved|rejected)/.test(kind)) return ['user', 'violet'];
-  if (kind === 'notice') return ['mega', 'violet'];
-  const c = catOf(kind);
-  if (c === 'pay') return ['pay', 'green'];
-  if (c === 'order') return ['orders', 'blue'];
-  return ['bell', 'blue'];
-}
 function ago(t) {
   const d = new Date(t), s = Math.max(0, (Date.now() - d.getTime()) / 1000);
   if (s < 60) return 'এইমাত্র';

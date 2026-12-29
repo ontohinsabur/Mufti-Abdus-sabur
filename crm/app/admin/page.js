@@ -7,6 +7,7 @@ import OrderCard, { left } from '@/components/OrderCard';
 import { bnNum } from '@/lib/format';
 import { menuFor, can, isSuper, ROLE_LABEL } from '@/lib/perms';
 import Icon from '@/components/Icon';
+import RecentNotifs from '@/components/RecentNotifs';
 import WaButton from '@/components/WaButton';
 import WaIcon from '@/components/WaIcon';
 import { waRenew } from '@/lib/waText';
@@ -48,7 +49,7 @@ export default async function AdminHome({ searchParams }) {
   const { day, month, week, dayMs } = dhakaStarts();
   const head = { count: 'exact', head: true };
   const P = 'profiles!orders_customer_id_fkey(full_name, email, phone, whatsapp, status, role)';
-  const [today, waiting, verify, pendingCust, wreq, open, monthOrders, monthPays, recent, ending, tickets, running, todayPays, custs, openTk, menuSet] = await Promise.all([
+  const [today, waiting, verify, pendingCust, wreq, open, monthOrders, monthPays, recent, ending, tickets, running, todayPays, custs, openTk, menuSet, notifs] = await Promise.all([
     supabase.from('orders').select('*', head).gte('created_at', day),
     supabase.from('orders').select('*', head).eq('status', 'pending'),
     supabase.from('payments').select('*', head).eq('status', 'submitted'),
@@ -65,6 +66,7 @@ export default async function AdminHome({ searchParams }) {
     supabase.from('profiles').select('*', head).eq('role', 'customer').eq('status', 'approved'),
     supabase.from('support_tickets').select('*', head).eq('status', 'open'),
     supabase.from('settings').select('key, value').eq('key', 'admin_menu'),
+    supabase.from('notifications').select('id, kind, title, body, url, read_at, created_at').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(5),
   ]);
   const [{ count: myCount }, { count: apprCount }, { data: weekPays }, { data: oldest }] = await Promise.all([
     supabase.from('orders').select('*', head).eq('assigned_to', profile.id).in('status', ['pending', 'accepted', 'running']),
@@ -225,6 +227,12 @@ export default async function AdminHome({ searchParams }) {
               })}
             </div>
           )}
+        </section>
+
+        <section className="dh-sec">
+          <div className="dh-h"><h2>সাম্প্রতিক নোটিফিকেশন</h2><Link href="/notifications/all">সব দেখুন ›</Link></div>
+          {(notifs.data || []).length === 0 ? <p className="panel-empty">এখনো কোনো নোটিফিকেশন নেই।</p>
+            : <RecentNotifs list={notifs.data.map((x) => ({ ...x, when: ago(x.created_at) }))} />}
         </section>
       </main>
     </>
