@@ -16,7 +16,7 @@ import { MAIN_SITE } from '@/lib/config';
 const CUSTOMER = [
   ['/dashboard', 'হোম', 'home'], ['/orders/new', 'নতুন অর্ডার', 'plus'], ['/orders', 'অর্ডার', 'orders'],
   ['/payments', 'পেমেন্ট', 'pay'], ['/invoices', 'ইনভয়েস', 'invoice'], ['/ledger', 'হিসাবের খাতা', 'book'], ['/wallet', 'ব্যালেন্স', 'wallet'],
-  ['/support', 'সাপোর্ট', 'chat'], ['/notifications', 'নোটিফিকেশন', 'bell'], ['/notices', 'বিজ্ঞপ্তি', 'mega'], ['/profile', 'প্রোফাইল', 'user'],
+  ['/support', 'সাপোর্ট', 'chat'], ['/notifications/all', 'নোটিফিকেশন', 'bell'], ['/notices', 'বিজ্ঞপ্তি', 'mega'], ['/profile', 'প্রোফাইল', 'user'],
 ];
 
 export default async function TopBar({ profile, active }) {
@@ -58,7 +58,7 @@ export default async function TopBar({ profile, active }) {
           {links.map(([href, label, icon]) => (
             <Link key={href} href={href} className={isOn(href) ? 'on' : ''}>
               <Icon name={icon} />{label}
-              {href === '/notifications' && unread > 0 && <em>{unread > 99 ? '৯৯+' : unread.toLocaleString('bn-BD')}</em>}
+              {href === '/notifications/all' && unread > 0 && <em>{unread > 99 ? '৯৯+' : unread.toLocaleString('bn-BD')}</em>}
               {/\/support$/.test(href) && chatUnread > 0 && <em>{chatUnread.toLocaleString('bn-BD')}</em>}
             </Link>
           ))}
@@ -78,7 +78,7 @@ export default async function TopBar({ profile, active }) {
         <InstallApp />
         <ThemeToggle />
         {profile?.id ? <NotifyBell userId={profile.id} unread={unread} /> : (
-          <Link href="/notifications" className="icon-btn bell" aria-label="নোটিফিকেশন"><Icon name="bell" /></Link>
+          <Link href="/notifications/all" className="icon-btn bell" aria-label="নোটিফিকেশন"><Icon name="bell" /></Link>
         )}
         {(!admin || can(profile, 'orders.manage')) && <Link href={newOrder} className="btn-new"><Icon name="plus" size={20} /><span>নতুন অর্ডার</span></Link>}
       </header>

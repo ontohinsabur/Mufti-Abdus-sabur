@@ -29,6 +29,6 @@ export async function sendTest(delaySec = 0) {
   // দেরিতে পাঠালে এর মধ্যে স্ক্রিন বন্ধ/অন্য অ্যাপে গিয়ে পপ-আপ ও শব্দ যাচাই করা যায়
   if (delaySec > 0) await new Promise((r) => setTimeout(r, Math.min(15, delaySec) * 1000));
   const { error } = await supabase.rpc('send_test_notification');
-  revalidatePath('/notifications');
+  revalidatePath('/notifications', 'layout');
   return error ? { err: error.message } : { ok: 'টেস্ট নোটিফিকেশন পাঠানো হয়েছে। কয়েক সেকেন্ডের মধ্যে ফোনে আসার কথা।' };
 }

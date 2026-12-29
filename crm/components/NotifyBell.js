@@ -122,7 +122,7 @@ export default function NotifyBell({ userId, unread = 0 }) {
                   return (
                     <div key={n.id}>
                       {head && <div className="nbp-group">{g}</div>}
-                      <Link href={n.url || '/notifications'} className={`nbp-row ${n.read_at ? '' : 'unread'}`} onClick={() => readOne(n)}>
+                      <Link href={n.url || '/notifications/all'} className={`nbp-row ${n.read_at ? '' : 'unread'}`} onClick={() => readOne(n)}>
                         <span className={`nbp-ic ${tone}`}><Icon name={ic} size={19} /></span>
                         <span className="nbp-txt">
                           <b>{n.title}</b>
@@ -135,7 +135,7 @@ export default function NotifyBell({ userId, unread = 0 }) {
                   );
                 })}
             </div>
-            <Link href="/notifications" className="nbp-all" onClick={() => setOpen(false)}>সব নোটিফিকেশন দেখুন →</Link>
+            <Link href="/notifications/all" className="nbp-all" onClick={() => setOpen(false)}>সব নোটিফিকেশন দেখুন →</Link>
           </section>
         </>
       )}

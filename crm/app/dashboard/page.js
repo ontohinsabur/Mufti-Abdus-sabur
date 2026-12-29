@@ -47,7 +47,7 @@ export default async function Dashboard() {
     ['/ledger', 'হিসাবের খাতা', 'book', 'teal'],
     ['/wallet', 'ব্যালেন্স', 'wallet', 'violet'],
     ['/support', 'সাপোর্ট', 'chat', 'rose'],
-    ['/notifications', 'নোটিফিকেশন', 'bell', 'amber'],
+    ['/notifications/all', 'নোটিফিকেশন', 'bell', 'amber'],
     ['/profile', 'প্রোফাইল ও পেজ', 'user', 'slate'],
   ];
   return (

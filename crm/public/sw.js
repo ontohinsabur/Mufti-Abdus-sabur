@@ -1,4 +1,4 @@
-// v8 · Mufti Abdus Sabur CRM service worker: push notifications (sound + pop-up) + offline page
+// v9 · Mufti Abdus Sabur CRM service worker: push notifications (sound + pop-up) + offline page
 // শুধু "ইন্টারনেট নেই" পাতাটা জমা থাকে। হিসাব, অর্ডার বা পেমেন্টের কোনো পাতা কখনো জমা রাখা হয় না।
 const SHELL = 'mas-offline-v2';
 // আইকনের সংখ্যা: অ্যাপ খুললে lib/appBadge.js সঠিক সংখ্যা বসায়, বন্ধ থাকলে প্রতি পুশে ১ বাড়ে
@@ -33,10 +33,10 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'নতুন নোটিফিকেশন', body: e.data && e.data.text() }; }
   const title = d.title || 'Mufti Abdus Sabur';
   e.waitUntil((async () => {
-    // tell open app windows, so they play their own "ting" and show the in-app pop-up
+    // tell open app windows, so they show the in-app pop-up (no sound of their own)
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     list.forEach((c) => c.postMessage({ type: 'push', n: { id: d.id || (d.tag && d.tag.length >= 36 ? d.tag.slice(-36) : d.tag) || String(Date.now()), title, body: d.body || '', url: d.url || '/' } }));
-    // system notification: makes the phone's notification sound and shows the heads-up pop-up
+    // system notification: plays the device's default notification sound and shows the heads-up pop-up
     // সব জরুরি নোটিফিকেশন: শব্দ + পপ-আপ, বন্ধ না করা পর্যন্ত থাকে (রাতের সারাংশ বাদে)
     const quiet = /^daily_summary/.test(d.tag || '');
     const tag = d.tag || d.id || String(Date.now());

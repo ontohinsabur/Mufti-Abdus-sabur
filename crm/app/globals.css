@@ -1419,7 +1419,7 @@ html.splash-off #mas-splash { display: none; }
 .bk-btn small { color: #2563eb; font-weight: 400; }
 .bk-btn:hover { border-color: #2563eb; }
 
-/* ===== নোটিফিকেশন ও টুং গাইড ===== */
+/* ===== নোটিফিকেশন সেটিং ===== */
 .sg-st { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .sg-st span { padding: 4px 10px; border-radius: 999px; font-size: .82rem; }
 .sg-st .ok { background: rgba(22,163,74,.12); color: #16a34a; } .sg-st .bad { background: rgba(239,68,68,.12); color: #ef4444; }
@@ -1427,7 +1427,6 @@ html.splash-off #mas-splash { display: none; }
 .sg-how { margin-top: 10px; border: 1px solid var(--line, rgba(0,0,0,.08)); border-radius: 12px; padding: 10px 12px; }
 .sg-how summary { cursor: pointer; font-weight: 600; }
 .sg-how ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.6; }
-.sg-dl { display: inline-block; margin-top: 6px; padding: 5px 12px; border-radius: 999px; background: #2563eb; color: #fff !important; text-decoration: none; font-size: .85rem; }
 
 /* অর্ডার নম্বর কপি + ভাঁজ করা কাস্টমার কার্ড */
 .odh-no { display: flex; align-items: center; gap: 6px; }
