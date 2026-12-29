@@ -32,10 +32,11 @@ export async function setPrice(_, form) {
 }
 
 export async function saveNote(_, form) {
-  const { supabase } = await requireAdmin('orders.status');
+  const { supabase } = await requireAdmin('orders.manage');
   const id = form.get('id');
-  const { error } = await supabase.from('orders').update({ admin_note: form.get('admin_note')?.toString().trim() || null }).eq('id', id);
+  const { data, error } = await supabase.from('orders').update({ admin_note: form.get('admin_note')?.toString().trim() || null }).eq('id', id).select('id').maybeSingle();
   if (error) return { err: clean(error) };
+  if (!data) return { err: 'নোট সেভ করা যায়নি।' };
   revalidatePath(`/admin/orders/${id}`);
   return { ok: 'নোট সংরক্ষণ হয়েছে।' };
 }

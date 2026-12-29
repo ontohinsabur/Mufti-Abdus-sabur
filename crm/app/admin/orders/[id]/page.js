@@ -20,6 +20,7 @@ import OdMenu from '@/components/od/Menu';
 import OdTalk from '@/components/od/Talk';
 import OdHistory from '@/components/od/History';
 import OdNote from '@/components/od/Note';
+import AdminNote from '@/components/od/AdminNote';
 import { orderTickets } from '@/lib/orderTalk';
 import { presence } from '@/lib/chatTime';
 import { STATUS, bnNum } from '@/lib/format';
@@ -83,7 +84,7 @@ export default async function AdminOrder({ params, searchParams }) {
           {o.post_url && <><dt>লিংক</dt><dd className="od-links"><a href={o.post_url} target="_blank" rel="noopener noreferrer">খুলুন</a><CopyText text={o.post_url} /></dd></>}
         </dl>
         <OdNote label="কাস্টমারের নোট" text={o.customer_note} />
-        <OdNote label="অ্যাডমিন নোট" text={o.admin_note} tone="admin" />
+        {manage ? <AdminNote id={o.id} text={o.admin_note} /> : <OdNote label="অ্যাডমিন নোট" text={o.admin_note} tone="admin" />}
       </section>
       <details className="od-card od-fold">
         <summary><h2>কাস্টমার</h2><span className="od-fold-name">{c.full_name || c.email}</span><span className="od-fold-ar" aria-hidden="true">⌄</span></summary>

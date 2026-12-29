@@ -2300,3 +2300,11 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .pr-sum { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--ok-bg); }
 .pr-use .alert { margin: 8px 0 0; }
 .chat-exp { flex: none; margin: 0; padding: 6px 12px; text-align: center; font-size: .78rem; color: var(--muted); }
+
+/* অর্ডারের বিবরণ থেকেই অ্যাডমিন নোট */
+.odn-e { position: relative; }
+.odn-ed { position: absolute; top: 4px; right: 6px; min-height: 40px; padding: 0 10px; background: none; border: 0; color: var(--brand); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.odn-add { width: 100%; min-height: 48px; margin-top: 14px; border-radius: 14px; border: 1px dashed #f59e0b; background: none; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.odn-form { margin-top: 14px; padding: 6px 14px 14px; border-radius: 14px; border: 1px solid #f59e0b; background: var(--bg); text-align: left; }
+.odn-form textarea { background: var(--card); } .odn-form .alert { margin: 8px 0 0; }
+.odn-acts { display: flex; gap: 8px; margin-top: 12px; } .odn-acts .btn { flex: 1; }
