@@ -210,7 +210,13 @@ export default async function AdminHome({ searchParams }) {
         </section>
 
         <section className="dh-sec">
-          <div className="dh-h"><h2>মেসেজ</h2><Link href="/admin/support">সব দেখুন ›</Link></div>
+          <div className="dh-h"><h2>সাম্প্রতিক নোটিফিকেশন</h2><Link href="/notifications/all">সব দেখুন ›</Link></div>
+          {(notifs.data || []).length === 0 ? <p className="panel-empty">এখনো কোনো নোটিফিকেশন নেই।</p>
+            : <RecentNotifs list={notifs.data.map((x) => ({ ...x, when: ago(x.created_at) }))} />}
+        </section>
+
+        <section className="dh-sec">
+          <div className="dh-h"><h2>সাপোর্ট</h2><Link href="/admin/support">সব দেখুন ›</Link></div>
           {(tickets.data || []).length === 0 ? <p className="panel-empty">এখনো কোনো মেসেজ আসেনি। কাস্টমার সাপোর্টে মেসেজ করলে এখানে দেখাবে।</p> : (
             <div className="dh-card">
               {tickets.data.map((t) => {
@@ -227,12 +233,6 @@ export default async function AdminHome({ searchParams }) {
               })}
             </div>
           )}
-        </section>
-
-        <section className="dh-sec">
-          <div className="dh-h"><h2>সাম্প্রতিক নোটিফিকেশন</h2><Link href="/notifications/all">সব দেখুন ›</Link></div>
-          {(notifs.data || []).length === 0 ? <p className="panel-empty">এখনো কোনো নোটিফিকেশন নেই।</p>
-            : <RecentNotifs list={notifs.data.map((x) => ({ ...x, when: ago(x.created_at) }))} />}
         </section>
       </main>
     </>
