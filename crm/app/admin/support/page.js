@@ -20,6 +20,7 @@ export default async function AdminSupport({ searchParams }) {
           <h1>সাপোর্ট</h1>
           <Link href="/admin/support/new" className="chat-new" title="কাস্টমারকে মেসেজ দিন">✎<span>নতুন মেসেজ</span></Link>
         </div>
+        <p className="muted" style={{ margin: '0 0 12px' }}>🕒 শেষ মেসেজের ২৪ ঘণ্টা পর আলোচনা নিজে থেকে মুছে যায়।</p>
         <form className="chat-search"><input name="q" defaultValue={sp.q || ''} placeholder="🔍 নাম, মোবাইল বা বার্তা খুঁজুন" />{st === 'closed' && <input type="hidden" name="status" value="closed" />}</form>
         <div className="chat-tabs">
           <Link href="/admin/support" className={st === 'open' ? 'on' : ''}>চলমান</Link>

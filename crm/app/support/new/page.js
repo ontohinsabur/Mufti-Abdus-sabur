@@ -19,6 +19,7 @@ export default async function NewSupport({ searchParams }) {
       <main className="wrap narrow">
         <p className="muted"><Link href="/support">‹ সাপোর্ট</Link></p>
         <h1>সাপোর্টে মেসেজ দিন</h1>
+        <p className="muted">🕒 শেষ মেসেজের ২৪ ঘণ্টা পর আলোচনা নিজে থেকে মুছে যায়।</p>
         <SupportForm newTicket orders={orders || []} orderId={sp.o || ''} />
       </main>
     </>

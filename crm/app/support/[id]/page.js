@@ -1,6 +1,6 @@
 import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import TopBar from '@/components/TopBar';
 import SupportThread from '@/components/SupportThread';
@@ -15,7 +15,7 @@ export default async function Ticket({ params, searchParams }) {
   const pre = ((await searchParams) || {}).o || '';
   if (isStaff(profile)) redirect(`/admin/support/${id}`);
   const { data: t } = await supabase.from('support_tickets').select('*').eq('id', id).maybeSingle();
-  if (!t) notFound();
+  if (!t) redirect('/support'); // ২৪ ঘণ্টা পর মুছে গেছে
   await Promise.all([
     supabase.rpc('support_mark_read', { p_ticket: t.id }),
     // এই আলোচনার নোটিফিকেশনগুলোও পড়া হয়েছে ধরা
@@ -41,6 +41,7 @@ export default async function Ticket({ params, searchParams }) {
             <small className={st.online ? 'is-on' : ''}>{st.online ? 'অ্যাডমিন অনলাইনে আছেন' : st.text}</small>
           </div>
         </header>
+        <p className="chat-exp">🕒 শেষ মেসেজের ২৪ ঘণ্টা পর আলোচনা নিজে থেকে মুছে যায়।</p>
         <SupportThread msgs={msgs} me={user.id} orders={orders} otherReadAt={t.admin_read_at} showStaff={showSet?.value === true} />
         <ChatComposer ticketId={t.id} orders={myOrders || []} initialOrder={pre} />
       </main>

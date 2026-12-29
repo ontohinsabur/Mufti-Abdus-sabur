@@ -1,7 +1,7 @@
 import WaIcon from '@/components/WaIcon';
 import Avatar from '@/components/Avatar';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import SupportThread from '@/components/SupportThread';
@@ -18,7 +18,7 @@ export default async function AdminTicket({ params, searchParams }) {
   const { id } = await params;
   const pre = ((await searchParams) || {}).o || '';
   const { data: t } = await supabase.from('support_tickets').select('*, profiles(id, full_name, email, phone, whatsapp, status, role, avatar_url)').eq('id', id).maybeSingle();
-  if (!t) notFound();
+  if (!t) redirect('/admin/support'); // ২৪ ঘণ্টা পর মুছে গেছে
   await Promise.all([
     supabase.rpc('support_mark_read', { p_ticket: t.id }),
     // এই আলোচনার নোটিফিকেশনগুলোও পড়া হয়েছে ধরা
@@ -57,6 +57,7 @@ export default async function AdminTicket({ params, searchParams }) {
             </div>
           </details>
         </header>
+        <p className="chat-exp">🕒 শেষ মেসেজের ২৪ ঘণ্টা পর আলোচনা নিজে থেকে মুছে যায়।</p>
         <SupportThread msgs={msgs} me={user.id} orders={orders} admin otherReadAt={t.customer_read_at} customerId={t.customer_id} />
         <ChatComposer ticketId={t.id} orders={custOrders || []} closed={t.status === 'closed'} initialOrder={pre} replies={replies || []} customerName={c.full_name || ''} />
       </main>
