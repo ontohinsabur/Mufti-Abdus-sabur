@@ -53,14 +53,14 @@ export default async function Customers({ searchParams }) {
         <div className="tabs">{TABS.map(([k, l]) => <Link key={k} href={`/admin/customers?status=${k}`} className={status === k ? 'active' : ''}>{l}</Link>)}</div>
         <form style={{ marginBottom: 12 }}><input type="hidden" name="status" value={status} />{tag && <input type="hidden" name="tag" value={tag} />}<input name="q" defaultValue={q} placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন" /></form>
         {allTags.length > 0 && <nav className="chipnav sm tagnav"><Link href={qs({ tag: '' })} className={!tag ? 'on' : ''}>সব ({bnNum(allCount || 0)})</Link>{allTags.map((t) => <Link key={t} href={qs({ tag: t })} className={tag === t ? 'on' : ''}>🏷 {t} ({bnNum(tagCount[t] || 0)})</Link>)}</nav>}
-        <div className="list">
+        <div className="list cust-grid">
           {(rows || []).length === 0 && <p className="muted">এই তালিকায় কেউ নেই।</p>}
           {(rows || []).map((c) => (
             <div className="row cust-row" key={c.id}>
               <Link href={`/admin/customers/${c.id}`} className="cust-av-l" aria-hidden="true" tabIndex={-1}><Avatar src={c.avatar_url} text={initials(c.full_name || c.email || '?')} className={`chat-av cust-av ${presence(seen[c.id]).online ? 'on' : ''}`} /></Link>
               <Link href={`/admin/customers/${c.id}`} className="cust-main">
                 <span className="cust-name"><b>{c.full_name || '(নাম নেই)'}</b><VerifiedBadge profile={c} /> <StatusBadge status={c.status} /></span>
-                <div className="muted cust-contact">{c.email}{c.phone ? ` · ${c.phone}` : ''}</div>
+                <div className="muted cust-contact"><span>{c.email}</span>{c.phone && <em>{c.phone}</em>}</div>
                 <div className="muted cust-meta">অর্ডার: {(c.order_count || 0).toLocaleString('bn-BD')} · পেজ: {(c.facebook_pages?.[0]?.count || 0).toLocaleString('bn-BD')} · যোগ: {new Date(c.created_at).toLocaleDateString('bn-BD')}</div>
                 {contactFlags(c).length > 0 && <div className="tagrow">{contactFlags(c).map((f) => <span key={f} className="tag warn">⚠ {f}</span>)}</div>}
                 {(c.tags || []).length > 0 && <div className="tagrow">{c.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}

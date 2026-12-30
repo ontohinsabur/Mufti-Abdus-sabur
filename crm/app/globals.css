@@ -2381,3 +2381,10 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
 @container (min-width: 620px) {
   .odh-head { grid-template-columns: minmax(0, 1fr) minmax(260px, 42%); gap: 20px; }
 }
+
+/* গ্রাহক তালিকা: জায়গা থাকলে এক লাইনে ২টা কার্ড, ফোনে ১টা */
+.cust-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 12px; }
+.cust-grid .cust-row { min-width: 0; margin: 0; }
+.cust-grid .cust-contact { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.cust-grid .cust-contact span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cust-grid .cust-contact em { flex: none; font-style: normal; }
