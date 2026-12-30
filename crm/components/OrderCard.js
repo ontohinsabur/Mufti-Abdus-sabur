@@ -82,7 +82,7 @@ export default function OrderCard({ o, admin = true, staffName, canStatus = true
           {(o.page_name && admin) || budget ? <small className="ocx-page">{o.page_name && admin && <><i>f</i>{o.page_name}</>}{o.page_name && admin && budget && <em>·</em>}{budget}</small> : null}
           </>)}
         </Link>
-        <span className="ocx-tags"><span className={`ocx-st s-${o.status}`}>{STL[o.status]}</span>{admin && o.work_type === 'health' && <span className="wt-pill health">হেলথ</span>}{o.page_url && <a href={o.page_url} target="_blank" rel="noopener noreferrer" className="ocx-pg" aria-label={`${o.page_name || 'ফেসবুক'} পেজ খুলুন`}>পেজ ↗</a>}</span>
+        <span className="ocx-tags"><span className={`ocx-st s-${o.status}`}>{STL[o.status]}</span>{admin && o.work_type === 'health' && <span className="wt-pill health">হেলথ</span>}{/^https?:\/\//i.test(o.post_url || '') && <a href={o.post_url} target="_blank" rel="noopener noreferrer" className="ocx-pg" aria-label={`অর্ডার #${o.order_no}-এর পোস্ট খুলুন`}>পোস্ট ↗</a>}</span>
       </div>
 
       {!cancelled && (
