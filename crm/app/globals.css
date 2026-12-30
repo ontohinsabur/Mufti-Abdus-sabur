@@ -1161,8 +1161,6 @@ html.splash-off #mas-splash { display: none; }
 .odh-cust { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--text); font-weight: 700; }
 .odh-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
 .odh-dot.on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
-.odh-page { margin-top: 6px; color: var(--muted); font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.odh-page b { color: var(--text); }
 .odh-money { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
 .odh-money > div { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; text-align: center; }
 .odh-money small { display: block; color: var(--muted); font-size: .78rem; }
@@ -1233,7 +1231,6 @@ html.splash-off #mas-splash { display: none; }
 .odnote button { margin-top: 6px; background: none; border: 0; padding: 0; color: #3b82f6; font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
 .odh-meta { margin-top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
 .odh-meta .odh-cust { margin-top: 0; }
-.odh-meta .odh-page { margin-top: 0; white-space: normal; overflow: visible; }
 /* ড্যাশবোর্ড: ৪টি বিষয়, ফোনে ২ × ২ */
 .hero-chips.dash4, .stats.dash4 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hero-chips.dash4 > a { display: flex !important; min-width: 0; }
@@ -2370,3 +2367,17 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .oc-thumb.none, .ocx-pic .oc-thumb.none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: color-mix(in srgb, var(--muted) 14%, var(--card)); }
 .oc-thumb.none b { width: 30px; height: 30px; border-radius: 8px; background: #1877f2; color: #fff; font: 700 19px/30px system-ui; text-align: center; }
 .oc-thumb.none small { font-size: .7rem; color: var(--muted); }
+
+/* অর্ডারের ওপরের কার্ড: পেজ, বাজেট ও সময় (চওড়া হলে ডান পাশে, ফোনে নিচে) */
+.odh { container-type: inline-size; }
+.odh-head { display: grid; gap: 14px; }
+.odh-left { min-width: 0; }
+.odh-ad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-content: center; min-width: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.odh-ad > div { min-width: 0; }
+.odh-ad-page { grid-column: 1 / -1; font-size: 1.1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.odh-ad-page:not(:last-child) { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.odh-ad small { display: block; color: var(--muted); font-size: .9rem; font-weight: 500; }
+.odh-ad b { display: block; color: var(--text); font-size: 1.25rem; line-height: 1.35; }
+@container (min-width: 620px) {
+  .odh-head { grid-template-columns: minmax(0, 1fr) minmax(260px, 42%); gap: 20px; }
+}

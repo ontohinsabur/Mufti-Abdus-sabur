@@ -19,29 +19,37 @@ export default function OdHero({ o, customer, online, admin, back, backLabel }) 
         <Link href={back} className="odh-back" aria-label="ফিরে যান">‹ {backLabel}</Link>
         <small>{when(o.created_at)}</small>
       </div>
-      <div className="odh-main">
-        {o.post_url && <div className="odh-thumb"><PostThumb url={o.post_url} /></div>}
-        <div className="odh-info">
-          <div className="odh-no">অর্ডার <span className="en-no">#{o.order_no}</span><CopyButton text={`#${o.order_no}`} className="odh-copy" title="অর্ডার নম্বর কপি" /></div>
-          <h1>{o.service_name}</h1>
-          <div className="od-pills">
-            <em className={`s-${o.status}`}>● {STATUS[o.status]?.label}</em>
-            {!quote && (due > 0.009 ? <em className="due">● বাকি</em> : <em className="paid">● পরিশোধিত</em>)}
-            {admin && o.work_type === 'health' && <em className="wt-pill health">হেলথ</em>}
-            {o.pay_later && due > 0.009 && <em className="due">Pay Later</em>}
+      <div className="odh-head">
+        <div className="odh-left">
+          <div className="odh-main">
+            {o.post_url && <div className="odh-thumb"><PostThumb url={o.post_url} /></div>}
+            <div className="odh-info">
+              <div className="odh-no">অর্ডার <span className="en-no">#{o.order_no}</span><CopyButton text={`#${o.order_no}`} className="odh-copy" title="অর্ডার নম্বর কপি" /></div>
+              <h1>{o.service_name}</h1>
+              <div className="od-pills">
+                <em className={`s-${o.status}`}>● {STATUS[o.status]?.label}</em>
+                {!quote && (due > 0.009 ? <em className="due">● বাকি</em> : <em className="paid">● পরিশোধিত</em>)}
+                {admin && o.work_type === 'health' && <em className="wt-pill health">হেলথ</em>}
+                {o.pay_later && due > 0.009 && <em className="due">Pay Later</em>}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      {((admin && customer) || o.page_name) && (
-        <div className="odh-meta">
           {admin && customer && (
-            <Link href={`/admin/customers/${customer.id}`} className="odh-cust">
-              <span className={`odh-dot ${online ? 'on' : ''}`} />{customer.full_name || customer.email}<VerifiedBadge profile={customer} size={14} />
-            </Link>
+            <div className="odh-meta">
+              <Link href={`/admin/customers/${customer.id}`} className="odh-cust">
+                <span className={`odh-dot ${online ? 'on' : ''}`} />{customer.full_name || customer.email}<VerifiedBadge profile={customer} size={14} />
+              </Link>
+            </div>
           )}
-          {o.page_name && <div className="odh-page">📘 <PageLink name={o.page_name} url={o.page_url} />{o.budget_usd != null && <> · <b>${Number(o.budget_usd).toFixed(2)}</b> × {bnNum(o.duration_days)} দিন</>}</div>}
         </div>
-      )}
+        {(o.page_name || o.budget_usd != null) && (
+          <div className="odh-ad">
+            {o.page_name && <div className="odh-ad-page"><small>ফেসবুক পেজ</small><PageLink name={o.page_name} url={o.page_url} /></div>}
+            {o.budget_usd != null && <div><small>বাজেট</small><b>${Number(o.budget_usd).toFixed(2)}</b></div>}
+            {o.budget_usd != null && o.duration_days ? <div><small>সময়</small><b>{bnNum(o.duration_days)} দিন</b></div> : null}
+          </div>
+        )}
+      </div>
       <div className="odh-money">
         <div><small>মোট</small><b>{quote ? 'কোটেশন বাকি' : money(total)}</b></div>
         <div><small>পরিশোধিত</small><b className="t-ok">{money(paid)}</b></div>
