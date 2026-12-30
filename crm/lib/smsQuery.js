@@ -1,5 +1,6 @@
 // SMS লেনদেনের ফিল্টার — পাতা আর CSV export দুটোই এটা ব্যবহার করে
 import { normTrx } from '@/lib/sms';
+import { norm } from '@/lib/search';
 
 const DHAKA = 6 * 3600 * 1000;
 // ঢাকার সময়ে একটি দিনের শুরু (UTC Date)
@@ -35,8 +36,9 @@ export async function loadSms(supabase, sp, limit = 2000) {
   if (sp?.prov) q = q.eq('provider', sp.prov);
   if (sp?.type) q = q.eq('txn_type', sp.type);
   const { data } = await q;
-  const s = (sp?.q || '').trim().toLowerCase();
-  const digits = s.replace(/[^\d]/g, '');
+  const s = norm(sp?.q).trim();
+  // শুধু নম্বর লিখলে তবেই মোবাইল নম্বরে খোঁজে; TrxID-র ভেতরের অঙ্ক দিয়ে নয়
+  const digits = /^[\d\s+-]+$/.test(s) ? s.replace(/\D/g, '') : '';
   const rows = (data || []).filter((x) => !s
     || x.trx_id.toLowerCase().includes(normTrx(s).toLowerCase() || s)
     || (digits && (x.counterparty || '').includes(digits))

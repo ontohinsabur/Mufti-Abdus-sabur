@@ -2,6 +2,7 @@ import { isStaff } from '@/lib/perms';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
+import { exactFirst, hit, normQ } from '@/lib/search';
 import TopBar from '@/components/TopBar';
 import OrderCard from '@/components/OrderCard';
 import Pager, { paginate } from '@/components/Pager';
@@ -20,7 +21,7 @@ export default async function Orders({ searchParams }) {
   const sp = (await searchParams) || {};
   // পুরনো লিংক (?status=running ইত্যাদি) কাজ করবে
   const st = CHIPS.some(([k]) => k === sp.status) ? sp.status : ['accepted', 'running', 'off'].includes(sp.status) ? sp.status : 'all';
-  const k = (sp.q || '').trim().toLowerCase().replace(/^#/, '').replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  const k = normQ(sp.q);
   const { data } = await supabase.from('orders').select('*, order_reviews(rating, comment)').eq('customer_id', user.id).order('created_at', { ascending: false }).limit(400);
   const all = data || [];
   const due = (o) => (o.status === 'cancelled' || o.status === 'off' || o.total_bdt == null ? 0 : Math.max(0, Number(o.total_bdt) - Number(o.paid_amount)));
@@ -28,8 +29,8 @@ export default async function Orders({ searchParams }) {
   all.forEach((o) => { cnt[o.status] = (cnt[o.status] || 0) + 1; if (ACTIVE.includes(o.status)) cnt.active++; if (due(o) > 0.009) cnt.due++; });
   const running = all.filter((o) => o.status === 'running').length;
   const dueSum = all.reduce((a, o) => a + due(o), 0);
-  const list = all.filter((o) => (st === 'all' || (st === 'active' ? ACTIVE.includes(o.status) : st === 'due' ? due(o) > 0.009 : o.status === st))
-    && (!k || String(o.order_no) === k || [o.page_name, o.service_name, o.post_url, o.customer_note, o.invoice_no].some((x) => (x || '').toLowerCase().includes(k))));
+  const list = exactFirst(all.filter((o) => (st === 'all' || (st === 'active' ? ACTIVE.includes(o.status) : st === 'due' ? due(o) > 0.009 : o.status === st))
+    && hit(k, o.order_no, [o.page_name, o.service_name, o.post_url, o.customer_note, o.invoice_no])), k, 'order_no');
   const { rows, page, pages } = paginate(list, sp, 12);
   const link = (x) => '/orders?' + new URLSearchParams(Object.entries({ status: st, q: sp.q || '', ...x }).filter(([kk, v]) => v && !(kk === 'status' && v === 'all'))).toString();
   return (

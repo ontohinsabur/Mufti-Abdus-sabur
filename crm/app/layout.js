@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import Splash, { splashScript } from '../components/Splash';
 import { themeScript } from '../lib/themeColor';
 import NavProgress from '../components/NavProgress';
+import LiveSearch from '../components/LiveSearch';
 import AppLife from '../components/AppLife';
 
 export const metadata = {
@@ -25,7 +26,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <Splash />
-        <Suspense fallback={null}><NavProgress /></Suspense>
+        <Suspense fallback={null}><NavProgress /><LiveSearch /></Suspense>
         {children}
         <AppLife />
       </body>

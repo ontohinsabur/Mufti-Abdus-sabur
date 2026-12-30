@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
+import { exactFirst, hit, normQ } from '@/lib/search';
 import TopBar from '@/components/TopBar';
 import InvoiceCard from '@/components/InvoiceCard';
 import WaButton from '@/components/WaButton';
@@ -17,7 +18,7 @@ export default async function Invoices({ searchParams }) {
   const sp = (await searchParams) || {};
   const tab = ['due', 'part', 'paid'].includes(sp.tab) ? sp.tab : 'all';
   const month = sp.m === '1';
-  const q = (sp.q || '').trim().toLowerCase().replace(/^#/, '');
+  const q = normQ(sp.q);
   const { data } = await supabase.from('orders')
     .select('id, order_no, invoice_no, service_name, page_name, total_bdt, paid_amount, status, created_at, customer_id, profiles!orders_customer_id_fkey(full_name, email, phone, whatsapp)')
     .not('total_bdt', 'is', null).order('created_at', { ascending: false }).limit(1000);
@@ -29,7 +30,7 @@ export default async function Invoices({ searchParams }) {
   const paidM = thisMonth.reduce((a, o) => a + Math.min(Number(o.paid_amount), Number(o.total_bdt)), 0);
   const dueAll = live.filter((o) => o.due > 0.009);
   const kind = (o) => (o.status === 'cancelled' ? 'x' : o.due <= 0.009 ? 'paid' : Number(o.paid_amount) > 0 ? 'part' : 'due');
-  const found = all.filter((o) => (!month || new Date(o.created_at) >= monthStart) && (!q || String(o.order_no) === q || [o.invoice_no, o.profiles?.full_name, o.profiles?.email, o.page_name].some((x) => (x || '').toLowerCase().includes(q))));
+  const found = exactFirst(all.filter((o) => (!month || new Date(o.created_at) >= monthStart) && hit(q, o.order_no, [o.invoice_no, o.profiles?.full_name, o.profiles?.email, o.profiles?.phone, o.profiles?.whatsapp, o.page_name])), q, 'order_no');
   const cnt = { all: found.length, due: 0, part: 0, paid: 0 };
   found.forEach((o) => { const k = kind(o); if (cnt[k] != null) cnt[k]++; });
   const rows = found.filter((o) => tab === 'all' || kind(o) === tab);

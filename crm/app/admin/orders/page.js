@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
+import { exactFirst, hit, normQ } from '@/lib/search';
 import TopBar from '@/components/TopBar';
 import OrderCard from '@/components/OrderCard';
 import AutoSelect from '@/components/AutoSelect';
@@ -43,15 +44,14 @@ export default async function AdminOrders({ searchParams }) {
   const endToday = (lite || []).filter((o) => o.status === 'running' && !o.paused_at && o.run_end && new Date(o.run_end) <= dayEnd && new Date(o.run_end) > new Date()).length;
   const today = (lite || []).filter((o) => new Date(o.created_at) >= new Date(dayEnd.getTime() - 864e5 + 1000)).length;
 
-  const k = q.toLowerCase().replace(/^#/, '');
-  const digits = k.replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-  let orders = (data || []).filter((o) => !k || String(o.order_no) === digits || [o.profiles?.full_name, o.profiles?.email, o.profiles?.phone, o.profiles?.whatsapp, o.post_url, o.customer_note, o.admin_note, o.page_name, o.service_name, o.invoice_no]
-    .some((x) => (x || '').toLowerCase().includes(k)));
+  const k = normQ(q);
+  let orders = (data || []).filter((o) => hit(k, o.order_no, [o.profiles?.full_name, o.profiles?.email, o.profiles?.phone, o.profiles?.whatsapp, o.post_url, o.customer_note, o.admin_note, o.page_name, o.service_name, o.invoice_no]));
   const dueOf = (o) => (o.status === 'cancelled' ? 0 : Math.max(0, Number(o.total_bdt || 0) - Number(o.paid_amount || 0)));
   const urg = (o) => (o.status === 'pending' ? 0 : o.status === 'running' && o.run_end ? 1 : o.status === 'accepted' ? 2 : 3);
   if (sort === 'old') orders = [...orders].reverse();
   else if (sort === 'due') orders = [...orders].sort((a, b) => dueOf(b) - dueOf(a));
   else if (sort === 'urgent') orders = [...orders].sort((a, b) => urg(a) - urg(b) || (urg(a) === 1 ? new Date(a.run_end) - new Date(b.run_end) : new Date(a.created_at) - new Date(b.created_at)));
+  orders = exactFirst(orders, k, 'order_no');
   const pg = paginate(orders, sp, 12);
   const sname = Object.fromEntries(staff.map((s) => [s.id, s.full_name || s.email]));
   const link = (x) => '/admin/orders?' + new URLSearchParams(Object.entries({ status: st, sort, q, wt, ...x }).filter(([kk, v]) => v && !(kk === 'status' && v === 'all') && !(kk === 'sort' && v === 'new'))).toString();

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
+import { norm, normQ } from '@/lib/search';
 import TopBar from '@/components/TopBar';
 import { rankByOrders } from '@/lib/rankCustomers';
 import { bnNum } from '@/lib/format';
@@ -11,7 +12,7 @@ const tk = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFracti
 // Which customers have their own price, per service; tap a name to change or remove their rates right here.
 export default async function CustomRates({ searchParams }) {
   const { supabase, profile } = await requireAdmin('rates');
-  const q = ((await searchParams)?.q || '').trim().toLowerCase();
+  const q = normQ((await searchParams)?.q);
   const [{ data: custRaw }, { data: services }, { data: rates }] = await Promise.all([
     supabase.from('profiles').select('id, full_name, email, phone').eq('role', 'customer').eq('status', 'approved'),
     supabase.from('services').select('id, name, pricing_type, rate_bdt_per_usd, fixed_price_bdt').order('sort'),
@@ -20,7 +21,7 @@ export default async function CustomRates({ searchParams }) {
   const svc = Object.fromEntries((services || []).map((s) => [s.id, s]));
   const by = {}; (rates || []).forEach((r) => { if (Number(r.rate_bdt_per_usd) > 0 || Number(r.fixed_price_bdt) > 0) (by[r.customer_id] ||= []).push(r); });
   let list = await rankByOrders(supabase, custRaw);
-  if (q) list = list.filter((c) => `${c.full_name || ''} ${c.email || ''} ${c.phone || ''}`.toLowerCase().includes(q));
+  if (q) list = list.filter((c) => norm(`${c.full_name || ''} ${c.email || ''} ${c.phone || ''}`).includes(q));
   const withRate = list.filter((c) => by[c.id]?.length);
   const without = list.filter((c) => !by[c.id]?.length);
   const mine = (id) => (rates || []).filter((r) => r.customer_id === id);

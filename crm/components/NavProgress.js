@@ -47,11 +47,14 @@ export default function NavProgress() {
       }
     };
     const onPop = () => { clearTimeout(skelTimer.current); setSkel(false); setState('run'); };
+    const onLive = () => { clearTimeout(timer.current); setState('run'); }; // components/LiveSearch.js
     document.addEventListener('click', onClick, true);
+    window.addEventListener('mas:nav', onLive);
     window.addEventListener('popstate', onPop);
     return () => {
       document.removeEventListener('click', onClick, true);
       window.removeEventListener('popstate', onPop);
+      window.removeEventListener('mas:nav', onLive);
     };
   }, []);
 

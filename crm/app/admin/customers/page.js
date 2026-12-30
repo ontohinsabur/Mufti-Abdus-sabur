@@ -2,6 +2,7 @@ import WaIcon from '@/components/WaIcon';
 import { rankByOrders } from '@/lib/rankCustomers';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
+import { norm } from '@/lib/search';
 import TopBar from '@/components/TopBar';
 import StatusBadge from '@/components/StatusBadge';
 import VerifiedBadge from '@/components/VerifiedBadge';
@@ -23,12 +24,12 @@ export default async function Customers({ searchParams }) {
     const { count } = await supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'customer').eq('status', 'pending');
     status = count ? 'pending' : 'approved';
   }
-  const q = (sp?.q || '').replace(/[,()%*\\]/g, ' ').trim().slice(0, 60);
+  const q = norm(sp?.q).replace(/[,()%*\\]/g, ' ').trim().slice(0, 60);
   let query = supabase.from('profiles').select('*, facebook_pages(count)').eq('role', 'customer').order('created_at', { ascending: false });
   if (status !== 'all') query = query.eq('status', status);
   const tag = (sp?.tag || '').trim().slice(0, 40);
   if (tag) query = query.contains('tags', [tag]);
-  if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
+  if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%,whatsapp.ilike.%${q}%`);
   // ট্যাগের পাশে সংখ্যা: এখন বাছাই করা অবস্থার (অনুমোদিত/অপেক্ষমাণ…) কতজন গ্রাহক
   let tagQ = supabase.from('profiles').select('tags, status').eq('role', 'customer');
   let allQ = supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'customer');

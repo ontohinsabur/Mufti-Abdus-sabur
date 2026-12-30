@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
+import { norm, normQ } from '@/lib/search';
 import TopBar from '@/components/TopBar';
 import { rankByOrders } from '@/lib/rankCustomers';
 import { bnNum } from '@/lib/format';
@@ -12,7 +13,7 @@ const tk = (x) => '৳' + Number(x || 0).toLocaleString('en-US', { maximumFracti
 export default async function Ledgers({ searchParams }) {
   const { supabase, profile } = await requireAdmin('reports');
   const sp = (await searchParams) || {};
-  const q = (sp.q || '').trim().toLowerCase();
+  const q = normQ(sp.q);
   const sort = sp.sort === 'due' ? 'due' : 'orders';
   const [{ data: custRaw }, { data: orders }, { data: pays }, { data: wallet }] = await Promise.all([
     supabase.from('profiles').select('id, full_name, email, phone').eq('role', 'customer').eq('status', 'approved'),
@@ -26,7 +27,7 @@ export default async function Ledgers({ searchParams }) {
   (pays || []).forEach((p) => { if (p.method !== 'wallet') a(p.customer_id).cash += Number(p.amount || 0); });
   (wallet || []).forEach((w) => { a(w.customer_id).wallet += Number(w.amount || 0); });
   let list = (await rankByOrders(supabase, custRaw)).map((c) => ({ ...c, ...a(c.id) }));
-  if (q) list = list.filter((c) => `${c.full_name || ''} ${c.email || ''} ${c.phone || ''}`.toLowerCase().includes(q));
+  if (q) list = list.filter((c) => norm(`${c.full_name || ''} ${c.email || ''} ${c.phone || ''}`).includes(q));
   if (sort === 'due') list.sort((x, y) => y.due - x.due);
   const sum = list.reduce((s, c) => ({ billed: s.billed + c.billed, cash: s.cash + c.cash, due: s.due + c.due, held: s.held + c.held, wallet: s.wallet + c.wallet }), { billed: 0, cash: 0, due: 0, held: 0, wallet: 0 });
   return (
