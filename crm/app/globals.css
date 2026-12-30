@@ -2358,3 +2358,10 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
   .dh-hi.in h1 { display: block; font-size: 1.25rem; }
   .dh-hi.in h1 > :last-child:not(:first-child) { display: inline-block; vertical-align: middle; margin-left: 6px; }
 }
+
+/* কম্পিউটারে উপরের বার স্থির: নিচে নামলেও থাকে (ফোনে আগে থেকেই স্থির)। backdrop-filter দেবেন না, ভেতরের fixed পপআপ আটকে যায় */
+@media screen and (min-width: 1000px) {
+  body:has(.sidebar) .topactions { position: sticky; top: 0; z-index: 41; background: var(--bg); padding: 14px 24px 12px; }
+  body:has(.sidebar) .wrap { padding-top: 10px; }
+  :where(.wrap [id], .wrap form) { scroll-margin-top: 92px; }
+}
