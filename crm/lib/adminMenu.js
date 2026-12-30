@@ -4,7 +4,6 @@ export const ADMIN_MENU = [
   ['/admin/orders/new', 'নতুন অর্ডার', 'plus'],
   ['/admin/orders', 'অর্ডার', 'orders'],
   ['/admin/payments', 'পেমেন্ট', 'pay'],
-  ['/admin/payments?tab=record', 'একসাথে পেমেন্ট', 'check'],
   ['/admin/customers', 'কাস্টমার', 'users'],
   ['/admin/pages', 'পেজ', 'flag'],
   ['/admin/pay-later', 'বাকি (Pay Later)', 'clock'],

@@ -14,7 +14,6 @@ const DAILY = [
   ['/admin/settings?tab=access', 'এক্সেস আইডি', 'key', 'green'],
   ['/admin/invoices', 'ইনভয়েস', 'invoice', 'amber'],
   ['/admin/pay-later', 'বাকি (Pay Later)', 'clock', 'rose'],
-  ['/admin/payments?tab=record', 'একসাথে পেমেন্ট', 'check', 'green'],
   ['/admin/rates', 'কাস্টম রেট', 'tag', 'teal'],
   ['/admin/ledger', 'হিসাবের খাতা', 'book', 'blue'],
   ['/admin/wallet', 'ব্যালেন্স ও ফেরত', 'pay', 'blue'],

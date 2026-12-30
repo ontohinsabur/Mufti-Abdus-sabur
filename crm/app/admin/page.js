@@ -35,7 +35,7 @@ function dhakaStarts() {
 // look and animation for each dashboard tile (the list itself comes from the menu, in the saved order)
 const LOOK = {
   '/admin/orders/new': ['blue', 'turn', true], '/admin/orders': ['navy', 'bounce'], '/admin/payments': ['green', 'pulse'],
-  '/admin/payments?tab=record': ['emerald', 'slide'], '/admin/customers': ['violet', 'wave'], '/admin/pay-later': ['rose', 'tick'],
+  '/admin/customers': ['violet', 'wave'], '/admin/pay-later': ['rose', 'tick'],
   '/admin/invoices': ['amber', 'flip'], '/admin/rates': ['cyan', 'swing'], '/admin/ledger': ['indigo', 'open'], '/admin/wallet': ['lime', 'shake'],
   '/admin/support': ['sky', 'float'], '/admin/sms': ['sky', 'ring'], '/notifications': ['orange', 'ring'], '/admin/reports': ['teal', 'rise'],
   '/admin/services': ['pink', 'swing'], '/admin/notices': ['red', 'blast'], '/admin/settings': ['slate', 'spin'], '/admin/my': ['blue', 'tick'], '/admin/team': ['violet', 'wave'], '/admin/activity': ['indigo', 'rise'],
