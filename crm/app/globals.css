@@ -2333,3 +2333,28 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .fp-edit label { display: block; margin: 0; font-size: .88rem; color: var(--muted); } .fp-edit label input { margin-top: 4px; width: 100%; }
 .fp-edit .fp-b { display: flex; gap: 8px; } .fp-edit .alert { grid-column: 1 / -1; margin: 0; }
 @media (max-width: 760px) { .fp-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; } .fp-u { grid-column: 1 / -1; grid-row: 2; } .fp-c { display: none; } .fp-edit { grid-template-columns: minmax(0, 1fr); } }
+
+/* হোমের সালাম ও তারিখ: কম্পিউটারে উপরের বারের ফাঁকা জায়গায়, ফোনে আগের মতো পাতার শুরুতে */
+.dh-hi.top { display: none; }
+@media (min-width: 1000px) {
+  .dh-hi.in { display: none; }
+  .dh-hi.top { display: block; margin: 0; min-width: 0; flex: 0 1 auto; }
+  .dh-hi.top + .ta-space { flex: 1 0 0; }
+  .dh-hi.top p { font-size: .95rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dh-hi.top h1 { font-size: 1.4rem; flex-wrap: nowrap; margin: 0; }
+  .dh-hi.top h1 span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 1000px) {
+  .dh-hi.top { margin-left: -8px; }
+  .topactions:has(.dh-hi) > :not(.dh-hi):not(.ta-space) { flex: none; }
+  .topactions:has(.dh-hi) .btn-new { white-space: nowrap; }
+}
+@media (min-width: 1000px) and (max-width: 1240px) {
+  .topactions:has(.dh-hi) .icon-btn.site { width: 52px; padding: 0; justify-content: center; } .topactions:has(.dh-hi) .icon-btn.site span { display: none; }
+  .dh-hi.top h1 { font-size: 1.2rem; }
+}
+@media (max-width: 999px) {
+  .dh-hi.in { margin: 0 0 12px; }
+  .dh-hi.in h1 { display: block; font-size: 1.25rem; }
+  .dh-hi.in h1 > :last-child:not(:first-child) { display: inline-block; vertical-align: middle; margin-left: 6px; }
+}

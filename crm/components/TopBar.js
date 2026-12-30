@@ -2,6 +2,7 @@ import { isStaff, can, menuFor, ROLE_LABEL, MENU_PERM } from '@/lib/perms';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Icon from './Icon';
+import Greeting from './Greeting';
 import ThemeToggle from './ThemeToggle';
 import Presence from '@/components/Presence';
 import PushPrompt from '@/components/PushPrompt';
@@ -19,7 +20,7 @@ const CUSTOMER = [
   ['/support', 'সাপোর্ট', 'chat'], ['/notifications/all', 'নোটিফিকেশন', 'bell'], ['/notices', 'বিজ্ঞপ্তি', 'mega'], ['/profile', 'প্রোফাইল', 'user'],
 ];
 
-export default async function TopBar({ profile, active }) {
+export default async function TopBar({ profile, active, greet = false, greetNote }) {
   const admin = isStaff(profile);
   const base = (h) => h.split(/[?#]/)[0];
   const isOn = (h) => active === h || (active && active === base(h) && h === base(h));
@@ -73,6 +74,7 @@ export default async function TopBar({ profile, active }) {
       <header className="topactions noprint">
         <label htmlFor="navtoggle" className="icon-btn menu-btn" aria-label="মেনু"><Icon name="menu" /></label>
         <Link href={home} className="ta-brand"><span className="sb-logo sm">m</span><b>MAS CRM</b></Link>
+        {greet && profile && <Greeting profile={profile} note={greetNote} top />}
         <span className="ta-space" />
         <a href={MAIN_SITE} target="_blank" rel="noopener" className="icon-btn site" aria-label="মূল ওয়েবসাইট খুলুন" title="মূল ওয়েবসাইট খুলুন"><Icon name="globe" /><span>ওয়েবসাইট</span></a>
         <InstallApp />

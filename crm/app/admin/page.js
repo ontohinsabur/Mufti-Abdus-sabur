@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
+import Greeting from '@/components/Greeting';
 import TopBar from '@/components/TopBar';
 import Tile from '@/components/Tile';
 import { DESKTOP_ONLY, orderMenu } from '@/lib/adminMenu';
@@ -86,7 +87,6 @@ export default async function AdminHome({ searchParams }) {
   const due = (open.data || []).reduce((s, o) => s + Math.max(0, Number(o.total_bdt || 0) - Number(o.paid_amount || 0)), 0);
   const sales = (monthOrders.data || []).reduce((s, o) => s + Number(o.total_bdt || 0), 0);
   const got = (monthPays.data || []).reduce((s, p) => s + Number(p.amount || 0), 0);
-  const date = new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
   const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count, '/admin/wallet': wreq.count, '/admin/support': openTk.count };
   const saved = Object.fromEntries((menuSet.data || []).map((r) => [r.key, r.value?.order]));
   counts['/admin/my'] = myCount; counts['/admin/team'] = apprCount;
@@ -98,6 +98,7 @@ export default async function AdminHome({ searchParams }) {
   const swap = smsTile && (!Array.isArray(savedTiles) || savedTiles.includes('/admin/support'));
   const tiles = tiles0.flatMap((t) => t[0] === '/admin/support' ? (swap ? [smsTile] : []) : t[0] === '/admin/sms' && swap ? [] : [t]);
 
+  const roleNote = profile.role !== 'admin' ? ROLE_LABEL[profile.role] : '';
   const tasks = [
     waiting.count > 0 && can(profile, 'orders.status') && ['orders', 'warn', 'অপেক্ষমাণ অর্ডার', oldest?.[0] ? `সবচেয়ে পুরনোটি ${ago(oldest[0].created_at)} আগে` : 'গ্রহণের অপেক্ষায়', 'গ্রহণ করুন', '/admin/orders?status=pending', waiting.count],
     verify.count > 0 && can(profile, 'pay.verify') && ['pay', 'ok', 'পেমেন্ট যাচাই বাকি', 'কাস্টমার টাকা পাঠিয়েছেন', 'যাচাই', '/admin/payments', verify.count],
@@ -109,12 +110,9 @@ export default async function AdminHome({ searchParams }) {
 
   return (
     <>
-      <TopBar profile={profile} active="/admin" />
+      <TopBar profile={profile} active="/admin" greet greetNote={roleNote} />
       <main className="wrap">
-        <div className="dh-hi">
-          <p>{date}{profile.role !== 'admin' ? ` · ${ROLE_LABEL[profile.role]}` : ''}</p>
-          <h1>আসসালামু আলাইকুম, {profile.full_name || 'অ্যাডমিন'}</h1>
-        </div>
+        <Greeting profile={profile} note={roleNote} />
         {sp.denied && <div className="alert err">এই পাতাটি দেখার অনুমতি আপনার পদে নেই।</div>}
 
         {money ? (

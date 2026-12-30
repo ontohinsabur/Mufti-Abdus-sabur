@@ -7,7 +7,7 @@ import TopBar from '@/components/TopBar';
 import Tile from '@/components/Tile';
 import OrderCard from '@/components/OrderCard';
 import { WHATSAPP } from '@/lib/config';
-import VerifiedBadge from '@/components/VerifiedBadge';
+import Greeting from '@/components/Greeting';
 import Icon from '@/components/Icon';
 import WaIcon from '@/components/WaIcon';
 import RunBar from '@/components/RunBar';
@@ -39,7 +39,6 @@ export default async function Dashboard() {
   ]);
   const dueOrders = (dueRows || []).filter((o) => Number(o.total_bdt || 0) - Number(o.paid_amount || 0) > 0.009).length;
   const due = Number(sum?.due || 0); const wallet = Number(sum?.wallet || 0);
-  const date = new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
   const TILES = [
     ['/orders', 'আমার অর্ডার', 'orders', 'navy'],
     ['/payments', due > 0 ? 'বকেয়া পরিশোধ' : 'পেমেন্ট', 'pay', 'green'],
@@ -52,12 +51,9 @@ export default async function Dashboard() {
   ];
   return (
     <>
-      <TopBar profile={profile} active="/dashboard" />
+      <TopBar profile={profile} active="/dashboard" greet />
       <main className="wrap">
-        <div className="dh-hi">
-          <p>{date}</p>
-          <h1>আসসালামু আলাইকুম, {profile.full_name || 'গ্রাহক'}<VerifiedBadge profile={profile} size={20} /></h1>
-        </div>
+        <Greeting profile={profile} />
 
         <section className={`dh-hero ${due > 0 ? '' : 'clear'}`}>
           {due > 0 ? (<>
