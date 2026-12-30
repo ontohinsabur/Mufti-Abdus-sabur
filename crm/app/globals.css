@@ -2320,3 +2320,16 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .ocx-page i { display: inline-block; margin-right: 6px; width: 19px; height: 19px; font-size: 12px; line-height: 19px; }
 .ocx-st, .ocx-pg { font-size: .82rem; }
 @media (max-width: 480px) { .ocx-who small { font-size: .88rem; } .ocx-st, .ocx-pg { font-size: .76rem; } }
+
+/* পেজ পাতা (/admin/pages) */
+@media (max-width: 999px) { .sb-nav a.pc-only { display: none; } }
+.fp-list { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.fp-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) auto auto; gap: 16px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.fp-row:last-child { border-bottom: 0; }
+.fp-n { min-width: 0; } .fp-n b { display: block; font-size: 1.05rem; overflow-wrap: anywhere; } .fp-n a { color: var(--muted); font-size: .9rem; }
+.fp-u { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; } .fp-u.none { color: var(--warn); }
+.fp-c { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.fp-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; align-items: end; background: var(--bg); }
+.fp-edit label { display: block; margin: 0; font-size: .88rem; color: var(--muted); } .fp-edit label input { margin-top: 4px; width: 100%; }
+.fp-edit .fp-b { display: flex; gap: 8px; } .fp-edit .alert { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 760px) { .fp-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; } .fp-u { grid-column: 1 / -1; grid-row: 2; } .fp-c { display: none; } .fp-edit { grid-template-columns: minmax(0, 1fr); } }

@@ -10,7 +10,7 @@ import Pager, { paginate } from '@/components/Pager';
 export const metadata = { title: 'কার্যকলাপ | MAS CRM' };
 const ICON = { order: '📦', payment: '💳', wallet: '👛', team: '👥', approval: '🛡' };
 const KIND = [['all', 'সব কাজ'], ['order', 'অর্ডার'], ['payment', 'পেমেন্ট'], ['wallet', 'ব্যালেন্স'], ['team', 'টিম'], ['approval', 'অনুমোদন']];
-const ACT = { staff_role: 'টিমে যুক্ত', staff_invite: 'আমন্ত্রণ', staff_update: 'পদ/এক্সেস বদল', assign_customer: 'কাস্টমারের দায়িত্ব', customer_status: 'কাস্টমার স্ট্যাটাস', customer_edit: 'কাস্টমার এডিট' };
+const ACT = { staff_role: 'টিমে যুক্ত', staff_invite: 'আমন্ত্রণ', staff_update: 'পদ/এক্সেস বদল', assign_customer: 'কাস্টমারের দায়িত্ব', customer_status: 'কাস্টমার স্ট্যাটাস', customer_edit: 'কাস্টমার এডিট', page_edit: 'পেজ এডিট' };
 const time = (d) => new Date(d).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Dhaka' });
 const dayKey = (d) => new Date(d).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
 function pretty(r) {

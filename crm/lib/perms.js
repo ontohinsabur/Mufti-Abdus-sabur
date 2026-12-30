@@ -26,7 +26,7 @@ export function can(p, perm) {
 // admin menu link → perm needed (missing = any staff)
 export const MENU_PERM = {
   '/admin/orders/new': 'orders.manage', '/admin/orders': 'orders.view', '/admin/payments': 'pay.verify', '/admin/payments?tab=record': 'pay.record',
-  '/admin/customers': 'customers.view', '/admin/pay-later': 'reports', '/admin/invoices': 'orders.view', '/admin/rates': 'rates',
+  '/admin/customers': 'customers.view', '/admin/pages': 'customers.edit', '/admin/pay-later': 'reports', '/admin/invoices': 'orders.view', '/admin/rates': 'rates',
   '/admin/ledger': 'reports', '/admin/wallet': 'wallet', '/admin/sms': 'sms', '/admin/support': 'support', '/admin/reports': 'reports',
   '/admin/services': 'services', '/admin/notices': 'notices', '/admin/settings': 'settings', '/admin/team': 'team', '/admin/activity': 'team',
 };

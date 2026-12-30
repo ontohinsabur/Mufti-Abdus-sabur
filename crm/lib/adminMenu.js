@@ -6,6 +6,7 @@ export const ADMIN_MENU = [
   ['/admin/payments', 'পেমেন্ট', 'pay'],
   ['/admin/payments?tab=record', 'একসাথে পেমেন্ট', 'check'],
   ['/admin/customers', 'কাস্টমার', 'users'],
+  ['/admin/pages', 'পেজ', 'flag'],
   ['/admin/pay-later', 'বাকি (Pay Later)', 'clock'],
   ['/admin/invoices', 'ইনভয়েস', 'invoice'],
   ['/admin/rates', 'কাস্টম রেট', 'tag'],
@@ -18,6 +19,9 @@ export const ADMIN_MENU = [
   ['/admin/notices', 'বিজ্ঞপ্তি', 'mega'],
   ['/admin/settings', 'সেটিংস', 'gear'],
 ];
+
+// শুধু কম্পিউটারের সাইড মেনুতে দেখায় (ফোনের মেনু ও হোমের ঘরে নয়)
+export const DESKTOP_ONLY = ['/admin/pages'];
 
 // saved order first (links that no longer exist are dropped), then any new links in default order
 // old links that were renamed, so a saved order keeps their place

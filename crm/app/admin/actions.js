@@ -65,3 +65,26 @@ export async function savePageUrl(_, form) {
   revalidatePath(`/admin/customers/${data.customer_id}`); revalidatePath('/admin/orders', 'layout');
   return { ok: true };
 }
+
+// পেজ পাতা: নাম ও লিংক একসাথে। নাম বদলালে ওই পেজের আগের অর্ডারেও নতুন নাম বসে;
+// লিংক বসে যেসব অর্ডারে লিংক নেই বা পুরনো লিংকটাই ছিল (ডাটাবেস ট্রিগার)।
+export async function savePage(_, form) {
+  const { supabase, user } = await requireAdmin('customers.edit');
+  const id = form.get('id')?.toString();
+  const name = (form.get('name')?.toString() || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const url = form.get('url')?.toString().trim() || '';
+  if (!name) return { err: 'পেজের নাম লিখুন।' };
+  // আগে যাচাই, নইলে ভুল লিংকে ট্রিগার আগের ভালো লিংকটাও মুছে দেয় (fb_clean_link-এর নিয়ম)
+  if (url && (/\s/.test(url) || !/^(https?:\/\/)?([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.me|fb\.watch|instagram\.com)\/./i.test(url))) return { err: 'সঠিক ফেসবুক পেজের লিংক দিন (যেমন https://www.facebook.com/pagename)।' };
+  const { data: old } = await supabase.from('facebook_pages').select('name, url').eq('id', id).maybeSingle();
+  if (!old) return { err: 'পেজটি পাওয়া যায়নি।' };
+  if (name !== old.name) {
+    const { error } = await supabase.from('orders').update({ page_name: name }).eq('page_id', id);
+    if (error) return { err: 'অর্ডারে নতুন নাম বসানো যায়নি। আবার চেষ্টা করুন।' };
+  }
+  const { data, error } = await supabase.from('facebook_pages').update({ name, url: url || null }).eq('id', id).select('name, url, customer_id').maybeSingle();
+  if (error || !data) return { err: 'সেভ করা যায়নি। আবার চেষ্টা করুন।' };
+  await supabase.from('audit_log').insert({ actor: user.id, action: 'page_edit', target: id, details: { name: data.name, old_name: old.name, url: data.url, old_url: old.url } });
+  revalidatePath('/admin', 'layout');
+  return { ok: Date.now() };
+}

@@ -9,7 +9,7 @@ import NotifyLive from './NotifyLive';
 import NotifyBell from './NotifyBell';
 import InstallApp from './InstallApp';
 import DeviceCheck from './DeviceCheck';
-import { orderMenu } from '@/lib/adminMenu';
+import { DESKTOP_ONLY, orderMenu } from '@/lib/adminMenu';
 import { MAIN_SITE } from '@/lib/config';
 
 // App shell in the old MAS CRM style: left sidebar, top actions, mobile bottom bar.
@@ -56,7 +56,7 @@ export default async function TopBar({ profile, active }) {
         </Link>
         <nav className="sb-nav">
           {links.map(([href, label, icon]) => (
-            <Link key={href} href={href} className={isOn(href) ? 'on' : ''}>
+            <Link key={href} href={href} className={`${isOn(href) ? 'on' : ''}${DESKTOP_ONLY.includes(href) ? ' pc-only' : ''}`}>
               <Icon name={icon} />{label}
               {href === '/notifications/all' && unread > 0 && <em>{unread > 99 ? '৯৯+' : unread.toLocaleString('bn-BD')}</em>}
               {/\/support$/.test(href) && chatUnread > 0 && <em>{chatUnread.toLocaleString('bn-BD')}</em>}

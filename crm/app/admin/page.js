@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import Tile from '@/components/Tile';
-import { orderMenu } from '@/lib/adminMenu';
+import { DESKTOP_ONLY, orderMenu } from '@/lib/adminMenu';
 import OrderCard, { left } from '@/components/OrderCard';
 import { bnNum } from '@/lib/format';
 import { menuFor, can, isSuper, ROLE_LABEL } from '@/lib/perms';
@@ -90,7 +90,7 @@ export default async function AdminHome({ searchParams }) {
   const counts = { '/admin/payments': verify.count, '/admin/customers': pendingCust.count, '/admin/orders': waiting.count, '/admin/wallet': wreq.count, '/admin/support': openTk.count };
   const saved = Object.fromEntries((menuSet.data || []).map((r) => [r.key, r.value?.order]));
   counts['/admin/my'] = myCount; counts['/admin/team'] = apprCount;
-  const tiles0 = menuFor(profile, orderMenu(saved.admin_menu)).filter(([h]) => !['/admin', '/notifications', '/admin/my', '/admin/team', '/admin/activity'].includes(h));
+  const tiles0 = menuFor(profile, orderMenu(saved.admin_menu)).filter(([h]) => !['/admin', '/notifications', '/admin/my', '/admin/team', '/admin/activity', ...DESKTOP_ONLY].includes(h));
   // সাপোর্ট নিচের মেনুতে আছে, তাই হোমের ঘরে তার জায়গায় SMS লেনদেন বসে
   const smsTile = tiles0.find(([h]) => h === '/admin/sms');
   // (নতুন করে সাজানো ক্রমে সাপোর্ট না থাকলে SMS যেখানে সাজানো সেখানেই থাকে)
