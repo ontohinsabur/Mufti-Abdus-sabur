@@ -1,3 +1,4 @@
+-- আংশিক পুরনো: সর্বশেষ সংস্করণ cancel_refund_to_wallet.sql-এ
 -- অর্ডার ডিলিট (এড রানিং-এর আগ পর্যন্ত)। ২০২৬-১২-১৯ ডাটাবেসে চালু করা হয়েছে (migration delete_order_before_running)।
 -- অ্যাডমিন ও স্টাফ পারেন; কাস্টমার নোটিফিকেশন পান না।
 create or replace function public.delete_order(p_order text)

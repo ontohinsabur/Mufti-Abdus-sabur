@@ -2,6 +2,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { bnNum, STATUS } from '@/lib/format';
+import { methodName } from '@/lib/methods';
+import LedgerEntries from '@/components/LedgerEntries';
 
 // কাস্টমারের "আমার হিসাব খাতা" — আজ / সপ্তাহ / মাস / সব
 const TZ = 'Asia/Dhaka';
@@ -9,7 +11,6 @@ const dayKey = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
 const tk = (n) => '৳' + bnNum(n);
 const usd = (n) => '$' + bnNum(Number(n || 0), 0);
 const time = (d) => new Date(d).toLocaleTimeString('bn-BD', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-const when = (d, today) => (dayKey(d) === today ? 'আজ, ' + time(d) : new Date(d).toLocaleDateString('bn-BD', { timeZone: TZ, day: 'numeric', month: 'long' }) + ', ' + time(d));
 const MONTH = (k) => new Date(k + '-01T00:00:00').toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' });
 const TONE = { pending: 'info', accepted: 'info', running: 'ok', off: 'muted', completed: 'ok', cancelled: 'bad' };
 
@@ -27,9 +28,8 @@ function range(period, now) {
 const TABS = [['today', 'আজ', 'আজকের হিসাব'], ['week', 'সপ্তাহ', 'এ সপ্তাহের হিসাব'], ['month', 'মাস', 'এ মাসের হিসাব'], ['all', 'সব', 'সব সময়ের হিসাব']];
 
 export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
-  const { rows, balance, months, held = 0 } = ledger;
+  const { rows, entries, balance, months, held = 0 } = ledger;
   const [period, setPeriod] = useState('today');
-  const [showAll, setShowAll] = useState(false);
   const now = useMemo(() => new Date(), []);
   const today = dayKey(now);
 
@@ -39,7 +39,7 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
     const bill = inP.reduce((a, r) => a + r.debit, 0);
     const paid = inP.reduce((a, r) => a + r.credit, 0);
     const orders = inP.filter((r) => r.kind === 'order');
-    return { label, bill, paid, jobs: orders.length, usd: orders.reduce((a, r) => a + Number(r.usd || 0), 0), due: Math.max(0, Math.round((bill - paid) * 100) / 100) };
+    return { label, bill, paid, jobs: orders.length, usd: orders.reduce((a, r) => a + Number(r.spent ?? r.usd ?? 0), 0), due: Math.max(0, Math.round((bill - paid) * 100) / 100) };
   }, [period, rows, now]);
 
   const todayOrders = rows.filter((r) => r.kind === 'order' && dayKey(r.at) === today).reverse();
@@ -49,8 +49,6 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
   ].sort((a, b) => new Date(b.at) - new Date(a.at));
   const totalBill = rows.reduce((a, r) => a + r.debit, 0);
   const totalPaid = rows.reduce((a, r) => a + r.credit, 0);
-  const entries = [...rows].reverse();
-  const shown = showAll ? entries : entries.slice(0, 12);
   const title = TABS.find((t) => t[0] === period)[2];
 
   return (
@@ -105,7 +103,7 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
               <div key={i} className="lg-row">
                 <span className="lg-time">{time(p.at)}</span>
                 <span className="lg-mid">
-                  <b>{p.method || 'পেমেন্ট'}</b>
+                  <b>{p.method === 'wallet' ? 'ব্যালেন্স থেকে' : methodName(p.method)}</b>
                   {p.trx && <small>TrxID {p.trx}</small>}
                   <em className={'lg-chip ' + (p.ok ? 'ok' : 'warn')}>{p.ok ? 'যাচাই হয়েছে' : 'যাচাই হচ্ছে'}</em>
                 </span>
@@ -153,30 +151,8 @@ export default function LedgerHome({ ledger, pending = [], wallet = 0 }) {
       })}
 
       <div className="lg-h"><h2>লেনদেনের খাতা</h2><span>চলতি বাকি সহ</span></div>
-      <div className="lg-list">
-        {entries.length === 0 ? <p className="lg-empty">এখনো কোনো লেনদেন নেই।</p> : shown.map((r, i) => {
-          const body = (
-            <>
-              <span className={'lg-dot ' + (r.kind === 'order' ? 'bill' : 'pay')} aria-hidden="true" />
-              <span className="lg-mid">
-                <b>{r.kind === 'order' ? (r.service || r.ref) + ' — বিল' : (r.method || 'পেমেন্ট') + ' পেমেন্ট'}</b>
-                <small>{when(r.at, today)} · {r.ref}{r.status === 'off' ? ' (অফ)' : ''}{r.held > 0.009 ? ` · হিসাব বাকি ${tk(r.held)}` : ''}{r.kind === 'pay' && r.sent - r.credit > 0.009 ? ` · পেমেন্ট ${tk(r.sent)}` : ''}</small>
-              </span>
-              <span className="lg-end">
-                <b className={r.kind === 'order' ? '' : 'g'}>{r.kind === 'order' ? '+' + tk(r.debit) : '−' + tk(r.credit)}</b>
-                <small>{r.balance < 0 ? 'অগ্রিম ' : 'বাকি '}{tk(Math.abs(r.balance))}</small>
-              </span>
-            </>
-          );
-          return r.kind === 'order'
-            ? <Link key={i} href={`/orders/${r.id}`} className="lg-row">{body}</Link>
-            : <div key={i} className="lg-row">{body}</div>;
-        })}
-        {entries.length > 12 && (
-          <button type="button" className="lg-more noprint" onClick={() => setShowAll(!showAll)}>{showAll ? 'কম দেখুন' : `আরও দেখুন (${bnNum(entries.length - 12)}টি)`}</button>
-        )}
-      </div>
-      <p className="lg-note">+ মানে বিল যোগ হয়েছে, − মানে পরিশোধ। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়। পেমেন্টের যেটুকু অর্ডারের বিলে বসেছে, পরিশোধে শুধু সেটুকু ধরা হয়।</p>
+      <div className="card"><LedgerEntries entries={entries} orderBase="/orders" /></div>
+      <p className="lg-note">বিলে + মানে বাকি বেড়েছে, পেমেন্টে − মানে বাকি কমেছে। বাতিল আর ব্যালেন্সের লাইন বাকি বদলায় না। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়। পেমেন্টের যেটুকু অর্ডারের বিলে বসেছে, পরিশোধে শুধু সেটুকু ধরা হয়।</p>
     </div>
   );
 }

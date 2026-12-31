@@ -1,16 +1,35 @@
 import Link from 'next/link';
-import { bnNum, bnDate } from '@/lib/format';
+import { bnNum, STATUS } from '@/lib/format';
+import LedgerEntries from '@/components/LedgerEntries';
 
 const MONTH = (k) => new Date(k + '-01T00:00:00').toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' });
 
 export default function LedgerView({ ledger, orderBase }) {
-  const { rows, balance, months, held = 0 } = ledger;
+  const { rows, entries, summary, balance, months, held = 0 } = ledger;
+  const tk = (n) => `৳${bnNum(n)}`;
+  const orders = rows.filter((r) => r.kind === 'order');
   return (
     <>
-      <div className="grid">
-        <div className="stat"><span className="muted">মোট বিল</span><b>৳{bnNum(rows.reduce((a, r) => a + r.debit, 0))}</b></div>
-        <div className="stat"><span className="muted">মোট পরিশোধ</span><b>৳{bnNum(rows.reduce((a, r) => a + r.credit, 0))}</b></div>
-        <div className="stat"><span className="muted">{balance >= 0 ? 'বাকি' : 'অগ্রিম'}</span><b>৳{bnNum(Math.abs(balance))}</b></div>
+      <div className="ls">
+        <section>
+          <header><span>মোট বিল</span><b>{tk(rows.reduce((a, r) => a + r.debit, 0))}</b></header>
+          <p><span>{bnNum(orders.length)}টি অর্ডার</span><b>${orders.reduce((a, r) => a + Number(r.spent ?? r.usd ?? 0), 0).toFixed(2)}</b></p>
+          {summary.cancelled > 0 && <p><span>বাতিল {bnNum(summary.cancelled)}টি (বিলে ধরা হয়নি)</span></p>}
+        </section>
+        <section>
+          <header><span>মোট পরিশোধ</span><b className="ok">{tk(rows.reduce((a, r) => a + r.credit, 0))}</b></header>
+          {summary.via.map((v) => <p key={v.label}><span>{v.wallet ? 'ব্যালেন্স থেকে কাটা' : v.label}</span><b>{tk(v.amount)}</b></p>)}
+        </section>
+        <section>
+          <header><span>{balance >= 0 ? 'বাকি' : 'অগ্রিম'}</span><b className={balance > 0.009 ? 'bad' : ''}>{tk(Math.abs(balance))}</b></header>
+          {summary.due.map((d) => <p key={d.id}><span><Link href={`${orderBase}/${d.id}`}>{d.ref}</Link> {d.page} · {STATUS[d.status]?.label}</span><b>{tk(d.amount)}</b></p>)}
+        </section>
+        {summary.wallet.length > 0 && (
+          <section>
+            <header><span>ব্যালেন্সে আছে</span><b>{tk(summary.wallet.reduce((a, w) => a + w.amount, 0))}</b></header>
+            {summary.wallet.map((w) => <p key={w.label}><span>{w.label}</span><b>{w.amount < 0 ? '−' : '+'}{tk(Math.abs(w.amount))}</b></p>)}
+          </section>
+        )}
       </div>
       {held > 0.009 && <p className="lg-held">⏸ অফ অর্ডার: <b>৳{bnNum(held)}</b>, হিসাব মেলানো বাকি। আসল খরচ বসালে ওই টাকা বকেয়ায় আসবে।</p>}
       <div className="card" style={{ marginTop: 16 }}>
@@ -23,20 +42,8 @@ export default function LedgerView({ ledger, orderBase }) {
       </div>
       <div className="card">
         <h2>লেনদেনের খাতা</h2>
-        {rows.length === 0 ? <p className="muted">এখনো কোনো লেনদেন নেই।</p> : (
-          <div style={{ overflowX: 'auto' }}><table className="t"><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>বিল</th><th>পরিশোধ</th><th>ব্যালেন্স</th></tr></thead><tbody>
-            {[...rows].reverse().map((r, i) => (
-              <tr key={i}>
-                <td className="muted" style={{ whiteSpace: 'nowrap' }}>{bnDate(r.at)}</td>
-                <td>{r.kind === 'order' && orderBase ? <Link href={`${orderBase}/${r.id}`}>{r.ref}</Link> : <b>{r.ref}</b>}<div className="muted">{r.text}{r.held > 0.009 ? ` · হিসাব মেলানো বাকি ৳${bnNum(r.held)}` : ''}{r.kind === 'pay' && r.sent - r.credit > 0.009 ? ` · পেমেন্ট ৳${bnNum(r.sent)}, বিলে বসেছে ৳${bnNum(r.credit)}` : ''}</div></td>
-                <td>{r.debit ? `৳${bnNum(r.debit)}` : ''}</td>
-                <td style={{ color: 'var(--ok)' }}>{r.kind === 'pay' ? `৳${bnNum(r.credit)}` : ''}</td>
-                <td><b>{r.balance < 0 ? '-' : ''}৳{bnNum(Math.abs(r.balance))}</b></td>
-              </tr>
-            ))}
-          </tbody></table></div>
-        )}
-        <p className="muted">ব্যালেন্স = মোট বিল − মোট পরিশোধ। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়। পেমেন্টের যেটুকু অর্ডারের বিলে বসেছে, পরিশোধে শুধু সেটুকু ধরা হয়।</p>
+        <LedgerEntries entries={entries} orderBase={orderBase} />
+        <p className="muted">মোট বাকি = মোট বিল − মোট পরিশোধ। বাতিল অর্ডার, বাতিল পেমেন্ট আর ব্যালেন্সের জমা শুধু জানার জন্য, এগুলো বাকি বদলায় না। অফ অর্ডারের অপরিশোধিত টাকা বিল বা বকেয়ায় ধরা হয় না, আলাদা দেখানো হয়। পেমেন্টের যেটুকু অর্ডারের বিলে বসেছে, পরিশোধে শুধু সেটুকু ধরা হয়।</p>
       </div>
     </>
   );

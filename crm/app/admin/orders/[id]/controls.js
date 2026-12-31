@@ -29,7 +29,9 @@ export function StatusPanel({ o, children }) {
   // এড কখনো চালু হয়নি: অপেক্ষমাণ, গৃহীত, বা চালুর আগেই বাতিল
   const canDelete = o.status === 'pending' || o.status === 'accepted' || (o.status === 'cancelled' && !o.run_start);
   const step = STEP_I[o.status] ?? -1;
-  const paidLock = Number(o.paid_amount || 0) > 0; // পেমেন্ট হলে বাতিল নয়
+  const paid = Number(o.paid_amount || 0);
+  const paidLock = o.status === 'completed' && paid > 0; // সম্পন্ন হওয়া পরিশোধিত অর্ডার বাতিল নয়; বাকিগুলোর টাকা ব্যালেন্সে যায়
+  const cancelAsk = 'অর্ডারটি বাতিল করবেন?' + (paid > 0 ? `\n\nপরিশোধ করা পুরো ৳${paid.toLocaleString('bn-BD')} কাস্টমারের ব্যালেন্সে জমা হবে।` + (o.run_start ? '\n\nএডে কিছু খরচ হয়ে থাকলে বাতিল না করে "অব্যবহৃত বাজেট / ফেরত" ব্যবহার করুন, তাহলে শুধু বাকি টাকা ফেরত যাবে।' : '') : '');
   const acts = nextActions(o).filter(([a]) => !(paidLock && a === 'cancelled'));
   const others = ORDER.filter((st) => st !== o.status && !acts.some(([a]) => a === st));
   return (
@@ -43,8 +45,8 @@ export function StatusPanel({ o, children }) {
             {others.map((st) => (
               <form key={st} action={act}>
                 <input type="hidden" name="id" value={o.id} /><input type="hidden" name="status" value={st} />
-                <button className={st === 'cancelled' ? 't-bad' : ''} disabled={busy || (st === 'cancelled' && paidLock)} title={st === 'cancelled' && paidLock ? 'পেমেন্ট হয়ে যাওয়ায় বাতিল করা যাবে না' : undefined}
-                  onClick={(e) => { if (st === 'cancelled' && !window.confirm('অর্ডারটি বাতিল করবেন?')) e.preventDefault(); }}>{STATUS[st].label}{st === 'cancelled' && paidLock ? ' 🔒' : ''}</button>
+                <button className={st === 'cancelled' ? 't-bad' : ''} disabled={busy || (st === 'cancelled' && paidLock)} title={st === 'cancelled' && paidLock ? 'সম্পন্ন হওয়া পরিশোধিত অর্ডার বাতিল করা যাবে না' : undefined}
+                  onClick={(e) => { if (st === 'cancelled' && !window.confirm(cancelAsk)) e.preventDefault(); }}>{STATUS[st].label}{st === 'cancelled' && paidLock ? ' 🔒' : ''}</button>
               </form>
             ))}
             {canDelete && (

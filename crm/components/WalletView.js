@@ -1,6 +1,6 @@
 import { bnNum, bnDate } from '@/lib/format';
 
-const TYPE = { order_unused: 'অব্যবহৃত বাজেট জমা', order_use: 'অর্ডারে ব্যবহার', refund_out: 'ফেরত দেওয়া হয়েছে', withdraw: 'টাকা তোলা', adjust: 'অ্যাডমিন সমন্বয়', overpay: 'অতিরিক্ত পেমেন্ট', rate_cut: 'বিশেষ রেটের ছাড় সমন্বয়' };
+const TYPE = { order_unused: 'অব্যবহৃত বাজেট জমা', order_use: 'অর্ডারে ব্যবহার', refund_out: 'ফেরত দেওয়া হয়েছে', withdraw: 'টাকা তোলা', adjust: 'অ্যাডমিন সমন্বয়', overpay: 'অতিরিক্ত পেমেন্ট', order_cancel: 'বাতিল অর্ডারের টাকা ফেরত', rate_cut: 'বিশেষ রেটের ছাড় সমন্বয়' };
 const RS = { pending: ['অপেক্ষমাণ', 'pending'], done: ['পাঠানো হয়েছে', 'approved'], rejected: ['বাতিল', 'rejected'] };
 
 export default function WalletView({ tx, requests }) {

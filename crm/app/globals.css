@@ -2388,3 +2388,20 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .cust-grid .cust-contact { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .cust-grid .cust-contact span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .cust-grid .cust-contact em { flex: none; font-style: normal; }
+
+/* হিসাব ট্যাব: সংক্ষেপ কার্ড আর বিবরণসহ খাতা */
+.ls { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+.ls section { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; min-width: 0; }
+.ls header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .ls header span { color: var(--muted); font-weight: 600; } .ls header b { font-size: 1.3rem; font-weight: 800; white-space: nowrap; }
+.ls b.ok { color: var(--ok); } .ls b.bad { color: var(--bad); }
+.ls p { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 7px 0 0; font-size: .88rem; } .ls header + p { margin-top: 8px; border-top: 1px solid var(--line); }
+.ls p span { color: var(--muted); min-width: 0; overflow-wrap: anywhere; } .ls p b { white-space: nowrap; font-weight: 600; }
+.le-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.le-chips button { min-height: 38px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; } .le-chips button.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+.le-row { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; } .le-row:last-child { border-bottom: 0; }
+.le-dot { flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--muted); } .le-dot.bill { background: var(--bad); } .le-dot.pay { background: var(--ok); } .le-dot.wait { background: var(--warn); } .le-dot.wal { background: #8b5cf6; }
+.le-mid { flex: 1; min-width: 0; } .le-mid b { display: block; font-size: .95rem; font-weight: 600; } .le-mid .lg-chip { margin: 0 0 0 6px; }
+.le-mid small { display: block; font-size: .82rem; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; white-space: pre-line; } .le-mid .le-for { color: var(--text); } .le-mid .le-at { font-size: .75rem; }
+.le-end { flex: none; max-width: 42%; text-align: right; } .le-end b { display: block; font-size: .98rem; white-space: nowrap; } .le-end b.ok { color: var(--ok); } .le-end b.bad { color: var(--bad); } .le-end b.vio { color: #8b5cf6; } .le-end b.x { color: var(--muted); text-decoration: line-through; font-weight: 500; }
+.le-end small { font-size: .74rem; color: var(--muted); }
+.le-more { width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
