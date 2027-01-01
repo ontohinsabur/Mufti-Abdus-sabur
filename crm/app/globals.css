@@ -2405,3 +2405,7 @@ body:has(.nf-bar) .upd { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .le-end { flex: none; max-width: 42%; text-align: right; } .le-end b { display: block; font-size: .98rem; white-space: nowrap; } .le-end b.ok { color: var(--ok); } .le-end b.bad { color: var(--bad); } .le-end b.vio { color: #8b5cf6; } .le-end b.x { color: var(--muted); text-decoration: line-through; font-weight: 500; }
 .le-end small { font-size: .74rem; color: var(--muted); }
 .le-more { width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* পেজ নম্বর: তালিকা থেকে সব পাতায় সমান ফাঁক (main.wrap.pp-এর margin-top: 0 যেন না মোছে) */
+.pager, main.wrap.pp > * + .pager { margin: 28px 0 12px; gap: 8px; }
+@media (max-width: 640px) { .pager, main.wrap.pp > * + .pager { margin: 22px 0 8px; } }
